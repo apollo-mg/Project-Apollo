@@ -1,0 +1,65 @@
+0.00.441.741 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.38.303.634 W resolve_fused_ops: layer 24 is assigned to device CUDA1 but Flash Attention is assigned to device CUDA0 (usually due to missing support)
+0.38.303.639 W resolve_fused_ops: Flash Attention not supported, set to disabled
+0.38.358.171 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 8714.90 MiB on device 1: cudaMalloc failed: out of memory
+0.38.358.175 E ggml_gallocr_reserve_n_impl: failed to allocate CUDA1 buffer of size 9138229760
+0.38.358.192 E graph_reserve: failed to allocate compute buffers
+0.38.358.205 W sched_reserve: compute buffer allocation failed, retrying without pipeline parallelism
+0.38.427.277 I cmn          init: llama threadpool init, n_threads = 6
+0.38.716.807 I 
+0.38.717.161 I system_info: n_threads = 6 (n_threads_batch = 6) / 12 | CUDA : ARCHS = 600 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.38.759.087 I kl_divergence: computing over 10 chunks, n_ctx=512, batch_size=2048, n_seq=4
+0.49.926.158 I kl_divergence: 11.17 seconds per pass - ETA 0.45 minutes
+
+chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+   1       5.2426 ±    0.8067       0.00317 ±    0.00414       0.00177 ±    0.00024     1.205 ±  0.133 %    98.824 ±  0.677 %
+   2       6.4649 ±    0.7405       0.00398 ±    0.00490       0.00228 ±    0.00032     1.128 ±  0.089 %    98.039 ±  0.615 %
+   3       5.9514 ±    0.5458       0.00265 ±    0.00360       0.00239 ±    0.00024     1.123 ±  0.067 %    97.908 ±  0.518 %
+   4       6.5599 ±    0.5167      -0.00130 ±    0.00398       0.00231 ±    0.00019     1.104 ±  0.057 %    97.647 ±  0.475 %
+   5       6.6962 ±    0.4661      -0.00283 ±    0.00332       0.00221 ±    0.00016     1.088 ±  0.057 %    97.882 ±  0.403 %
+   6       7.0846 ±    0.4551      -0.00244 ±    0.00285       0.00219 ±    0.00014     1.071 ±  0.051 %    97.974 ±  0.360 %
+   7       7.5347 ±    0.4532      -0.00065 ±    0.00260       0.00222 ±    0.00013     1.091 ±  0.058 %    98.039 ±  0.328 %
+   8       7.6429 ±    0.4287      -0.00095 ±    0.00233       0.00213 ±    0.00011     1.056 ±  0.053 %    98.039 ±  0.307 %
+   9       8.1615 ±    0.4416      -0.00092 ±    0.00216       0.00236 ±    0.00013     1.170 ±  0.072 %    98.170 ±  0.280 %
+  10       8.4505 ±    0.4334      -0.00118 ±    0.00198       0.00232 ±    0.00012     1.155 ±  0.067 %    98.235 ±  0.261 %
+
+====== Perplexity statistics ======
+Mean PPL(Q)                   :   8.450497 ±   0.433426
+Mean PPL(base)                :   8.460509 ±   0.433937
+Cor(ln(PPL(Q)), ln(PPL(base))):  99.93%
+Mean ln(PPL(Q)/PPL(base))     :  -0.001184 ±   0.001978
+Mean PPL(Q)/PPL(base)         :   0.998817 ±   0.001975
+Mean PPL(Q)-PPL(base)         :  -0.010012 ±   0.016729
+
+====== KL divergence statistics ======
+Mean    KLD:   0.002317 ±   0.000116
+Maximum KLD:   0.134972
+99.9%   KLD:   0.070978
+99.0%   KLD:   0.025241
+95.0%   KLD:   0.008561
+90.0%   KLD:   0.004781
+Median  KLD:   0.000894
+10.0%   KLD:   0.000054
+ 5.0%   KLD:   0.000013
+ 1.0%   KLD:   0.000001
+ 0.1%   KLD:  -0.000000
+Minimum KLD:  -0.000008
+
+====== Token probability statistics ======
+Mean    Δp: -0.005 ± 0.023 %
+Maximum Δp: 13.881%
+99.9%   Δp:  9.441%
+99.0%   Δp:  3.300%
+95.0%   Δp:  1.463%
+90.0%   Δp:  0.812%
+75.0%   Δp:  0.208%
+Median  Δp:  0.000%
+25.0%   Δp: -0.199%
+10.0%   Δp: -0.800%
+ 5.0%   Δp: -1.593%
+ 1.0%   Δp: -3.271%
+ 0.1%   Δp: -8.147%
+Minimum Δp: -12.001%
+RMS Δp    :  1.155 ± 0.067 %
+Same top p: 98.235 ± 0.261 %
+
