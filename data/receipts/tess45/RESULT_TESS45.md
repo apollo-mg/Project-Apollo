@@ -33,7 +33,8 @@ questions it kept 30 of the base's 34 right answers; 6 of the base's declines be
 ## Reading
 
 1. **The theory holds with the experts frozen.** Tess changed only the attention and output head, from about 1,000 rows of
-   agentic coding sessions that never say "I don't know", and declining of invented questions fell by 22 points. Freezing the
+   agentic coding sessions (the data is not published, so whether any of it says "I don't know" is unknown), and
+   declining of invented questions fell by 22 points. Freezing the
    experts protected the facts (hard and easy right unchanged), not the caution. Same shape as our IDK-LoRA control (81 ->
    20 on a 3B model) and the frozen-layers test: caution lives where the fine-tune reaches.
 2. **Two ways to lose an "I don't know".** Some declines became made-up answers (9) and more became runaway reasoning that
