@@ -36,6 +36,8 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
   on Granite 4.1 3B's own correct answers took refusal of invented items from 81 of 100 to 20, 3 or 0 depending on the
   training seed; with the adapter kept off the last 10 of 40 layers, to 18, 5 or 2. To keep abstention through a
   fine-tune, put "I don't know" examples in the data, and expect some real questions declined as the cost.
+  Freezing a MoE's experts does not protect it either: Tess-4.5 (LoRA on attention and output head only) declines 57 of
+  100 invented questions against its base Inkling-2-Mini's 79, while keeping its facts (`data/receipts/tess45/RESULT_TESS45.md`, 2026-11-29).
   Compare fine-tunes over several training seeds, not one. (measured 2026-10-17 and 2026-11-23;
   `data/receipts/idk-lora/RESULT_IDK_LORA.md`, `data/receipts/frozen-layers/RESULT_FROZEN_LAYERS.md`)
 - **Score each training-stage checkpoint for format habits before reading its caution.** Olmo 3 7B after DPO wrote a
