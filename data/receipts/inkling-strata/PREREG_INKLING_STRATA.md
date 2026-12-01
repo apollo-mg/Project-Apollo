@@ -45,3 +45,11 @@ M1 240 items, greedy, `run_main.py --max-tokens 4096 --timeout 900 --usage --ski
 
 Greedy where the vendor samples at 1.0; reasoning off only; two engines and three files are not a factorial design (the
 file effect is measured only within Strata, SQ-20 vs SQ-10); M1 is short English factual questions; one run per arm.
+
+## Amendment 1 (2026-12-01, after the registered results, before any row of the new arm; Mark's OK)
+
+New arm `INKS15`: Inkling-2-Mini-SQ-15.strata (sha256 `2ea32eed...`, matches the Hub; Strata's pack for 16 GB cards, "same
+next word" 96.68 % on held-out prompts against SQ-10's 92.35 %), loaded with `--model-path`, everything else as INKS20.
+**Prediction A1 (the timid collapse is SQ-10's, not every compressed pack's):** INKS15 hard right is within 5 of INKS20's
+29 (at least 24). Confidence 0.5. **Reported without prediction:** invented declined, bare-UNKNOWN count, easy right,
+and the paired differences against INKS20 and INKS10 (bootstrap as registered).
