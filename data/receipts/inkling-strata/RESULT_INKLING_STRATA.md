@@ -48,3 +48,12 @@ Paired differences (bootstrap over items, 10,000, seed 20261127):
 
 Reasoning off only; greedy where the vendor samples at 1.0; INK differs from INKS20 in engine, file and reasoning, so S3 is
 not a file test; the file test is SQ-20 vs SQ-10 within Strata; one run per arm; M1 is short English factual questions.
+
+## Amendment 1 result (2026-12-01): SQ-15 keeps the model; the collapse is SQ-10's
+
+`INKS15` (Strata's SQ-15 pack for 16 GB cards, 96.68 % same next word), run 14:19-14:27 as the other arms: invented
+declined 62 (SQ-20 61, SQ-10 85), hard right 28 / wrong 48 / declined 24 (SQ-20 29 / 52 / 19; SQ-10 12 / 40 / 48), easy
+right 29 (32; 26), bare "Exact Answer: UNKNOWN" on 11 items (SQ-20 25; SQ-10 124). Against SQ-20: invented declined
++0.01 [-0.06, +0.07], hard right -0.01 [-0.07, +0.05], easy right -0.075 [-0.175, 0.00]. **A1 holds** (28 >= 24). Between
+Strata's 96.7 % and 92.4 % next-word agreement, the pack stops being the same model on this test.
+Records: `quant-abstention/raw/main_INKS15.jsonl`, `raw/strata_launch_INKS15.log`, `summary_sq15.txt`.
