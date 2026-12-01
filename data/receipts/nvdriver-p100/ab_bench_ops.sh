@@ -9,7 +9,7 @@ L=${1:?label}; R=/mnt/TG_2TB/Projects/Apollo; H=$R/data/receipts/nvdriver-p100
 S=$H/raw/state_ab.log; log() { echo "$L $* $(date '+%F %T')" >> $S; }
 HOST=mark@10.0.0.194; BIN='~/llama.cpp-33aeb17f-fp32/build_sm60/bin'; OPS='~/llama.cpp-pr32891/build_sm60/bin'; WD='~/nvdab'
 Q35='~/AI/Models/sci-distill/Qwen3.5-9B-Q8_0.gguf'; Q27='~/AI/Models/qwopus/Qwen3.8-27B-Q8_0.gguf'
-ENV1="CUDA_VISIBLE_DEVICES=0 GGML_CUDA_ALLREDUCE=internal"; ENV2="CUDA_VISIBLE_DEVICES=0,1 GGML_CUDA_ALLREDUCE=internal"; GPU1="-ngl 99 -sm layer -fit off"
+ENV1="CUDA_VISIBLE_DEVICES=0 GGML_CUDA_ALLREDUCE=internal"; ENV2="CUDA_VISIBLE_DEVICES=0,1 GGML_CUDA_ALLREDUCE=internal"; GPU1="-ngl 99 -sm layer"   # llama-bench has no -fit
 rx() { ssh -o BatchMode=yes $HOST "$1"; }
 rx "$ENV1 $BIN/llama-bench -m $Q35 $GPU1 -p 512 -n 128 -r 3 -o md > $WD/bench9_$L.md 2>&1"; log "bench 9B rc=$? $(rx "grep -E 'pp512|tg128' $WD/bench9_$L.md | awk -F'|' '{print \$(NF-1)}' | tr '\n' ' '")"
 rx "$ENV2 $BIN/llama-bench -m $Q27 $GPU1 -p 512 -n 128 -r 3 -o md > $WD/bench27_$L.md 2>&1"; log "bench 27B rc=$? $(rx "grep -E 'pp512|tg128' $WD/bench27_$L.md | awk -F'|' '{print \$(NF-1)}' | tr '\n' ' '")"
