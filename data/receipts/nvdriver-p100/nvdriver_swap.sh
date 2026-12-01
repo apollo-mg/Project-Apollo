@@ -27,7 +27,9 @@ done
 if [ -d /sys/module/nvidia ]; then echo "ABORT: NVIDIA's nvidia module still loaded"; exit 1; fi
 echo "== NVIDIA modules unloaded; loading nvdriver"
 # pci_target: nvdriver acquires no GPUs unless told (default empty); '*' = every NVIDIA display-class device
-insmod $N/kernel-open/nvidia_rs.ko 'pci_target=*' driver_version=580.178.04; rc=$?
+# runtime_engines=1: the README's recommended options line (`pci_target=* runtime_engines=1`); without it nvdriver stops at
+# a software-only gate (no engine bring-up), which is what the 12-01 14:51 attempt showed
+insmod $N/kernel-open/nvidia_rs.ko 'pci_target=*' runtime_engines=1 driver_version=580.178.04; rc=$?
 ls /sys/bus/pci/drivers/nvidia_rs/ | grep -c '^0000:' | sed 's/^/== GPUs bound to nvidia_rs: /'
 dmesg -T | tail -80 > $OUT/dmesg_swap.txt; chown "$U": $OUT/dmesg_swap.txt $OUT/dmesg_before_swap.txt
 [ $rc = 0 ] || { echo "ABORT: insmod failed (rc $rc); see ~/nvdab/dmesg_swap.txt. Reboot to restore NVIDIA's driver."; exit 1; }
