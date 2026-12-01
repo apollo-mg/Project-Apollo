@@ -36,3 +36,11 @@ replayed .194 byte for byte on 11-24), then rerun the stock baseline. Mark's cal
 ## Report
 
 Results to Tom (butter-and-iron) and, if useful, an issue on the nvdriver repo (facts only; Mark posts).
+
+## Done 2026-12-01: .194 upgraded to 580.178.04 and validated
+
+Mark ran `upgrade_194_to_580.178.04.sh` (UPGRADE_OK; DKMS modules for all three kernels; 11 server-branch packages
+re-held); BMC power cycle. Validation with the drift study's unpatched `33aeb17f8` build (`validate_178.sh`): KLD against
+the CPU base 0.006451, same top 94.588 % (the 11-24 figures to every printed digit); M1 Qwen3.5-9B on one card
+(`DR_N194V178_1`) gives the same answer text as `DR_N194_1` (580.173.02) on 240 of 240. The driver update changed nothing
+measurable. Records: `raw/state_validate.log`, `raw/kld_178.log`, `quant-abstention/raw/main_DR_N194V178_1.jsonl`.
