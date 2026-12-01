@@ -1,4 +1,4 @@
-# RESULT: nvdriver on Tesla P100 (GP100), first physical-silicon test -- it binds all four cards and brings up enough for nvidia-smi, but CUDA sees no device, telemetry is placeholder, and the host hangs on shutdown
+# RESULT: nvdriver on Tesla P100 (GP100), our first test (four cards) -- it binds all four cards and brings up enough for nvidia-smi, but CUDA sees no device, telemetry is placeholder, and the host hangs on shutdown
 
 **Protocol:** `PROTOCOL_DRAFT.md`. **Date:** 2026-12-01, .194 (4x Tesla P100-PCIE-16GB, VBIOS as shipped), Ubuntu 26.04.1,
 kernel 7.0.0-44 (the stock baseline ran on -43), NVIDIA 580.178.04 server branch (upgraded from 580.173.02 and validated
@@ -34,6 +34,10 @@ listing, the CPU-fallback KLD log), `raw/state_ab.log`, the scripts in this fold
    minutes (ssh down, chassis on, ~421 W). Recovered with a hard BMC power-off (`tools/s194.sh hardoff`, added for this).
 
 ## For the nvdriver developers (facts only)
+
+Filed 2026-12-01 as **QuixiAI/nvdriver#141** (text: `ISSUE_DRAFT_NVDRIVER.md`). An earlier report, #57, had one P100
+reaching first-open with a clean teardown; ours adds what is below.
+
 
 GP100 / Tesla P100-PCIE-16GB (10de:15f8), x4, kernel 7.0.0-44-generic, user space 580.178.04: binds and runs the
 first-open engine stages with `pci_target=* runtime_engines=1`; NVML works; CUDA init fails on RM_CONTROL 0x800292

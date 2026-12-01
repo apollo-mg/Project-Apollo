@@ -29,7 +29,10 @@ first. "Reported" means someone filed it; "not reported" means the facts are her
   on RM_CONTROL 0x800292 NOT_SUPPORTED and UVM 0x4b rmStatus 0x10006; FB size, clocks, power and temperature are fixed
   placeholder values (2,035,968 MiB; 877 MHz memory; 35 C on every card), so GPU temperature is unobservable; a host with
   engines live hangs on shutdown. nvidia-smi's `nvidia-modprobe` reloads NVIDIA's driver onto any card nvdriver leaves unbound.
-- **Status:** Pascal is listed as untested on silicon and the authors asked for testers; report to be passed on by Mark (facts only).
+- **Status:** filed 2026-12-01 as QuixiAI/nvdriver#141 (Mark approved; agent footer). Not the first P100 report: #57 had one P100
+  with first-open succeeding and a clean teardown; #141 adds four cards on kernel 7.0, the CUDA failure point, the fixed
+  telemetry, the doubled idle power and the shutdown hang, and offers to test PR #128 (Pascal VRAM sizing, pre-GSP teardown,
+  Pascal CE/UVM). Text: `nvdriver-p100/ISSUE_DRAFT_NVDRIVER.md`.
 - **Receipt:** `nvdriver-p100/RESULT_NVDRIVER_P100.md`, `nvdriver-p100/raw/nvd/`.
 
 ## 2026-12-01 -- llama.cpp: K-quant MUL_MAT backend tests abort on sm_60
