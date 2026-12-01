@@ -21,3 +21,15 @@ Medians of 3. Strata's own launch probe: plain decoding 78 tok/s (SQ-10) and 20 
 **Read with:** `inkling-strata/RESULT_INKLING_STRATA.md` -- on M1, SQ-10 is a timid collapse of the model (bare UNKNOWN on
 124 of 240, hard right 12 vs SQ-20's 29). The fast pack on a 16 GB card is not the same model. SQ-15 (Strata's pack for
 16 GB) is untested.
+
+## Follow-up (2026-12-01 14:12-14:24): SQ-15, Strata's pack for 16 GB cards (`run_desk_bench_sq15.sh`)
+
+| pack | drafting | decode tok/s (short / 3.4k / 13.8k prompt) | prefill tok/s (3.4k / 13.8k) | first token at 13.8k |
+|---|---|---|---|---|
+| SQ-15 | DFlash 2 | 60.0 / 52.2 / 55.1 | 352 / 371 | 37.0 s |
+| SQ-15 | off | 55.5 / 51.4 / 49.0 | 372 / 376 | 36.5 s |
+
+Quality checks 12/12; card memory 15.2-15.9 GB used. SQ-15 decodes between SQ-10 and SQ-20, but its prompt reading is
+5.8x slower than SQ-10's (and slower than SQ-20's, which spills to RAM); the engine log does not say where its weights sat.
+All runs here used `--tune skip` for reproducibility; Strata's default launch tunes for the card, which may change these
+numbers. On M1, SQ-15 is the same model as SQ-20 (`inkling-strata/RESULT_INKLING_STRATA.md`, Amendment 1), unlike SQ-10.
