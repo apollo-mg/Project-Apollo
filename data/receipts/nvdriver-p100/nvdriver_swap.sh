@@ -15,6 +15,10 @@ dmesg -T | tail -5 > $OUT/dmesg_before_swap.txt
 systemctl stop gpu-fan-control 2>/dev/null || true
 ipmitool raw 0x30 0x45 0x01 0x01 > /dev/null && echo "== fans: daemon stopped, BMC full mode (100 %) until reboot" || { echo "ABORT: could not set full fan mode"; systemctl start gpu-fan-control; exit 1; }
 systemctl stop nvidia-persistenced 2>/dev/null || true
+# 12-01, second attempt: after the swap, nvidia-smi's library found the GPUs unclaimed and loaded NVIDIA's driver back
+# through nvidia-modprobe. Block NVIDIA's modules for THIS boot only (/run is tmpfs; nothing under /etc changes).
+mkdir -p /run/modprobe.d
+printf 'install nvidia /bin/false\ninstall nvidia_uvm /bin/false\ninstall nvidia_drm /bin/false\ninstall nvidia_modeset /bin/false\n' > /run/modprobe.d/nvdriver-ab.conf
 # 12-01: module presence by /sys/module, not `lsmod | grep -q` (under pipefail an early grep exit can SIGPIPE lsmod and
 # read as "not loaded", which skipped nvidia_uvm on the first attempt)
 for m in nvidia_uvm nvidia_drm nvidia_modeset nvidia_peermem nvidia; do
@@ -22,7 +26,9 @@ for m in nvidia_uvm nvidia_drm nvidia_modeset nvidia_peermem nvidia; do
 done
 if [ -d /sys/module/nvidia ]; then echo "ABORT: NVIDIA's nvidia module still loaded"; exit 1; fi
 echo "== NVIDIA modules unloaded; loading nvdriver"
-insmod $N/kernel-open/nvidia_rs.ko driver_version=580.178.04; rc=$?
+# pci_target: nvdriver acquires no GPUs unless told (default empty); '*' = every NVIDIA display-class device
+insmod $N/kernel-open/nvidia_rs.ko 'pci_target=*' driver_version=580.178.04; rc=$?
+ls /sys/bus/pci/drivers/nvidia_rs/ | grep -c '^0000:' | sed 's/^/== GPUs bound to nvidia_rs: /'
 dmesg -T | tail -80 > $OUT/dmesg_swap.txt; chown "$U": $OUT/dmesg_swap.txt $OUT/dmesg_before_swap.txt
 [ $rc = 0 ] || { echo "ABORT: insmod failed (rc $rc); see ~/nvdab/dmesg_swap.txt. Reboot to restore NVIDIA's driver."; exit 1; }
 bash $N/tools/bind_dev_nodes.sh --bind || { echo "ABORT: device-node bind failed; see ~/nvdab/dmesg_swap.txt. Reboot to restore."; exit 1; }
