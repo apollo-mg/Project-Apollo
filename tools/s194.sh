@@ -75,5 +75,11 @@ case "${1:-status}" in
       sleep 2
     done
     echo "still on after 90s -- check manually"; exit 1 ;;
-  *) echo "usage: $0 {on|off [--force]|status}"; exit 2 ;;
+  hardoff)
+    # Hard power-off through the BMC: no OS shutdown. For a host hung in shutdown (2026-12-01: nvdriver's teardown with
+    # live engines blocked poweroff; ssh down, chassis on at ~420 W). Risks unflushed writes; journals replay at boot.
+    "${B[@]}" chassis power off >/dev/null 2>&1
+    for _ in $(seq 1 30); do [ "$(pwr)" = off ] && { echo "hard off."; exit 0; }; sleep 2; done
+    echo "still on after hard off -- check manually"; exit 1 ;;
+  *) echo "usage: $0 {on|off [--force]|hardoff|status}"; exit 2 ;;
 esac
