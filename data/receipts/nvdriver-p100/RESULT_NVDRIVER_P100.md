@@ -47,4 +47,7 @@ the no-options load look like an architecture refusal.
 STOCK baseline (kernel -43): KLD to CPU 0.000603 / 99.059 % same top; M1 9B `NVDAB_STOCK_9B`; llama-bench 9B pp512 368.3
 tg128 30.43, 27B pp512 103.1 tg128 9.84; op tests FLASH_ATTN_EXT 4373/4373, MUL_MAT f16 384/384, q8_0 122/122 (K-quant
 MUL_MAT aborts in the PR 32891 test binary on sm_60 under NVIDIA's driver too -- a llama.cpp assert). Restore check on
-kernel -44 after the hard power cycle: RESTORE_PENDING.
+kernel -44 after the hard power cycle (`restore_check.sh`, NVIDIA's driver, same binary): KLD 0.000603 / 99.059 % (identical to
+every printed digit) and M1 9B `NVDAB_RESTORE44_9B` byte-identical to `NVDAB_STOCK_9B` on 240 of 240. The nvdriver session
+and the hard power-off left no trace; the kernel change from -43 to -44 changed nothing measurable. Also seen after the
+hard boot: `systemd-networkd-wait-online.service` failed (not investigated).

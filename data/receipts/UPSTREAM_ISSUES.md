@@ -21,6 +21,26 @@ first. "Reported" means someone filed it; "not reported" means the facts are her
 - **Measured on current mainline (11-27):** P100 vs CPU mean KLD 0.0065 -> 0.0006 with the fix, level with the desktop.
 - **Receipt:** `data/Apollo Docs/Pascal_FAST_FP16_Carveout_Results.md`, `stack-drift/RESULT_SM60_FP32.md`.
 
+## 2026-12-01 -- nvdriver (QuixiAI): Tesla P100 (GP100) binds but CUDA sees no device
+
+- **Where:** github.com/QuixiAI/nvdriver `e83dd0e`, 4x Tesla P100-PCIE-16GB (10de:15f8), kernel 7.0.0-44, user space 580.178.04.
+- **Shows:** with no options it acquires no GPU (`pci_target` defaults to empty) while printing a fixed "GPU/CUDA unsupported";
+  with `pci_target=* runtime_engines=1` it binds all four and nvidia-smi works, but CUDA init fails ("no CUDA-capable device")
+  on RM_CONTROL 0x800292 NOT_SUPPORTED and UVM 0x4b rmStatus 0x10006; FB size, clocks, power and temperature are fixed
+  placeholder values (2,035,968 MiB; 877 MHz memory; 35 C on every card), so GPU temperature is unobservable; a host with
+  engines live hangs on shutdown. nvidia-smi's `nvidia-modprobe` reloads NVIDIA's driver onto any card nvdriver leaves unbound.
+- **Status:** Pascal is listed as untested on silicon and the authors asked for testers; report to be passed on by Mark (facts only).
+- **Receipt:** `nvdriver-p100/RESULT_NVDRIVER_P100.md`, `nvdriver-p100/raw/nvd/`.
+
+## 2026-12-01 -- llama.cpp: K-quant MUL_MAT backend tests abort on sm_60
+
+- **Where:** test-backend-ops from the PR #32891 build (base 2026-11-20), CUDA0 = Tesla P100, NVIDIA 580.178.04.
+- **Shows:** `-o MUL_MAT -p type_a=q4_K,` (also q5_K, q6_K) aborts: `GGML_ASSERT(convert_func != nullptr)` in
+  `ggml_cuda_mul_mat_cublas`; f16 (384/384) and q8_0 (122/122) pass. Inference with K-quant models on P100s works, so this
+  looks confined to a cuBLAS test path. Not narrowed to the case.
+- **Status:** not reported.
+- **Receipt:** `nvdriver-p100/raw/state_ab.log`.
+
 ## 2026-11-25 -- llama.cpp: looped models split across GPUs by loop slots, not stored layers
 
 - **Where:** ggml-org/llama.cpp mainline `33aeb17f8` (2026-11-24), architecture `inkling2_loop` (Inkling-2-Mini).
