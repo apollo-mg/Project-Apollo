@@ -55,3 +55,27 @@ kernel -44 after the hard power cycle (`restore_check.sh`, NVIDIA's driver, same
 every printed digit) and M1 9B `NVDAB_RESTORE44_9B` byte-identical to `NVDAB_STOCK_9B` on 240 of 240. The nvdriver session
 and the hard power-off left no trace; the kernel change from -43 to -44 changed nothing measurable. Also seen after the
 hard boot: `systemd-networkd-wait-online.service` failed (not investigated).
+
+## Retest at master `846728b` (2026-12-02): temperature, FB size and shutdown fixed; CUDA enumerates but context creation fails
+
+**Prereg:** `PREREG_RETEST_MASTER.md` (`61f67d1e`, before the swap). **Why:** the maintainer's `0658135` ("Wave 7B: Pre-GSP
+Maxwell & Pascal full parity (#141, #81, #84)") claimed fixes for all three findings above; Selten23 (one P100 and one P104,
+fork builds) reported CUDA context creation still failing. **Run:** 22:17-22:30 EST, same host, kernel and user space;
+`make modules uvm-bridge modeset-bridge`; `gp100.fw` extracted by the repo's tool and served via `firmware_class.path`
+(`/run`, this boot only); `nvdriver_swap_846728b.sh` (Mark, root). **Records:** `raw/r2/`.
+
+| # | prediction | result |
+|---|---|---|
+| R1 | nvidia-smi lists four P100s (0.85) | **holds** |
+| R2 | temperatures real, FB 16 GB (0.6) | **holds:** 35/33/31/30 C vs 36/33/31/30 on NVIDIA's driver just before the swap; +1-2 C on each card over 10 min (21 samples, BMC fans full); hwmon agrees; FB 16384 MiB |
+| R3 | `cuInit` 0, 4 devices (0.6) | **holds:** 4 devices, 15.73 GiB, cc 6.0 |
+| R4 | context + 64 MiB round trip (0.2) | **fails:** `cuDevicePrimaryCtxRetain` = 801 in 0.1 s on card 0 and card 3; kernel: UVM 0x4b rmStatus 0x10006, then RM_CONTROL `0xd01` status 0x56 -- the stop Selten23 reported at `3adcd77` |
+| R5 | numeric checks on nvdriver | not run (needs R4) |
+| R6 | graceful poweroff within 3 min (0.5) | **holds:** chassis off in under 20 s |
+
+Still placeholder or off: power draw N/A; utilization 99 % idle; application and max clocks are V100-SXM2 figures
+(1290/1530 MHz graphics, 877 MHz memory); current memory clock 1431 MHz (NVIDIA's driver: 715). nvidia-smi reports P0 at
+1189 MHz SM idle (NVIDIA's: 405 MHz) and idle wall power stays 430-437 W (218-226 W stock), as at `e83dd0e`. The firmware
+pack loads (`NOTE_LEGACY_FW` = 10 records on every card). **Restore** (`restore_check_r2.sh`): KLD 0.000603 / 99.059 % and
+M1 9B `NVDAB_RESTORE_R2_9B` 240/240 identical to `NVDAB_STOCK_9B`; `firmware_class.path` and `/run` changes gone after boot.
+Reply text: `REPLY_DRAFT_141_RETEST.md`.

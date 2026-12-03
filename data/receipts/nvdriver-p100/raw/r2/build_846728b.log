@@ -1,0 +1,459 @@
+make -C ~/nvdriver-846728b/src/nvidia all
+make[1]: Entering directory '~/nvdriver-846728b/src/nvidia'
+~/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc --edition=2024 --target=x86_64-unknown-none -C opt-level=2 -C panic=abort -C relocation-model=static -C code-model=kernel -C no-redzone=yes -C force-frame-pointers=yes -C overflow-checks=yes -C debuginfo=1 -Z function-return=thunk-extern -Z retpoline-external-thunk -C jump-tables=no -C unsafe-allow-abi-mismatch=retpoline,retpoline-external-thunk -C target-feature=+harden-sls-ret,+harden-sls-ijmp -Z patchable-function-entry=16,16 -C llvm-args=-align-all-functions=4 --cfg=nv_rs_build_product_resolved -C embed-bitcode=yes  --crate-name nv_rs_abi --crate-type=rlib ~/nvdriver-846728b/src/common/abi/src/lib.rs -o ~/nvdriver-846728b/kernel-open/nvidia/libnv_rs_abi.rlib
+warning: unknown and unstable feature specified for `-Ctarget-feature`: `harden-sls-ret`
+  |
+  = note: it is still passed through to the codegen backend, but use of this feature might be unsound and the behavior of this feature can change in the future
+  = note: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+  = note: for more information, see issue #162235 <https://github.com/rust-lang/rust/issues/162235>
+  = help: consider filing a feature request
+
+warning: unknown and unstable feature specified for `-Ctarget-feature`: `harden-sls-ijmp`
+  |
+  = note: it is still passed through to the codegen backend, but use of this feature might be unsound and the behavior of this feature can change in the future
+  = note: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+  = note: for more information, see issue #162235 <https://github.com/rust-lang/rust/issues/162235>
+  = help: consider filing a feature request
+
+warning: 2 warnings emitted
+
+~/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc --edition=2024 --target=x86_64-unknown-none -C opt-level=2 -C panic=abort -C relocation-model=static -C code-model=kernel -C no-redzone=yes -C force-frame-pointers=yes -C overflow-checks=yes -C debuginfo=1 -Z function-return=thunk-extern -Z retpoline-external-thunk -C jump-tables=no -C unsafe-allow-abi-mismatch=retpoline,retpoline-external-thunk -C target-feature=+harden-sls-ret,+harden-sls-ijmp -Z patchable-function-entry=16,16 -C llvm-args=-align-all-functions=4 --cfg=nv_rs_build_product_resolved -C embed-bitcode=yes  --crate-name nv_rs_core --crate-type=rlib src/lib.rs --extern nv_rs_abi=~/nvdriver-846728b/kernel-open/nvidia/libnv_rs_abi.rlib -o ~/nvdriver-846728b/kernel-open/nvidia/libnv_rs_core.rlib
+warning: unknown and unstable feature specified for `-Ctarget-feature`: `harden-sls-ret`
+  |
+  = note: it is still passed through to the codegen backend, but use of this feature might be unsound and the behavior of this feature can change in the future
+  = note: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+  = note: for more information, see issue #162235 <https://github.com/rust-lang/rust/issues/162235>
+  = help: consider filing a feature request
+
+warning: unknown and unstable feature specified for `-Ctarget-feature`: `harden-sls-ijmp`
+  |
+  = note: it is still passed through to the codegen backend, but use of this feature might be unsound and the behavior of this feature can change in the future
+  = note: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+  = note: for more information, see issue #162235 <https://github.com/rust-lang/rust/issues/162235>
+  = help: consider filing a feature request
+
+warning: 2 warnings emitted
+
+~/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc --edition=2024 --target=x86_64-unknown-none -C opt-level=2 -C panic=abort -C relocation-model=static -C code-model=kernel -C no-redzone=yes -C force-frame-pointers=yes -C overflow-checks=yes -C debuginfo=1 -Z function-return=thunk-extern -Z retpoline-external-thunk -C jump-tables=no -C unsafe-allow-abi-mismatch=retpoline,retpoline-external-thunk -C target-feature=+harden-sls-ret,+harden-sls-ijmp -Z patchable-function-entry=16,16 -C llvm-args=-align-all-functions=4 --cfg=nv_rs_build_product_resolved -C embed-bitcode=yes  --crate-type=staticlib -C lto=fat --crate-name nv_rs_kernel kernel/lib.rs --extern nv_rs_abi=~/nvdriver-846728b/kernel-open/nvidia/libnv_rs_abi.rlib --extern nv_rs_core=~/nvdriver-846728b/kernel-open/nvidia/libnv_rs_core.rlib -L dependency=~/nvdriver-846728b/kernel-open/nvidia -o ~/nvdriver-846728b/kernel-open/nvidia/libnv_rs_kernel.a
+warning: unknown and unstable feature specified for `-Ctarget-feature`: `harden-sls-ret`
+  |
+  = note: it is still passed through to the codegen backend, but use of this feature might be unsound and the behavior of this feature can change in the future
+  = note: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+  = note: for more information, see issue #162235 <https://github.com/rust-lang/rust/issues/162235>
+  = help: consider filing a feature request
+
+warning: unknown and unstable feature specified for `-Ctarget-feature`: `harden-sls-ijmp`
+  |
+  = note: it is still passed through to the codegen backend, but use of this feature might be unsound and the behavior of this feature can change in the future
+  = note: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+  = note: for more information, see issue #162235 <https://github.com/rust-lang/rust/issues/162235>
+  = help: consider filing a feature request
+
+warning: variable does not need to be mutable
+    --> kernel/rmapi_engine.rs:1229:13
+     |
+1229 |         let mut read_next = |entry_addr: u64| -> Option<u64> {
+     |             ----^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: enum `PmuWaitError` is never used
+    --> kernel/adapter_start.rs:2567:17
+     |
+2567 | pub(crate) enum PmuWaitError {
+     |                 ^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `wait_pmu_ready` is never used
+    --> kernel/adapter_start.rs:2577:22
+     |
+2577 | pub(crate) unsafe fn wait_pmu_ready(
+     |                      ^^^^^^^^^^^^^^
+
+warning: function `pmu_timeout_data` is never used
+    --> kernel/adapter_start.rs:2590:11
+     |
+2590 | unsafe fn pmu_timeout_data(
+     |           ^^^^^^^^^^^^^^^^
+
+warning: function `wait_pmu_startup` is never used
+    --> kernel/adapter_start.rs:2610:22
+     |
+2610 | pub(crate) unsafe fn wait_pmu_startup<O: PmuStartupOwner + ?Sized>(
+     |                      ^^^^^^^^^^^^^^^^
+
+warning: function `submit_pmu_sync` is never used
+    --> kernel/adapter_start.rs:2628:22
+     |
+2628 | pub(crate) unsafe fn submit_pmu_sync<O: PmuStartupOwner + ?Sized>(
+     |                      ^^^^^^^^^^^^^^^
+
+warning: function `nv_rs_clock_store_free` is never used
+    --> kernel/adapter_start.rs:1718:12
+     |
+1718 |         fn nv_rs_clock_store_free(pointer: *mut core::ffi::c_void) -> i32;
+     |            ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: 9 warnings emitted
+
+python3 ~/nvdriver-846728b/tools/prepare_kernel_archive.py ~/nvdriver-846728b/kernel-open/nvidia/libnv_rs_kernel.a ~/nvdriver-846728b/kernel-open/nvidia/libnv_rs_kernel.kernel.a --ar "ar" --nm "nm"
+ld -r --gc-sections --whole-archive ~/nvdriver-846728b/kernel-open/nvidia/libnv_rs_kernel.kernel.a --no-whole-archive -u nv_rs_protocol_version -u nv_rs_rmapi_state_size -u nv_rs_rmapi_state_align -u nv_rs_rmapi_init -u nv_rs_rmapi_gpu_add -u nv_rs_rmapi_gpu_remove -u nv_rs_rmapi_gpu_minor -u nv_rs_rmapi_gpu_open -u nv_rs_rmapi_attach_register_count -u nv_rs_rmapi_attach_register -u nv_rs_rmapi_gpu_needs_registers -u nv_rs_rmapi_gpu_attach_registers -u nv_rs_rmapi_set_host_bridge -u nv_rs_rmapi_set_force_p2p -u nv_rs_rmapi_set_gsp_abi -u nv_rs_rmapi_set_driver_version -u nv_rs_rmapi_set_strict_version_check -u nv_rs_rmapi_get_driver_version -u nv_rs_rmapi_gpu_release -u nv_rs_rmapi_register_fd -u nv_rs_rmapi_prepare -u nv_rs_rmapi_nested_plan -u nv_rs_rmapi_execute -u nv_rs_rmapi_copy_fault -u nv_rs_rmapi_close -u nv_rs_rmapi_rc_recover_fault -u nv_rs_alloc_reg_can_admit -u nv_rs_alloc_reg_insert -u nv_rs_alloc_reg_find -u nv_rs_alloc_reg_retain -u nv_rs_alloc_reg_mark_freed_and_put -u nv_rs_alloc_reg_put_ptr -u nv_rs_alloc_reg_for_each -u nv_rs_alloc_reg_total_pages -u nv_rs_alloc_reg_pop_any -u nv_rs_alloc_reg_release_storage -u nv_rs_dma_reg_find -u nv_rs_dma_reg_insert -u nv_rs_dma_reg_pop_for_alloc -u nv_rs_dma_reg_pop_for_dev -u nv_rs_file_map_insert_alloc -u nv_rs_file_map_insert_io -u nv_rs_file_map_get -u nv_rs_file_map_remove -u nv_rs_gpu_slot_activate -u nv_rs_gpu_slot_deactivate -u nv_rs_gpu_slot_is_live_gen -u nv_rs_gpu_slot_set_numa -u nv_rs_gpu_slot_validate_bar0 -u nv_rs_gpu_slot_validate_bar1 -u nv_rs_uvm_file_size -u nv_rs_uvm_file_align -u nv_rs_uvm_file_init -u nv_rs_uvm_route_size -u nv_rs_uvm_route_status_offset -u nv_rs_uvm_file_ioctl -u nv_rs_uvm_file_mmap -u nv_rs_uvm_file_vma_closed -u nv_rs_uvm_file_release -u nv_rs_uvm_service_replayable_faults -u nv_rs_uvm_node_cleanup -u nv_rs_uvm_iface_register_uvm_callbacks -u nv_rs_uvm_iface_deregister_uvm_ops -u nv_rs_uvm_iface_register_gpu -u nv_rs_uvm_iface_unregister_gpu -u nv_rs_uvm_iface_session_create -u nv_rs_uvm_iface_session_destroy -u nv_rs_uvm_iface_device_create -u nv_rs_uvm_iface_device_destroy -u nv_rs_uvm_iface_get_gpu_info -u nv_rs_uvm_iface_get_fb_info -u nv_rs_uvm_iface_get_ecc_info -u nv_rs_uvm_iface_get_nvlink_info -u nv_rs_uvm_iface_query_caps -u nv_rs_uvm_iface_query_copy_engines_caps -u nv_rs_uvm_iface_memory_alloc_fb -u nv_rs_uvm_iface_memory_alloc_sys -u nv_rs_uvm_iface_memory_free -u nv_rs_uvm_iface_service_device_interrupts_rm -u nv_rs_uvm_iface_own_page_fault_intr -u nv_rs_uvm_iface_address_space_create -u nv_rs_uvm_iface_address_space_destroy -u nv_rs_uvm_iface_set_page_directory -u nv_rs_uvm_iface_unset_page_directory -u nv_rs_uvm_iface_p2p_object_create -u nv_rs_uvm_iface_p2p_object_destroy -u nv_rs_uvm_iface_tsg_allocate -u nv_rs_uvm_iface_tsg_destroy -u nv_rs_uvm_iface_channel_allocate -u nv_rs_uvm_iface_channel_destroy -u nv_rs_uvm_iface_paging_channel_allocate -u nv_rs_uvm_iface_paging_channel_destroy -u nv_rs_uvm_iface_toggle_prefetch_faults -u nv_rs_uvm_iface_report_fatal_error -u nv_rs_uvm_iface_init_access_cntr_info -u nv_rs_uvm_iface_destroy_access_cntr_info -u nv_rs_uvm_iface_enable_access_cntr -u nv_rs_uvm_iface_disable_access_cntr -u nv_rs_uvm_iface_flush_replayable_fault_buffer -u nv_rs_uvm_iface_has_pending_non_replayable_faults -u nv_rs_uvm_iface_dup_address_space -u nv_rs_uvm_iface_dup_allocation -u nv_rs_uvm_iface_dup_memory -u nv_rs_uvm_iface_free_duped_handle -u nv_rs_uvm_iface_memory_cpu_map -u nv_rs_uvm_iface_memory_cpu_unmap -u nv_rs_uvm_iface_retain_channel -u nv_rs_uvm_iface_bind_channel_resources -u nv_rs_uvm_iface_stop_channel -u nv_rs_uvm_iface_release_channel -u nv_rs_uvm_iface_paging_channels_map -u nv_rs_uvm_iface_paging_channels_unmap -u nv_rs_uvm_iface_paging_channel_push_stream -u nv_rs_uvm_iface_report_non_replayable_fault -u nv_rs_uvm_iface_get_non_replayable_faults -u nv_rs_uvm_iface_get_pma_object -u nv_rs_uvm_iface_pma_register_eviction_callbacks -u nv_rs_uvm_iface_pma_unregister_eviction_callbacks -u nv_rs_uvm_iface_init_fault_info -u nv_rs_uvm_iface_destroy_fault_info -u nv_rs_uvm_iface_get_external_alloc_ptes -u nv_rs_uvm_iface_get_external_alloc_phys_addrs -u nv_rs_uvm_iface_get_channel_resource_ptes -u nv_rs_uvm_iface_pma_alloc_pages -u nv_rs_uvm_iface_pma_pin_pages -u nv_rs_uvm_iface_pma_free_pages -u nv_rs_uvm_iface_csl_init_context -u nv_rs_uvm_iface_deinit_csl_context -u nv_rs_uvm_iface_csl_rotate_key -u nv_rs_uvm_iface_csl_rotate_iv -u nv_rs_uvm_iface_csl_increment_iv -u nv_rs_uvm_iface_csl_query_message_pool -u nv_rs_uvm_iface_csl_log_encryption -u nv_rs_uvm_iface_csl_encrypt -u nv_rs_uvm_iface_csl_decrypt -u nv_rs_uvm_iface_get_p2p_caps -u nv_rs_uvm_iface_csl_sign -u nv_rs_uvm_iface_access_bits_buf_alloc -u nv_rs_uvm_iface_access_bits_buf_free -u nv_rs_uvm_iface_access_bits_buf_dump -u nv_rs_uvm_iface_register_uvm_events -u nv_rs_uvm_iface_deregister_uvm_events -u nv_rs_modeset_get_rm_ops -u nv_rs_modeset_alloc_stack -u nv_rs_modeset_free_stack -u nv_rs_modeset_enumerate_gpus -u nv_rs_modeset_open_gpu -u nv_rs_modeset_close_gpu -u nv_rs_modeset_op -u nv_rs_modeset_set_callbacks -u nv_rs_modeset_register_gpu -u nv_rs_modeset_unregister_gpu -u nv_rs_modeset_notify_suspend -u nv_rs_modeset_notify_resume -u nv_rs_gpu_capabilities -u nv_rs_device_size -u nv_rs_file_size -u nv_rs_state_align -u nv_rs_device_init -u nv_rs_file_open -u nv_rs_file_close -u nv_rs_ioctl -u nv_rs_nested_plan -u nv_rs_nested_copy_error -u nv_rs_rm_preflight -u nv_rs_rm_ioctl -u nv_rs_event_selftest -u nv_rs_pci_admitted -u nv_rs_gpu_state_size -u nv_rs_gpu_state_align -u nv_rs_gpu_prepare -u nv_rs_gpu_prepare_owned -u nv_rs_gpu_software_prepare -u nv_rs_gpu_first_open -u nv_rs_gpu_pm_suspend_begin -u nv_rs_gpu_pm_suspend_rollback -u nv_rs_gpu_pm_resume_begin -u nv_rs_gpu_pm_resume_finish -u nv_rs_gpu_pm_runtime_suspend -u nv_rs_gpu_pm_runtime_resume -u nv_rs_gpu_pm_is_suspended -u nv_rs_gpu_pm_verify_alive -u nv_rs_software_manager_init -u nv_rs_software_manager_shutdown -u nv_rs_gpu_set_probe_identity -u nv_rs_gpu_registry_publish -u nv_rs_gpu_registry_retire -u nv_rs_gpu_close -u nv_rs_gpu_set_cleanup -u nv_rs_gpu_mark_removed -u nv_rs_gpu_release_driver -u nv_rs_gpu_retry_cleanup -u nv_rs_gpu_retry_gp100_hbm_restore -u nv_rs_sysmem_state_size -u nv_rs_sysmem_state_align -u nv_rs_sysmem_pin_size -u nv_rs_sysmem_pin_align -u nv_rs_sysmem_prepare -u nv_rs_sysmem_allocate -u nv_rs_sysmem_info -u nv_rs_sysmem_pin -u nv_rs_sysmem_unpin -u nv_rs_sysmem_sync -u nv_rs_sysmem_close -u nv_rs_gpu_events -u nv_rs_gpu_events_retry -u nv_rs_ga10x_hwmon_poll -u nv_rs_sysmem_pool_push -u nv_rs_sysmem_pool_pop -u nv_rs_sysmem_pool_pop_for_trim -u nv_rs_sysmem_pool_len -u nv_rs_sysmem_pool_release_storage -u nv_rs_uvm_dma_find -u nv_rs_uvm_dma_insert -u nv_rs_uvm_dma_pop_cpu -u nv_rs_uvm_dma_detach_dev -u nv_rs_uvm_dma_pop_detached -u nv_rs_uvm_dma_pop_any -u nv_rs_uvm_dma_release_storage -o ~/nvdriver-846728b/kernel-open/nvidia/nv-rust.o_binary
+objcopy  --remove-section=.llvmbc --remove-section=.llvmcmd --remove-section=.eh_frame --remove-section=.eh_frame_hdr --remove-section=.gcc_except_table ~/nvdriver-846728b/kernel-open/nvidia/nv-rust.o_binary
+make[1]: Leaving directory '~/nvdriver-846728b/src/nvidia'
+make -C /lib/modules/7.0.0-44-generic/build M=~/nvdriver-846728b/kernel-open modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: Entering directory '~/nvdriver-846728b/kernel-open'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+  You are using:           gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+warning: pahole version differs from the one used to build the kernel
+  The kernel was built with: 131
+  You are using:             0
+  CC [M]  nvidia/diagnostic.o
+  CC [M]  nvidia/rmapi_node.o
+  CC [M]  nvidia/uvm_node.o
+  CC [M]  nvidia/uvm_iface_exports.o
+  CC [M]  nvidia/modeset_iface_exports.o
+  CC [M]  nvidia/pci_driver.o
+  CC [M]  nvidia/gpu_owner.o
+  CC [M]  nvidia/pci_adapter.o
+  CC [M]  nvidia/ga10x_adapter.o
+  CC [M]  nvidia/dma_adapter.o
+  CC [M]  nvidia/dmabuf_p2p.o
+  CC [M]  nvidia/hwmon_adapter.o
+  CC [M]  nvidia/irq_adapter.o
+  CC [M]  nvidia/clock_adapter.o
+  CC [M]  nvidia/clock_store_adapter.o
+  CC [M]  nvidia/registry_adapter.o
+  CC [M]  nvidia/software_manager_adapter.o
+  CC [M]  nvidia/nano_timer_adapter.o
+  CC [M]  nvidia/event_work_adapter.o
+  CC [M]  nvidia/scheduling_adapter.o
+  CC [M]  nvidia/thread_adapter.o
+  CC [M]  nvidia/thread_state_adapter.o
+  CC [M]  nvidia/memory_copy.o
+  CC [M]  nvidia/rom_buffer.o
+  CC [M]  nvidia/rom_fw_adapter.o
+  CC [M]  nvidia/rom_acpi_adapter.o
+  RUSTOBJ nvidia/rust-core.o
+  LD [M]  nvidia_rs.o
+  CC [M]  nvidia-modeset/nvidia_rs_modeset.o
+  LD [M]  nvidia_rs_modeset.o
+  CC [M]  nvidia-peermem/nvidia_rs_peermem.o
+  LD [M]  nvidia_rs_peermem.o
+  CC [M]  nvidia-drm/nvidia_rs_drm.o
+  LD [M]  nvidia_rs_drm.o
+  MODPOST Module.symvers
+  CC [M]  nvidia_rs.mod.o
+  CC [M]  .module-common.o
+  LD [M]  nvidia_rs.ko
+  BTF [M] nvidia_rs.ko
+Skipping BTF generation for nvidia_rs.ko due to unavailability of vmlinux
+  CC [M]  nvidia_rs_modeset.mod.o
+  LD [M]  nvidia_rs_modeset.ko
+  BTF [M] nvidia_rs_modeset.ko
+Skipping BTF generation for nvidia_rs_modeset.ko due to unavailability of vmlinux
+  CC [M]  nvidia_rs_peermem.mod.o
+  LD [M]  nvidia_rs_peermem.ko
+  BTF [M] nvidia_rs_peermem.ko
+Skipping BTF generation for nvidia_rs_peermem.ko due to unavailability of vmlinux
+  CC [M]  nvidia_rs_drm.mod.o
+  LD [M]  nvidia_rs_drm.ko
+  BTF [M] nvidia_rs_drm.ko
+Skipping BTF generation for nvidia_rs_drm.ko due to unavailability of vmlinux
+make[2]: Leaving directory '~/nvdriver-846728b/kernel-open'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+cd ~/nvdriver-846728b && python3 tools/check_kernel_module.py
+{"passed": true, "checks": {"data_relocation_targets_resolve_to_instructions": true, "module_present": true, "no_SIMD_x87_registers": true, "no_ARM64_NEON_FP": true, "no_ARM64_x18_clobber_under_scs": true, "no_naked_ret_under_rethunk": true, "no_bare_indirect_branch_under_retpoline": true, "no_unhardened_sls_return": true, "no_Rust_unwind_sections": true, "bounded_fixed_function_stack": true, "no_dynamic_RSP_subtraction": true, "no_RSP_redzone_reference": true, "endbr64_at_data_relocation_targets": true, "protocol_exports_present": true, "no_unresolved_private_or_Rust_runtime_symbols": true, "no_unsupported_GOT_relocations": true, "distinct_diagnostic_module_name": true, "no_PCI_aliases": true}, "largest_stack": 1016, "functions_without_endbr": 4163, "data_relocations_to_code": 226, "data_relocation_targets_without_endbr": 226, "data_relocations_with_nonzero_addend": 0, "unresolved_code_targets": 0, "ambiguous_truncated_names": 0, "unattributable_duplicate_names": 2, "ibt_gate_enforced": false}
+make -C /lib/modules/7.0.0-44-generic/build M=~/nvdriver-846728b/kernel-open/uvm_bridge KBUILD_EXTRA_SYMBOLS=~/nvdriver-846728b/kernel-open/Module.symvers modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: Entering directory '~/nvdriver-846728b/kernel-open/uvm_bridge'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+  You are using:           gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+warning: pahole version differs from the one used to build the kernel
+  The kernel was built with: 131
+  You are using:             0
+  CC [M]  uvm_bridge.o
+uvm_bridge.c:452:11: warning: no previous prototype for ‘nvUvmInterfaceRegisterUvmCallbacks’ [-Wmissing-prototypes]
+  452 | NV_STATUS nvUvmInterfaceRegisterUvmCallbacks(struct UvmOpsUvmEvents *importedUvmOps)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:468:6: warning: no previous prototype for ‘nvUvmInterfaceDeRegisterUvmOps’ [-Wmissing-prototypes]
+  468 | void nvUvmInterfaceDeRegisterUvmOps(void)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:478:11: warning: no previous prototype for ‘nvUvmInterfaceRegisterGpu’ [-Wmissing-prototypes]
+  478 | NV_STATUS nvUvmInterfaceRegisterGpu(const NvProcessorUuid *gpuUuid, UvmGpuPlatformInfo *gpuInfo)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:513:6: warning: no previous prototype for ‘nvUvmInterfaceUnregisterGpu’ [-Wmissing-prototypes]
+  513 | void nvUvmInterfaceUnregisterGpu(const NvProcessorUuid *gpuUuid)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:552:11: warning: no previous prototype for ‘nvUvmInterfaceSessionCreate’ [-Wmissing-prototypes]
+  552 | NV_STATUS nvUvmInterfaceSessionCreate(uvmGpuSessionHandle *session, UvmPlatformInfo *platformInfo)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:566:11: warning: no previous prototype for ‘nvUvmInterfaceSessionDestroy’ [-Wmissing-prototypes]
+  566 | NV_STATUS nvUvmInterfaceSessionDestroy(uvmGpuSessionHandle session)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:572:11: warning: no previous prototype for ‘nvUvmInterfaceDeviceCreate’ [-Wmissing-prototypes]
+  572 | NV_STATUS nvUvmInterfaceDeviceCreate(uvmGpuSessionHandle session,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:599:6: warning: no previous prototype for ‘nvUvmInterfaceDeviceDestroy’ [-Wmissing-prototypes]
+  599 | void nvUvmInterfaceDeviceDestroy(uvmGpuDeviceHandle device)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:606:11: warning: no previous prototype for ‘nvUvmInterfaceDupAddressSpace’ [-Wmissing-prototypes]
+  606 | NV_STATUS nvUvmInterfaceDupAddressSpace(uvmGpuDeviceHandle device,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:630:11: warning: no previous prototype for ‘nvUvmInterfaceAddressSpaceCreate’ [-Wmissing-prototypes]
+  630 | NV_STATUS nvUvmInterfaceAddressSpaceCreate(uvmGpuDeviceHandle device,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:653:6: warning: no previous prototype for ‘nvUvmInterfaceAddressSpaceDestroy’ [-Wmissing-prototypes]
+  653 | void nvUvmInterfaceAddressSpaceDestroy(uvmGpuAddressSpaceHandle vaSpace)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:660:11: warning: no previous prototype for ‘nvUvmInterfaceMemoryAllocFB’ [-Wmissing-prototypes]
+  660 | NV_STATUS nvUvmInterfaceMemoryAllocFB(uvmGpuAddressSpaceHandle vaSpace,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:683:11: warning: no previous prototype for ‘nvUvmInterfaceMemoryAllocSys’ [-Wmissing-prototypes]
+  683 | NV_STATUS nvUvmInterfaceMemoryAllocSys(uvmGpuAddressSpaceHandle vaSpace,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:735:11: warning: no previous prototype for ‘nvUvmInterfaceGetP2PCaps’ [-Wmissing-prototypes]
+  735 | NV_STATUS nvUvmInterfaceGetP2PCaps(uvmGpuDeviceHandle device1,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:743:11: warning: no previous prototype for ‘nvUvmInterfaceGetPmaObject’ [-Wmissing-prototypes]
+  743 | NV_STATUS nvUvmInterfaceGetPmaObject(uvmGpuDeviceHandle device,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:761:11: warning: no previous prototype for ‘nvUvmInterfacePmaRegisterEvictionCallbacks’ [-Wmissing-prototypes]
+  761 | NV_STATUS nvUvmInterfacePmaRegisterEvictionCallbacks(void *pPma,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:773:6: warning: no previous prototype for ‘nvUvmInterfacePmaUnregisterEvictionCallbacks’ [-Wmissing-prototypes]
+  773 | void nvUvmInterfacePmaUnregisterEvictionCallbacks(void *pPma)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:780:11: warning: no previous prototype for ‘nvUvmInterfacePmaAllocPages’ [-Wmissing-prototypes]
+  780 | NV_STATUS nvUvmInterfacePmaAllocPages(void *pPma,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:794:11: warning: no previous prototype for ‘nvUvmInterfacePmaPinPages’ [-Wmissing-prototypes]
+  794 | NV_STATUS nvUvmInterfacePmaPinPages(void *pPma,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:805:6: warning: no previous prototype for ‘nvUvmInterfaceMemoryFree’ [-Wmissing-prototypes]
+  805 | void nvUvmInterfaceMemoryFree(uvmGpuAddressSpaceHandle vaSpace, UvmGpuPointer gpuPointer)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:812:6: warning: no previous prototype for ‘nvUvmInterfacePmaFreePages’ [-Wmissing-prototypes]
+  812 | void nvUvmInterfacePmaFreePages(void *pPma,
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:823:11: warning: no previous prototype for ‘nvUvmInterfaceMemoryCpuMap’ [-Wmissing-prototypes]
+  823 | NV_STATUS nvUvmInterfaceMemoryCpuMap(uvmGpuAddressSpaceHandle vaSpace,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:845:6: warning: no previous prototype for ‘nvUvmInterfaceMemoryCpuUnMap’ [-Wmissing-prototypes]
+  845 | void nvUvmInterfaceMemoryCpuUnMap(uvmGpuAddressSpaceHandle vaSpace, void *cpuPtr)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:851:11: warning: no previous prototype for ‘nvUvmInterfaceTsgAllocate’ [-Wmissing-prototypes]
+  851 | NV_STATUS nvUvmInterfaceTsgAllocate(uvmGpuAddressSpaceHandle vaSpace,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:871:6: warning: no previous prototype for ‘nvUvmInterfaceTsgDestroy’ [-Wmissing-prototypes]
+  871 | void nvUvmInterfaceTsgDestroy(uvmGpuTsgHandle tsg)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:878:11: warning: no previous prototype for ‘nvUvmInterfaceChannelAllocate’ [-Wmissing-prototypes]
+  878 | NV_STATUS nvUvmInterfaceChannelAllocate(const uvmGpuTsgHandle tsg,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:952:6: warning: no previous prototype for ‘nvUvmInterfaceChannelDestroy’ [-Wmissing-prototypes]
+  952 | void nvUvmInterfaceChannelDestroy(uvmGpuChannelHandle channel)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:960:11: warning: no previous prototype for ‘nvUvmInterfaceQueryCaps’ [-Wmissing-prototypes]
+  960 | NV_STATUS nvUvmInterfaceQueryCaps(uvmGpuDeviceHandle device, UvmGpuCaps *caps)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:966:11: warning: no previous prototype for ‘nvUvmInterfaceQueryCopyEnginesCaps’ [-Wmissing-prototypes]
+  966 | NV_STATUS nvUvmInterfaceQueryCopyEnginesCaps(uvmGpuDeviceHandle device, UvmGpuCopyEnginesCaps *caps)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:972:11: warning: no previous prototype for ‘nvUvmInterfaceGetGpuInfo’ [-Wmissing-prototypes]
+  972 | NV_STATUS nvUvmInterfaceGetGpuInfo(const NvProcessorUuid *gpuUuid,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:982:11: warning: no previous prototype for ‘nvUvmInterfaceServiceDeviceInterruptsRM’ [-Wmissing-prototypes]
+  982 | NV_STATUS nvUvmInterfaceServiceDeviceInterruptsRM(uvmGpuDeviceHandle device)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:988:11: warning: no previous prototype for ‘nvUvmInterfaceSetPageDirectory’ [-Wmissing-prototypes]
+  988 | NV_STATUS nvUvmInterfaceSetPageDirectory(uvmGpuAddressSpaceHandle vaSpace,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1004:11: warning: no previous prototype for ‘nvUvmInterfaceUnsetPageDirectory’ [-Wmissing-prototypes]
+ 1004 | NV_STATUS nvUvmInterfaceUnsetPageDirectory(uvmGpuAddressSpaceHandle vaSpace)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1010:11: warning: no previous prototype for ‘nvUvmInterfaceDupAllocation’ [-Wmissing-prototypes]
+ 1010 | NV_STATUS nvUvmInterfaceDupAllocation(uvmGpuAddressSpaceHandle srcVaSpace,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1021:11: warning: no previous prototype for ‘nvUvmInterfaceDupMemory’ [-Wmissing-prototypes]
+ 1021 | NV_STATUS nvUvmInterfaceDupMemory(uvmGpuDeviceHandle device,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1057:11: warning: no previous prototype for ‘nvUvmInterfaceFreeDupedHandle’ [-Wmissing-prototypes]
+ 1057 | NV_STATUS nvUvmInterfaceFreeDupedHandle(uvmGpuDeviceHandle device, NvHandle hPhysHandle)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1063:11: warning: no previous prototype for ‘nvUvmInterfaceGetFbInfo’ [-Wmissing-prototypes]
+ 1063 | NV_STATUS nvUvmInterfaceGetFbInfo(uvmGpuDeviceHandle device, UvmGpuFbInfo *fbInfo)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1069:11: warning: no previous prototype for ‘nvUvmInterfaceGetEccInfo’ [-Wmissing-prototypes]
+ 1069 | NV_STATUS nvUvmInterfaceGetEccInfo(uvmGpuDeviceHandle device, UvmGpuEccInfo *eccInfo)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1075:11: warning: no previous prototype for ‘nvUvmInterfaceOwnPageFaultIntr’ [-Wmissing-prototypes]
+ 1075 | NV_STATUS nvUvmInterfaceOwnPageFaultIntr(uvmGpuDeviceHandle device, NvBool bOwnInterrupts)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1081:11: warning: no previous prototype for ‘nvUvmInterfaceInitFaultInfo’ [-Wmissing-prototypes]
+ 1081 | NV_STATUS nvUvmInterfaceInitFaultInfo(uvmGpuDeviceHandle device, UvmGpuFaultInfo *pFaultInfo)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1120:11: warning: no previous prototype for ‘nvUvmInterfaceInitAccessCntrInfo’ [-Wmissing-prototypes]
+ 1120 | NV_STATUS nvUvmInterfaceInitAccessCntrInfo(uvmGpuDeviceHandle device,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1129:11: warning: no previous prototype for ‘nvUvmInterfaceEnableAccessCntr’ [-Wmissing-prototypes]
+ 1129 | NV_STATUS nvUvmInterfaceEnableAccessCntr(uvmGpuDeviceHandle device,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1141:11: warning: no previous prototype for ‘nvUvmInterfaceDestroyFaultInfo’ [-Wmissing-prototypes]
+ 1141 | NV_STATUS nvUvmInterfaceDestroyFaultInfo(uvmGpuDeviceHandle device, UvmGpuFaultInfo *pFaultInfo)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1148:11: warning: no previous prototype for ‘nvUvmInterfaceHasPendingNonReplayableFaults’ [-Wmissing-prototypes]
+ 1148 | NV_STATUS nvUvmInterfaceHasPendingNonReplayableFaults(UvmGpuFaultInfo *pFaultInfo,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1163:11: warning: no previous prototype for ‘nvUvmInterfaceGetNonReplayableFaults’ [-Wmissing-prototypes]
+ 1163 | NV_STATUS nvUvmInterfaceGetNonReplayableFaults(UvmGpuFaultInfo *pFaultInfo,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1174:11: warning: no previous prototype for ‘nvUvmInterfaceFlushReplayableFaultBuffer’ [-Wmissing-prototypes]
+ 1174 | NV_STATUS nvUvmInterfaceFlushReplayableFaultBuffer(UvmGpuFaultInfo *pFaultInfo, NvBool bCopyAndFlush)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1183:11: warning: no previous prototype for ‘nvUvmInterfaceTogglePrefetchFaults’ [-Wmissing-prototypes]
+ 1183 | NV_STATUS nvUvmInterfaceTogglePrefetchFaults(UvmGpuFaultInfo *pFaultInfo, NvBool bEnable)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1191:11: warning: no previous prototype for ‘nvUvmInterfaceDestroyAccessCntrInfo’ [-Wmissing-prototypes]
+ 1191 | NV_STATUS nvUvmInterfaceDestroyAccessCntrInfo(uvmGpuDeviceHandle device,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1201:11: warning: no previous prototype for ‘nvUvmInterfaceDisableAccessCntr’ [-Wmissing-prototypes]
+ 1201 | NV_STATUS nvUvmInterfaceDisableAccessCntr(uvmGpuDeviceHandle device,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1218:11: warning: no previous prototype for ‘nvUvmInterfaceAccessBitsBufAlloc’ [-Wmissing-prototypes]
+ 1218 | NV_STATUS nvUvmInterfaceAccessBitsBufAlloc(uvmGpuDeviceHandle device,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1227:11: warning: no previous prototype for ‘nvUvmInterfaceAccessBitsBufFree’ [-Wmissing-prototypes]
+ 1227 | NV_STATUS nvUvmInterfaceAccessBitsBufFree(uvmGpuDeviceHandle device,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1236:11: warning: no previous prototype for ‘nvUvmInterfaceAccessBitsDump’ [-Wmissing-prototypes]
+ 1236 | NV_STATUS nvUvmInterfaceAccessBitsDump(uvmGpuDeviceHandle device,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1255:11: warning: no previous prototype for ‘nvUvmInterfaceRegisterUvmEvents’ [-Wmissing-prototypes]
+ 1255 | NV_STATUS nvUvmInterfaceRegisterUvmEvents(struct UvmEventsLinux *importedEvents)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1281:6: warning: no previous prototype for ‘nvUvmInterfaceDeRegisterUvmEvents’ [-Wmissing-prototypes]
+ 1281 | void nvUvmInterfaceDeRegisterUvmEvents(void)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1290:11: warning: no previous prototype for ‘nvUvmInterfaceGetNvlinkInfo’ [-Wmissing-prototypes]
+ 1290 | NV_STATUS nvUvmInterfaceGetNvlinkInfo(uvmGpuDeviceHandle device, UvmGpuNvlinkInfo *nvlinkInfo)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1296:11: warning: no previous prototype for ‘nvUvmInterfaceP2pObjectCreate’ [-Wmissing-prototypes]
+ 1296 | NV_STATUS nvUvmInterfaceP2pObjectCreate(uvmGpuDeviceHandle device1,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1304:6: warning: no previous prototype for ‘nvUvmInterfaceP2pObjectDestroy’ [-Wmissing-prototypes]
+ 1304 | void nvUvmInterfaceP2pObjectDestroy(uvmGpuSessionHandle session, NvHandle hP2pObject)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1310:11: warning: no previous prototype for ‘nvUvmInterfaceGetExternalAllocPtes’ [-Wmissing-prototypes]
+ 1310 | NV_STATUS nvUvmInterfaceGetExternalAllocPtes(uvmGpuAddressSpaceHandle vaSpace,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1341:11: warning: no previous prototype for ‘nvUvmInterfaceGetExternalAllocPhysAddrs’ [-Wmissing-prototypes]
+ 1341 | NV_STATUS nvUvmInterfaceGetExternalAllocPhysAddrs(uvmGpuAddressSpaceHandle vaSpace,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1365:11: warning: no previous prototype for ‘nvUvmInterfaceRetainChannel’ [-Wmissing-prototypes]
+ 1365 | NV_STATUS nvUvmInterfaceRetainChannel(uvmGpuAddressSpaceHandle vaSpace,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1418:11: warning: no previous prototype for ‘nvUvmInterfaceBindChannelResources’ [-Wmissing-prototypes]
+ 1418 | NV_STATUS nvUvmInterfaceBindChannelResources(void *retainedChannel,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1437:6: warning: no previous prototype for ‘nvUvmInterfaceReleaseChannel’ [-Wmissing-prototypes]
+ 1437 | void nvUvmInterfaceReleaseChannel(void *retainedChannel)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1443:6: warning: no previous prototype for ‘nvUvmInterfaceStopChannel’ [-Wmissing-prototypes]
+ 1443 | void nvUvmInterfaceStopChannel(void *retainedChannel, NvBool bImmediate)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1449:11: warning: no previous prototype for ‘nvUvmInterfaceGetChannelResourcePtes’ [-Wmissing-prototypes]
+ 1449 | NV_STATUS nvUvmInterfaceGetChannelResourcePtes(uvmGpuAddressSpaceHandle vaSpace,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1478:11: warning: no previous prototype for ‘nvUvmInterfaceReportNonReplayableFault’ [-Wmissing-prototypes]
+ 1478 | NV_STATUS nvUvmInterfaceReportNonReplayableFault(uvmGpuDeviceHandle device, const void *pFaultPacket)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1485:11: warning: no previous prototype for ‘nvUvmInterfacePagingChannelAllocate’ [-Wmissing-prototypes]
+ 1485 | NV_STATUS nvUvmInterfacePagingChannelAllocate(uvmGpuDeviceHandle device,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1504:6: warning: no previous prototype for ‘nvUvmInterfacePagingChannelDestroy’ [-Wmissing-prototypes]
+ 1504 | void nvUvmInterfacePagingChannelDestroy(UvmGpuPagingChannelHandle channel)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1510:11: warning: no previous prototype for ‘nvUvmInterfacePagingChannelsMap’ [-Wmissing-prototypes]
+ 1510 | NV_STATUS nvUvmInterfacePagingChannelsMap(uvmGpuAddressSpaceHandle srcVaSpace,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1519:6: warning: no previous prototype for ‘nvUvmInterfacePagingChannelsUnmap’ [-Wmissing-prototypes]
+ 1519 | void nvUvmInterfacePagingChannelsUnmap(uvmGpuAddressSpaceHandle srcVaSpace,
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1528:11: warning: no previous prototype for ‘nvUvmInterfacePagingChannelPushStream’ [-Wmissing-prototypes]
+ 1528 | NV_STATUS nvUvmInterfacePagingChannelPushStream(UvmGpuPagingChannelHandle channel,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1538:6: warning: no previous prototype for ‘nvUvmInterfaceReportFatalError’ [-Wmissing-prototypes]
+ 1538 | void nvUvmInterfaceReportFatalError(NV_STATUS error)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1544:11: warning: no previous prototype for ‘nvUvmInterfaceCslInitContext’ [-Wmissing-prototypes]
+ 1544 | NV_STATUS nvUvmInterfaceCslInitContext(UvmCslContext *uvmCslContext, uvmGpuChannelHandle channel)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1560:6: warning: no previous prototype for ‘nvUvmInterfaceDeinitCslContext’ [-Wmissing-prototypes]
+ 1560 | void nvUvmInterfaceDeinitCslContext(UvmCslContext *uvmCslContext)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1569:11: warning: no previous prototype for ‘nvUvmInterfaceCslRotateKey’ [-Wmissing-prototypes]
+ 1569 | NV_STATUS nvUvmInterfaceCslRotateKey(UvmCslContext *contextList[], NvU32 contextListCount)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1584:11: warning: no previous prototype for ‘nvUvmInterfaceCslRotateIv’ [-Wmissing-prototypes]
+ 1584 | NV_STATUS nvUvmInterfaceCslRotateIv(UvmCslContext *uvmCslContext, UvmCslOperation operation)
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1593:11: warning: no previous prototype for ‘nvUvmInterfaceCslEncrypt’ [-Wmissing-prototypes]
+ 1593 | NV_STATUS nvUvmInterfaceCslEncrypt(UvmCslContext *uvmCslContext,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1617:11: warning: no previous prototype for ‘nvUvmInterfaceCslDecrypt’ [-Wmissing-prototypes]
+ 1617 | NV_STATUS nvUvmInterfaceCslDecrypt(UvmCslContext *uvmCslContext,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1638:11: warning: no previous prototype for ‘nvUvmInterfaceCslSign’ [-Wmissing-prototypes]
+ 1638 | NV_STATUS nvUvmInterfaceCslSign(UvmCslContext *uvmCslContext,
+      |           ^~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1657:11: warning: no previous prototype for ‘nvUvmInterfaceCslQueryMessagePool’ [-Wmissing-prototypes]
+ 1657 | NV_STATUS nvUvmInterfaceCslQueryMessagePool(UvmCslContext *uvmCslContext,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1668:11: warning: no previous prototype for ‘nvUvmInterfaceCslIncrementIv’ [-Wmissing-prototypes]
+ 1668 | NV_STATUS nvUvmInterfaceCslIncrementIv(UvmCslContext *uvmCslContext,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1689:11: warning: no previous prototype for ‘nvUvmInterfaceCslLogEncryption’ [-Wmissing-prototypes]
+ 1689 | NV_STATUS nvUvmInterfaceCslLogEncryption(UvmCslContext *uvmCslContext,
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+uvm_bridge.c:1705:6: warning: no previous prototype for ‘nv_vma_start_write’ [-Wmissing-prototypes]
+ 1705 | void nv_vma_start_write(struct vm_area_struct *vma)
+      |      ^~~~~~~~~~~~~~~~~~
+  LD [M]  nvidia_rs_uvm_bridge.o
+  MODPOST Module.symvers
+  CC [M]  nvidia_rs_uvm_bridge.mod.o
+  CC [M]  .module-common.o
+  LD [M]  nvidia_rs_uvm_bridge.ko
+  BTF [M] nvidia_rs_uvm_bridge.ko
+Skipping BTF generation for nvidia_rs_uvm_bridge.ko due to unavailability of vmlinux
+make[2]: Leaving directory '~/nvdriver-846728b/kernel-open/uvm_bridge'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+cd ~/nvdriver-846728b && python3 tools/check_uvm_symbol_conformance.py
+{"passed": true, "modversions_enabled": true, "reference_driver_version": "580.178.04", "stock_nvidia_version": "580.178.04", "skipped_exact_gate": false, "required_symbols": 77, "exact_crc_matches": 77, "rust_ffi_backing": 76, "checks": {"stock_uvm_required_symbol_count_76": true, "all_stock_uvm_symbols_exported_by_bridge": true, "all_stock_uvm_modversions_crcs_match": true, "all_76_rust_ffi_handlers_linked_and_exported": true, "bridge_to_nvidia_rs_modversions_crcs_match": true, "no_direct_nvUvmInterface_collision_in_nvidia_rs": true}}
+make -C /lib/modules/7.0.0-44-generic/build M=~/nvdriver-846728b/kernel-open/modeset_bridge KBUILD_EXTRA_SYMBOLS=~/nvdriver-846728b/kernel-open/Module.symvers modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[2]: Entering directory '~/nvdriver-846728b/kernel-open/modeset_bridge'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+  You are using:           gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+warning: pahole version differs from the one used to build the kernel
+  The kernel was built with: 131
+  You are using:             0
+  CC [M]  modeset_bridge.o
+  LD [M]  nvidia_rs_modeset_bridge.o
+  MODPOST Module.symvers
+  CC [M]  nvidia_rs_modeset_bridge.mod.o
+  CC [M]  .module-common.o
+  LD [M]  nvidia_rs_modeset_bridge.ko
+  BTF [M] nvidia_rs_modeset_bridge.ko
+Skipping BTF generation for nvidia_rs_modeset_bridge.ko due to unavailability of vmlinux
+make[2]: Leaving directory '~/nvdriver-846728b/kernel-open/modeset_bridge'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+cd ~/nvdriver-846728b && python3 tools/check_modeset_symbol_conformance.py
+{"passed": true, "modversions_enabled": true, "reference_driver_version": "580.178.04", "stock_nvidia_version": "580.178.04", "skipped_exact_gate": false, "required_symbols": 2, "exact_crc_matches": 2, "rust_ffi_backing": 8, "symbol_crcs": {"nv_vma_start_write": {"stock": "0x06317661", "bridge": "0x06317661"}, "nvidia_get_rm_ops": {"stock": "0x3f7d91db", "bridge": "0x3f7d91db"}}, "checks": {"stock_required_nvidia_symbol_count_nonzero": true, "all_stock_modeset_drm_nvidia_symbols_exported_by_bridge": true, "all_stock_modeset_drm_modversions_crcs_match": true, "all_bridge_rust_ffi_handlers_linked_and_exported": true, "bridge_to_nvidia_rs_modversions_crcs_match": true, "no_direct_nvidia_get_rm_ops_collision_in_nvidia_rs": true}}
+make rc=0
