@@ -1,3 +1,4 @@
+<!-- Posted 2026-12-02 as https://github.com/QuixiAI/nvdriver/issues/141#issuecomment-7367096733 with Mark's OK; text below is what went out. -->
 @ehartford @Selten23 -- retested on the same four Tesla P100-PCIE-16GB at master `846728b`, unmodified. Kernel 7.0.0-44-generic, user space 580.178.04.
 
 **How it was loaded (one boot, no `install.sh`):** `make modules uvm-bridge modeset-bridge`; `gp100.fw` extracted with `tools/extract_gv100_firmware.py --family gp100` and served through `firmware_class.path`; `insmod nvidia_rs.ko 'pci_target=*' runtime_engines=1 driver_version=580.178.04`, then both bridges as `install.sh` loads them, then `tools/bind_dev_nodes.sh --bind`.

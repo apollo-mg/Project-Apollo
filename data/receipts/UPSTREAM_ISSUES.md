@@ -34,7 +34,8 @@ first. "Reported" means someone filed it; "not reported" means the facts are her
   telemetry, the doubled idle power and the shutdown hang, and offers to test PR #128 (Pascal VRAM sizing, pre-GSP teardown,
   Pascal CE/UVM). Text: `nvdriver-p100/ISSUE_DRAFT_NVDRIVER.md`.
   12-02: maintainer's `0658135` claimed fixes; our retest at master `846728b` confirms temperature, FB size and shutdown
-  fixed, CUDA context still 801 at 0xd01 (`RESULT_NVDRIVER_P100.md`, retest section; reply `REPLY_DRAFT_141_RETEST.md`).
+  fixed, CUDA context still 801 at 0xd01 (`RESULT_NVDRIVER_P100.md`, retest section; reply posted as issuecomment-7367096733, text in `REPLY_DRAFT_141_RETEST.md`). Watching for a master that
+  reaches context creation (Selten23's draft #344).
 - **Receipt:** `nvdriver-p100/RESULT_NVDRIVER_P100.md`, `nvdriver-p100/raw/nvd/`.
 
 ## 2026-12-01 -- llama.cpp: K-quant MUL_MAT backend tests abort on sm_60
