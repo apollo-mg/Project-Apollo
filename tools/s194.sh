@@ -81,5 +81,9 @@ case "${1:-status}" in
     "${B[@]}" chassis power off >/dev/null 2>&1
     for _ in $(seq 1 30); do [ "$(pwr)" = off ] && { echo "hard off."; exit 0; }; sleep 2; done
     echo "still on after hard off -- check manually"; exit 1 ;;
-  *) echo "usage: $0 {on|off [--force]|hardoff|status}"; exit 2 ;;
+  temps)
+    # BMC temperature sensors: an independent reading when the GPU driver's own telemetry is in doubt
+    # (2026-12-02: nvdriver retest; under nvdriver e83dd0e every P100 reported a fixed 35 C).
+    ipmi sdr type temperature ;;
+  *) echo "usage: $0 {on|off [--force]|hardoff|status|temps}"; exit 2 ;;
 esac
