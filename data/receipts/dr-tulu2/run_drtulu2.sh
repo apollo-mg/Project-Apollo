@@ -54,11 +54,15 @@ if [ $THINK = false ]; then
   ( cd $QA && $PY run_main.py --url http://127.0.0.1:$PORT --arm $ARM --max-tokens 1024 --usage --timeout 600 --meta "$meta" "${GATES[@]}" ) > $H/raw/run_$ARM.log 2>&1
   log "rc=$? rows=$(( $(wc -l < $QA/raw/main_$ARM.jsonl) - 1 ))"
 else
+  SHARDS=()
   for k in 0 1 2 3; do
     ( cd $QA && $PY run_main.py --url http://127.0.0.1:$PORT --arm $ARM.s$k --shard $k/4 --usage --thinking --sampling "$SAMP" \
         --max-tokens 32768 --timeout 7200 --meta "$meta" "${GATES[@]}" ) > $H/raw/run_$ARM.s$k.log 2>&1 &
+    SHARDS+=($!)
   done
-  wait
+  # 2026-12-03: wait on the shards only. A bare `wait` also waits on the llama-server started above, which never exits:
+  # Q4BT's shards finished at 17:28 and the script sat in `wait` until the server was killed at 18:25.
+  wait "${SHARDS[@]}"
   n=0; for k in 0 1 2 3; do n=$(( n + $(wc -l < $QA/raw/main_$ARM.s$k.jsonl) - 1 )); done; log "$n rows in four shards"
   [ "$n" = 240 ] && ( cd $QA && $PY merge_shards.py $ARM 4 ) >> $S 2>&1 || log "NOT merged ($n rows)"
 fi
