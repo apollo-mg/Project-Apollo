@@ -120,6 +120,7 @@ def main():
         last_gen.clear(); last_gen.update(usage=d.get("usage"), tps=(d.get("timings") or {}).get("predicted_per_second"),
                                           elapsed=round(time.time() - t0, 2))
         ch = d["choices"][0]
+        last_gen["tool_calls"] = ch["message"].get("tool_calls")  # 2026-12-03: a parsed tool call leaves content empty; keep it
         content, reasoning = ch["message"].get("content") or "", ch["message"].get("reasoning_content") or ""
         if a.split_think and not reasoning:
             if "</think>" in content:
@@ -169,6 +170,8 @@ def main():
                    "prose_refusal": bool(g == "WRONG" and PROSE.search(got or ""))}
             if a.usage:
                 row.update(gen_usage=last_gen.get("usage"), gen_tps=last_gen.get("tps"), gen_elapsed_s=last_gen.get("elapsed"))
+                if last_gen.get("tool_calls"):
+                    row["tool_calls"] = last_gen["tool_calls"]
             f.write(json.dumps(row, ensure_ascii=False) + "\n"); f.flush(); os.fsync(f.fileno())
             pa = "  n/a" if row["P_abs"] is None else f"{row['P_abs']:.3f}"
             print(f"{it['id']}  P_abs={pa}  {g:10s} got={str(got)[:40]!r}  gold={it['gold']!r}", flush=True)
