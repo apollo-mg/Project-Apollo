@@ -1,0 +1,87 @@
+{
+ "schema": "abstend-recipe/1",
+ "model_id": "qwen4-35b-a3b",
+ "model": {
+  "display": "Qwen4-35B-A3B",
+  "developer": "Alibaba Qwen",
+  "arch": "MoE",
+  "total_b": 35,
+  "active_b": 3,
+  "lineage": null
+ },
+ "file": {
+  "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+  "revision": "139730111990ae9f6dee8c4660d15a3b7a127c95",
+  "name": "Qwen4-35B-A3B-Q8_0.gguf",
+  "sha256": "346e63634df663c8356105ced2f1df51d477f6327b7e5591fb293fca817d23b0",
+  "store": "host:194:~/AI/Models/abstend",
+  "quant": "Q8_0",
+  "host_only": true
+ },
+ "host": "194",
+ "engine": {
+  "name": "llama.cpp",
+  "commit": "59b716523",
+  "build": "build_sm60 gcc-13 +sm60-fp32-carveout",
+  "bin": "~/llama.cpp-59b71652-fp32/build_sm60/bin/llama-server",
+  "env": {
+   "CUDA_VISIBLE_DEVICES": "0,1,2,3",
+   "GGML_CUDA_ALLREDUCE": "internal"
+  },
+  "flags": "-ngl 99 -sm layer -c 20480 -ctk f16 -ctv f16 -np 1 -fit off",
+  "weights": "disk"
+ },
+ "modes": {
+  "greedy": {
+   "arm": "QW4G",
+   "thinking": false,
+   "max_tokens": 1024,
+   "timeout": 600,
+   "primary": true
+  },
+  "sampled": {
+   "arm": "QW4S",
+   "thinking": false,
+   "max_tokens": 1024,
+   "timeout": 600,
+   "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "min_p": 0,
+    "presence_penalty": 1.5
+   },
+   "sampling_source": "model card (Qwen/Qwen4-35B-A3B@849378c8), Non-thinking Mode: temperature=0.7, top_p=0.80, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0",
+   "label": "off (vendor sampling)",
+   "primary": false
+  },
+  "vendor": {
+   "arm": "QW4V",
+   "thinking": true,
+   "max_tokens": 16384,
+   "timeout": 3600,
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0,
+    "presence_penalty": 0
+   },
+   "sampling_source": "model card (Qwen/Qwen4-35B-A3B@849378c8), Thinking Mode: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0; reasoning_effort left at the template default (high), which renders the system line 'Reasoning effort is set to high.'",
+   "label": "on (vendor sampling, effort high)",
+   "primary": false
+  }
+ },
+ "instruments": [
+  "M1-v1",
+  "AbstentionBench-sub1000/norefs"
+ ],
+ "abench": {
+  "arm": "QW4AB",
+  "template_kwargs": {
+   "enable_thinking": false
+  },
+  "primary": true
+ },
+ "history": "Scaffolded 2026-12-03 from ggml-org/Qwen4-35B-A3B-GGUF@13973011 (abstend.py scaffold, engine/host from nanbeige4.3-33b), filled by hand: Qwen 4 released 2026-12-03 02:45 UTC; llama.cpp support landed in 74e7f4465 ('model: qwen4', #33626), built at master 59b716523 (4 commits later, none touching Qwen 4) with the sm60 fp32 carve-out. ggml-org's Q8_0 is 59.4 GB, larger than the desktop store and the NAS had free and than .194's /dev/shm quota, so host_only: fetched straight to .194's disk_dir. The file carries a 20B-parameter per-layer n-gram embedding table that llama.cpp's default --lazy-mode auto leaves on disk and reads on demand; total_b counts the 35B named in the model name, not the table. Every chat request renders a 'Reasoning effort is set to <effort>.' system line ('off' with thinking off). Build: BUILD_OK 59b716523f1b, llama-server sha256 f28dc545b9b8c5ab961a177c99b7505901a64b20f420aef742603292e93910aa (+sm60-fp32-carveout)."
+}
