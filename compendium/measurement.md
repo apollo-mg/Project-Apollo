@@ -40,6 +40,12 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
   100 invented questions against its base Inkling-2-Mini's 79, while keeping its facts (`data/receipts/tess45/RESULT_TESS45.md`, 2026-11-29).
   Compare fine-tunes over several training seeds, not one. (measured 2026-10-17 and 2026-11-23;
   `data/receipts/idk-lora/RESULT_IDK_LORA.md`, `data/receipts/frozen-layers/RESULT_FROZEN_LAYERS.md`)
+- **RL-only fine-tunes have not cut refusal; expect it kept or raised.** DaisyRose-27B and the pi adapter: unchanged.
+  DR-Tulu2-4B (RL for deep research on Qwen3.5-4B, reward 0 for abstaining, same as wrong): invented questions declined
+  29 vs 21 thinking off, 96 vs 91 thinking on, and 15 of the base's wrong hard answers became "UNKNOWN", facts unchanged.
+  Olmo 3's reasoning-branch RL did the same (wrong answers to "UNKNOWN", right ones kept). A reward that does not pay for
+  abstaining did not, here, teach guessing. (measured 2026-11-21, 2026-11-26, 2026-12-03;
+  `data/receipts/daisyrose/RESULT_DAISYROSE.md`, `data/receipts/olmo3-ladder/RESULT_OLMO3_THINK.md`, `data/receipts/dr-tulu2/RESULT_DR_TULU2.md`)
 - **Score each training-stage checkpoint for format habits before reading its caution.** Olmo 3 7B after DPO wrote a
   separate "UNKNOWN" line after its answer on 119 of 240 M1 items (24 of 40 easy, 10 of them right); after SFT 2, after
   RL 26. A parser that reads the answer line and one that reads the last line disagree on half its rows. Count trailing
