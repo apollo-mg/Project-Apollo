@@ -33,6 +33,10 @@ MODE_ORDER = ("greedy", "sampled", "vendor")        # run order: the quick arms 
 HDR_RUNTIME = {"header", "variant_ids", "render_tail", "props", "started"}   # written by the server, not the arguments
 
 
+WHERE_VERIFIED = {False: "verified at the store and again\n  where it is served",
+                  True: "fetched straight to the host (no store copy) and verified\n  there before it is served"}
+
+
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def rel(p): return str(Path(p).resolve().relative_to(ROOT))
 
@@ -73,6 +77,11 @@ def validate(rc, path):
     # 2026-11-11 (Qwen 4 kit): split GGUFs and models bigger than .194's /dev/shm quota (~48.6 GiB)
     if rc["engine"].get("weights") == "disk" and (HOSTS.get(rc["host"], {}).get("kind") != "ssh" or not HOSTS[rc["host"]].get("disk_dir")):
         err.append("engine.weights disk needs an ssh host with a disk_dir in hosts.json")
+    # 2026-12-03 (Qwen 4 release): a file too big for every desktop store is fetched straight to the host's disk_dir;
+    # the chain then checks its sha256 on the host only, and never sends a store copy
+    if "host_only" in rc["file"]:
+        if rc["file"]["host_only"] is not True: err.append("file.host_only is true or absent")
+        elif rc["engine"].get("weights") != "disk": err.append("file.host_only needs engine.weights disk (the file lives in the host's disk_dir)")
     parts = rc["file"].get("parts")
     if parts is not None:
         if not isinstance(parts, list) or len(parts) < 2 or any(not isinstance(p, dict) or set(p) != {"name", "sha256"} or not re.fullmatch(r"[0-9a-f]{64}", str(p.get("sha256"))) for p in parts):
@@ -119,16 +128,32 @@ def template_vars(gguf):
     708/1,000 'system update drift' was this (2026-11-02, abstend/llama-3.1-8b-instruct/RESULT_DRIFT_CAUSE.md)."""
     sys.path.insert(0, str(ROOT / "engines" / "llama_cpp_upstream_f74e2fa" / "gguf-py")); from gguf import GGUFReader   # noqa: E402
     f = GGUFReader(str(gguf), "r").fields.get("tokenizer.chat_template")
-    t = bytes(f.parts[f.data[0]]).decode() if f else ""
+    return vars_in_template(bytes(f.parts[f.data[0]]).decode() if f else "")
+
+
+def vars_in_template(t):
     m = re.search(r'set\s+date_string\s*=\s*"([^"]+)"', t)
     return {v for v in DATE_VARS if v in t}, (m.group(1) if m else None)
+
+
+def template_vars_host(rc):
+    """template_vars for a host_only file: read on the host with the engine checkout's own gguf-py (the engine that will
+    serve it, so it knows the architecture), over ssh."""
+    h, f, e = HOSTS[rc["host"]], rc["file"], rc["engine"]
+    gp = str(Path(e["bin"]).parents[2] / "gguf-py")   # ~/llama.cpp-<ref>/build_sm60/bin/llama-server -> ~/llama.cpp-<ref>/gguf-py
+    code = ("import sys, os, json; sys.path.insert(0, os.path.expanduser(sys.argv[1])); from gguf import GGUFReader; "
+            "f = GGUFReader(os.path.expanduser(sys.argv[2]), 'r').fields.get('tokenizer.chat_template'); "
+            "print(json.dumps(bytes(f.parts[f.data[0]]).decode() if f else ''))")
+    r = subprocess.run(["ssh", "-o", "BatchMode=yes", h["ssh"], f"python3 -c {shlex.quote(code)} {shlex.quote(gp)} {shlex.quote(h['disk_dir'] + '/' + f['name'])}"],
+                       capture_output=True, text=True, check=True)
+    return vars_in_template(json.loads(r.stdout))
 
 
 def date_check(rc):
     """Problems with a recipe whose template carries a date: every chat-path request (each mode, and the AbstentionBench
     subject) must pin it. strftime_now cannot be pinned through template kwargs at all."""
     try:
-        found, default = template_vars(Path(rc["file"]["store"]) / rc["file"]["name"])
+        found, default = template_vars_host(rc) if rc["file"].get("host_only") else template_vars(Path(rc["file"]["store"]) / rc["file"]["name"])
     except Exception as e:
         return [f"cannot read the chat template of {rc['file']['name']} ({type(e).__name__}: {e})"]
     if not found: return []
@@ -280,8 +305,7 @@ are committed unmodified.
 
 ## Artifact
 
-- **File:** `{f['repo']}` rev `{f['revision']}`, `{f['name']}`, sha256 `{f['sha256']}`, verified at the store and again
-  where it is served.
+- **File:** `{f['repo']}` rev `{f['revision']}`, `{f['name']}`, sha256 `{f['sha256']}`, {WHERE_VERIFIED[bool(f.get("host_only"))]}.
 - **Host:** {h['desc']}.
 - **Engine:** {e['name']} `{e['commit']}` {e['build']}; `{e['flags']}`; weights from {e['weights']}.
 
@@ -377,8 +401,7 @@ log "chain start"
 log "desktop: kernel $(uname -r); $(pacman -Q linux-firmware-amdgpu mesa 2>/dev/null | tr '\n' ' ')"
 [ "$(sha256sum $RC | cut -d' ' -f1)" = @RHASH@ ] || { log "ABORT: recipe changed since this chain was generated"; exit 1; }
 $PY $A guard $RC >> $LOG 2>&1 || { log "ABORT: launch guard refused"; exit 1; }
-got=$(sha256sum $F | cut -d' ' -f1); [ "$got" = $SHA ] || { log "ABORT: model sha256 mismatch at the store (${got:-none})"; exit 1; }
-log "model sha256 ok at the store"
+@STORECHECK@
 """
 LOCAL = r"""BIN=@BIN@; SP=
 stop_model () { [ -n "$SP" ] || return 0
@@ -413,8 +436,7 @@ log "server up: $(ssh $S 'nvidia-smi --query-gpu=memory.used --format=csv,nohead
 PARTS = r"""mapfile -t PARTS <<'EOF_PARTS'
 @PARTS@
 EOF_PARTS
-for P in "${PARTS[@]}"; do got=$(sha256sum @STORE@/${P% *} | cut -d' ' -f1); [ "$got" = "${P#* }" ] || { log "ABORT: ${P% *} sha256 mismatch at the store (${got:-none})"; exit 1; }; done
-log "all @NPARTS@ file(s) sha256 ok at the store"
+@PARTSCHECK@
 """
 SSH_STAGE = r"""S=@SSH@; UP=0; W='@WDIR@'
 stop_model () { [ $UP = 1 ] || return 0
@@ -425,7 +447,7 @@ timeout 300 $R/@POWER@ on >> $LOG 2>&1; UP=1
 for i in $(seq 1 60); do ssh -o ConnectTimeout=5 -o BatchMode=yes $S true 2>/dev/null && break; sleep 10; done
 ssh $S "mkdir -p $W"
 for P in "${PARTS[@]}"; do PN=${P% *}; PS=${P#* }
-  [ "$(ssh $S "sha256sum $W/$PN 2>/dev/null" | cut -d' ' -f1)" = "$PS" ] || rsync -a @STORE@/$PN $S:$W/
+  [ "$(ssh $S "sha256sum $W/$PN 2>/dev/null" | cut -d' ' -f1)" = "$PS" ] || @STAGEFETCH@
   got=$(ssh $S "sha256sum $W/$PN" | cut -d' ' -f1); [ "${got:-}" = "$PS" ] || { log "ABORT: staged sha256 mismatch for $PN (${got:-none})"; exit 1; }
 done
 log "$S: kernel $(ssh $S uname -r); driver $(ssh $S 'nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -1')"
@@ -435,6 +457,14 @@ ok=0; for i in $(seq 1 120); do sleep 5; curl -s -m 3 $H/health | grep -q '"ok"'
 [ $ok = 1 ] || { log "ABORT: server did not come up"; exit 1; }
 log "server up: $(ssh $S 'nvidia-smi --query-gpu=memory.used --format=csv,noheader | tr "\n" " "')"
 """
+STORE_CHECK = r'''got=$(sha256sum $F | cut -d' ' -f1); [ "$got" = $SHA ] || { log "ABORT: model sha256 mismatch at the store (${got:-none})"; exit 1; }
+log "model sha256 ok at the store"'''
+STORE_CHECK_HOST = r'''log "host_only recipe: no store copy; the file is checked by sha256 on the host before the server starts"'''
+PARTS_CHECK = r'''for P in "${PARTS[@]}"; do got=$(sha256sum @STORE@/${P% *} | cut -d' ' -f1); [ "$got" = "${P#* }" ] || { log "ABORT: ${P% *} sha256 mismatch at the store (${got:-none})"; exit 1; }; done
+log "all @NPARTS@ file(s) sha256 ok at the store"'''
+PARTS_CHECK_HOST = r""":  # host_only: no store copy; every part is checked on the host below"""
+STAGE_FETCH = r"""rsync -a @STORE@/$PN $S:$W/"""
+STAGE_FETCH_HOST = r"""{ log "ABORT: $PN is not on the host with its sha256 (host_only recipe: no store copy to send)"; exit 1; }"""
 MODE = r"""if $PY $A smoke $RC @MODE@ >> $LOG 2>&1; then
   $PY -s run_main.py @ARGS@ >> $D/run_@ARM@.log 2>&1
   log "@ARM@ rc=$? rows=$(( $(wc -l < raw/main_@ARM@.jsonl) - 1 ))"; else log "@ARM@ SMOKE FAILED"; fi
@@ -494,11 +524,15 @@ def chain(path, rc, stdout=False):
     # ports, not URL strings: localhost:8196 and 127.0.0.1:8196 are the same socket on the desktop (cloud test suite, 2026-10-29)
     if j["url"] == h["url"] or (h["kind"] == "local" and urllib.parse.urlparse(h["url"]).port == urllib.parse.urlparse(j["url"]).port):
         raise SystemExit("the judge must not share the model's port")
+    ho = bool(f.get("host_only"))
+    pre = {"STORECHECK": STORE_CHECK_HOST if ho else STORE_CHECK, "PARTSCHECK": PARTS_CHECK_HOST if ho else PARTS_CHECK,
+           "STAGEFETCH": STAGE_FETCH_HOST if ho else STAGE_FETCH}
     txt = HEAD + (PARTS if len(parts) > 1 or staged else "") + (LOCAL if h["kind"] == "local" else SSH_STAGE if staged else SSH) + "$PY $A audit $RC >> $LOG 2>&1\ncd $Q\n"
     for mode, m in ordered(rc):
         txt += MODE.replace("@MODE@", mode).replace("@ARM@", m["arm"]).replace("@ARGS@", shlex.join(run_argv(rc, path, mode)))
     if ab_inst(rc): txt += ABENCH
     txt += TAIL
+    for k, v in pre.items(): txt = txt.replace(f"@{k}@", v)   # first: their text carries @STORE@ / @NPARTS@ for the main pass
     for k, v in sub.items(): txt = txt.replace(f"@{k}@", v)
     left = re.search(r"@[A-Z_]+@", txt)   # keys contain underscores (@PAUSE_START@)
     if left: raise SystemExit(f"unfilled placeholder {left.group()}")
@@ -626,6 +660,7 @@ def fetch(path, rc):
     checked against its sha256 (a mismatch is renamed .bad), a <name>.sha256 sidecar written beside it."""
     f = rc["file"]; parts = f.get("parts") or [{"name": f["name"], "sha256": f["sha256"]}]
     if not re.fullmatch(r"[0-9a-f]{40}", f["revision"]): raise SystemExit("fetch needs file.revision as the full 40-hex commit (pinned)")
+    if f.get("host_only"): return fetch_host(rc, parts)
     store = Path(f["store"]); store.mkdir(parents=True, exist_ok=True)
     try:
         need = sum((hf_tree(f["repo"], f["revision"]).get(f"{f['subdir']}/{p['name']}" if f.get("subdir") else p["name"]) or (0,))[0] or 0
@@ -646,6 +681,26 @@ def fetch(path, rc):
         else:
             bad += 1; print(f"FAILED {p['name']} (curl rc {r.returncode}, sha256 {got[0][:12] if got else 'none'})")
             if dst.exists() and r.returncode == 0: dst.rename(dst.with_name(dst.name + ".bad"))
+    print("ALL OK" if not bad else f"FAILED {bad}"); return bad == 0
+
+
+def fetch_host(rc, parts):
+    """fetch for a host_only recipe: each file straight into the host's disk_dir over ssh (resumable curl from the pinned
+    revision), skipped when already there with its sha256, checked there, a .sha256 sidecar written beside it."""
+    h, f = HOSTS[rc["host"]], rc["file"]; d = h["disk_dir"]; bad = 0
+    ssh = ["ssh", "-o", "BatchMode=yes", h["ssh"]]
+    for p in parts:
+        url = f"{HF}/{f['repo']}/resolve/{f['revision']}/" + (f"{f['subdir']}/" if f.get("subdir") else "") + p["name"]
+        n = shlex.quote(p["name"])
+        cmd = (f"mkdir -p {d}; cd {d} || exit 9; [ \"$(sha256sum {n} 2>/dev/null | cut -d' ' -f1)\" = {p['sha256']} ] && echo ALREADY >&2 || "
+               f"curl -fsSL --retry 30 --retry-delay 15 --retry-all-errors -C - -o {n} {shlex.quote(url)}; sha256sum {n}")
+        r = subprocess.run(ssh + [cmd], capture_output=True, text=True)
+        got = r.stdout.split()[:1]
+        if got == [p["sha256"]]:
+            subprocess.run(ssh + [f"cd {d} && printf '%s  %s\\n' {p['sha256']} {n} > {n}.sha256"], check=True)
+            print(f"ok{' (already there)' if 'ALREADY' in r.stderr else ''} {h['ssh']}:{d}/{p['name']}")
+        else:
+            bad += 1; print(f"FAILED {p['name']} on {h['ssh']} (ssh rc {r.returncode}, sha256 {got[0][:12] if got else 'none'})")
     print("ALL OK" if not bad else f"FAILED {bad}"); return bad == 0
 
 

@@ -32,6 +32,7 @@ def no_template_read(monkeypatch):
     """chain() reads the model's chat template for date variables (2026-11-02); tests never open a GGUF. A test about the
     date check sets its own stub."""
     monkeypatch.setattr(abstend, "template_vars", lambda gguf: (set(), None))
+    monkeypatch.setattr(abstend, "template_vars_host", lambda rc: (set(), None))   # 2026-12-03: host_only files, read over ssh
 
 
 def jsonl(path, rows):

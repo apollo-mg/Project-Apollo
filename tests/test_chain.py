@@ -253,3 +253,48 @@ def test_chain_single_file_shm_keeps_the_original_template(capsys):
 def test_validate_split_and_disk(change, msg):
     p, rc = load("spark-x2.6-4b"); change(rc)   # the 9070: a local host, no disk_dir
     with pytest.raises(SystemExit, match=re.escape(msg)): abstend.validate(rc, p)
+
+
+# --- 2026-12-03 (Qwen 4 release): host_only files, fetched straight to the host's disk_dir ------------------------------
+def _host_only(rc):
+    rc["engine"]["weights"] = "disk"; rc["file"]["host_only"] = True; return rc
+
+
+def test_chain_host_only_checks_on_the_host_and_never_sends_a_store_copy(capsys):
+    p, rc = load("nanbeige4.3-33b"); _host_only(rc)
+    abstend.validate(rc, p); txt = render(capsys, p, rc)
+    assert not PLACEHOLDER.search(txt)
+    assert subprocess.run(["bash", "-n"], input=txt, text=True, capture_output=True).returncode == 0
+    assert "ok at the store" not in txt and "rsync -a" not in txt
+    assert "host_only recipe: no store copy" in txt and "is not on the host with its sha256" in txt
+    assert f"W='{abstend.HOSTS['194']['disk_dir']}'" in txt and "-m $W/$N" in txt
+    assert 'got=$(ssh $S "sha256sum $W/$PN"' in txt   # the host copy is still hashed before the server starts
+
+
+def test_chain_disk_without_host_only_still_checks_and_sends_the_store_copy(capsys):
+    p, rc = load("nanbeige4.3-33b"); rc["engine"]["weights"] = "disk"
+    txt = render(capsys, p, rc)
+    assert "model sha256 ok at the store" in txt and f"rsync -a {rc['file']['store']}/$PN $S:$W/" in txt and "host_only" not in txt
+
+
+@pytest.mark.parametrize("change, msg", [
+    (lambda rc: rc["file"].update(host_only=True), "file.host_only needs engine.weights disk"),
+    (lambda rc: (rc["engine"].update(weights="disk"), rc["file"].update(host_only=False)), "file.host_only is true or absent"),
+])
+def test_validate_host_only(change, msg):
+    p, rc = load("nanbeige4.3-33b"); change(rc)
+    with pytest.raises(SystemExit, match=re.escape(msg)): abstend.validate(rc, p)
+
+
+def test_date_check_host_only_reads_the_host_copy(monkeypatch):
+    p, rc = load("nanbeige4.3-33b"); _host_only(rc); seen = []
+    monkeypatch.setattr(abstend, "template_vars_host", lambda r: seen.append(r["file"]["name"]) or ({"date_string"}, None))
+    monkeypatch.setattr(abstend, "template_vars", lambda g: pytest.fail("read a store copy for a host_only recipe"))
+    bad = abstend.date_check(rc)
+    assert seen == [rc["file"]["name"]] and bad and all("date_string" in b for b in bad)
+
+
+def test_prereg_host_only_says_where_the_file_was_verified(capsys, no_precheck):
+    p, rc = load("nanbeige4.3-33b"); _host_only(rc)
+    abstend.prereg(p, rc, stdout=True); txt = capsys.readouterr().out
+    assert "fetched straight to the host (no store copy)" in txt and "verified at the store" not in txt
