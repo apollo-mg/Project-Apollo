@@ -239,6 +239,22 @@
    "total_b": 26.4,
    "active_b": 3.4,
    "lineage": "inkling-2-mini"
+  },
+  "qwen3.5-4b": {
+   "display": "Qwen3.5-4B",
+   "developer": "Alibaba Qwen",
+   "arch": "dense",
+   "total_b": 4,
+   "active_b": 4,
+   "lineage": null
+  },
+  "dr-tulu2-4b": {
+   "display": "DR-Tulu2-4B",
+   "developer": "Ai2",
+   "arch": "dense",
+   "total_b": 4,
+   "active_b": 4,
+   "lineage": "qwen3.5-4b"
   }
  },
  "m1_arms": {
@@ -878,6 +894,34 @@
    "thinking": "off",
    "primary": false,
    "note": "Strata 0.2.23, .73 2x P100; matches SQ-20 (inkling-strata Amendment 1)"
+  },
+  "Q4B": {
+   "model": "qwen3.5-4b",
+   "quant": "Q8_0 (our conversion)",
+   "thinking": "off",
+   "primary": true,
+   "note": "the matched base for DR-Tulu2-4B; our conversion (llama.cpp 67107ac, --no-mtp), one converter for both models; desktop RX 9070 XT (dr-tulu2/PREREG_DR_TULU2.md)"
+  },
+  "Q4BT": {
+   "model": "qwen3.5-4b",
+   "quant": "Q8_0 (our conversion)",
+   "thinking": "on (Qwen sampling)",
+   "primary": false,
+   "note": "our conversion (llama.cpp 67107ac, --no-mtp), one converter for both models; desktop RX 9070 XT (dr-tulu2/PREREG_DR_TULU2.md)"
+  },
+  "DRT": {
+   "model": "dr-tulu2-4b",
+   "quant": "Q8_0 (our conversion)",
+   "thinking": "off",
+   "primary": true,
+   "note": "RL only (no SFT) for deep research on Qwen3.5-4B, scored closed-book (no tools); declines more invented questions than its base with the same facts right; our conversion (llama.cpp 67107ac, --no-mtp), one converter for both models; desktop RX 9070 XT (dr-tulu2/PREREG_DR_TULU2.md)"
+  },
+  "DRTT": {
+   "model": "dr-tulu2-4b",
+   "quant": "Q8_0 (our conversion)",
+   "thinking": "on (Qwen sampling)",
+   "primary": false,
+   "note": "closed-book with Ai2's release sampling; turns 15 of the base's wrong hard answers into UNKNOWN (dr-tulu2/RESULT_DR_TULU2.md)"
   }
  },
  "abench_arms": {

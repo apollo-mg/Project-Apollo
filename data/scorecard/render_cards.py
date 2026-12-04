@@ -16,6 +16,7 @@ RECEIPT = {
     "ornith-1.5-122b": REPO + "quant-abstention/RESULT_ORNITH.md", "sage-a1.5": REPO + "quant-abstention/RESULT_SAGE.md",
     "qwen3.6-35b-a3b": REPO + "quant-abstention/RESULT_SAGE.md", "qwen3.5-9b": REPO + "sci-distill/RESULT_SCI_DISTILL.md", "dsv4p-qwen3.5-9b": REPO + "sci-distill/RESULT_SCI_DISTILL.md", "nanbeige4.3-33b": REPO + "quant-abstention/RESULT_NANBEIGE.md",
     "ternary-bonsai-2-27b": REPO + "quant-abstention/RESULT_MAIN.md", "ternary-bonsai-2.5-27b": REPO + "bonsai25/RESULT_BONSAI25.md", "kolibri-1": REPO + "kolibri11/RESULT_KOLIBRI11.md", "kolibri-1.1": REPO + "kolibri11/RESULT_KOLIBRI11.md", "tess-4.5-26b-a3b": REPO + "tess45/RESULT_TESS45.md", "granite-4.1-3b": TREE + "idk-lora", "granite-4.2-3b": TREE + "idk-lora",
+    "qwen3.5-4b": REPO + "dr-tulu2/RESULT_DR_TULU2.md", "dr-tulu2-4b": REPO + "dr-tulu2/RESULT_DR_TULU2.md",
     "phi-4-mini": TREE + "idk-lora", "llama-3.1-8b-instruct": REPO + "abstentionbench/RESULT_ABSTENTIONBENCH.md",
 }
 cards = json.load(open(HERE / "cards.json"))
