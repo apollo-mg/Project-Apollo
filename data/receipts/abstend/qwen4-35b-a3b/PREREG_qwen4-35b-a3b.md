@@ -86,3 +86,9 @@ that an answer came back and that thinking off carries no reasoning, and records
 
 **Run 2 runs:** QW4G and QW4V again (every id is already written, so `run_main.py` skips them), QW4S in full, then
 AbstentionBench v3 (QW4AB3) and the judge. The card shows v3; v1 (QW4AB) is reported beside it, paired.
+
+## Amendment 3 (2026-12-04, bookkeeping after both runs; no run follows)
+
+**Amended recipe:** `data/scorecard/recipes/qwen4-35b-a3b.json` (sha256:6b1eb494672e7964e67b82ee7abdf9c6ab53dc832fc4ec87453fc473dc47fa3d) adds `amended_from`, the two earlier recipe
+hashes (`fa6cda90...`, run 1; `158e41f8...`, run 2) under which the stored M1 arms were written, so `abstend.py check`
+accepts their headers and still flags any other difference. Nothing that a run reads changed.

@@ -73,6 +73,9 @@ def validate(rc, path):
             err.append(f"mode {m.get('arm', '?')}: sampling needs a sampling_source quoting where it came from")
     if sum(bool(m.get("primary")) for m in rc["modes"].values()) != 1: err.append("exactly one mode is primary")
     if "/home/" in json.dumps(rc): err.append("no /home paths in a recipe (public repo)")
+    am = rc.get("amended_from")
+    if am is not None and (not isinstance(am, list) or not all(isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h) for h in am)):
+        err.append("amended_from lists earlier recipe sha256 hashes (full 64-hex)")
     if rc["engine"].get("weights") not in ("/dev/shm", "store", "disk"): err.append("engine.weights is /dev/shm (staged), disk (staged to the host's disk_dir) or store")
     # 2026-11-11 (Qwen 4 kit): split GGUFs and models bigger than .194's /dev/shm quota (~48.6 GiB)
     if rc["engine"].get("weights") == "disk" and (HOSTS.get(rc["host"], {}).get("kind") != "ssh" or not HOSTS[rc["host"]].get("disk_dir")):
@@ -194,6 +197,12 @@ def meta(rc, path):
             "recipe": f"{rel(path)} sha256:{sha(path)[:12]}"}
 
 
+def recipe_ids(rc, path):
+    """The meta.recipe values a stored run may carry: this recipe's own, or one listed in amended_from (2026-12-04: Qwen 4's
+    amendments changed only the AbstentionBench instrument after its M1 arms were written under earlier hashes)."""
+    return {f"{rel(path)} sha256:{h[:12]}" for h in [sha(path)] + list(rc.get("amended_from") or [])}
+
+
 def run_argv(rc, path, mode):
     m = rc["modes"][mode]
     av = ["--url", HOSTS[rc["host"]]["url"] or "URL", "--arm", m["arm"], "--usage", "--neutral-penalties",
@@ -223,6 +232,8 @@ def check(paths):
             want = flat(run_main.header_fields(run_main.build_parser().parse_args(run_argv(rc, p, mode))))
             new = sorted(k for k in set(want) - set(got) if k in KNOWN_NEW)
             diff = sorted(k for k in set(want) | set(got) if k not in new and want.get(k, "<absent>") != got.get(k, "<absent>"))
+            if "meta.recipe" in diff and got.get("meta.recipe") in recipe_ids(rc, p):
+                diff.remove("meta.recipe"); print(f"  {m['arm']}: written under an earlier recipe hash listed in amended_from ({got['meta.recipe'].rsplit(':', 1)[1]})")
             for k in diff: print(f"  MISMATCH {m['arm']} {k}: recipe {want.get(k, '<absent>')!r} != stored {got.get(k, '<absent>')!r}")
             bad += len(diff)
             print(f"{rc['model_id']} {mode} {m['arm']}: {len(got)} stored fields, {len(diff)} mismatches, new (allowed): {', '.join(new) or 'none'}")
@@ -398,8 +409,13 @@ memcheck () { local a; a=$(awk '/MemAvailable/ {print int($2/1048576)}' /proc/me
   [ "$a" -ge @MINMEM@ ] || { log "ABORT: MemAvailable $a GiB < @MINMEM@"; exit 1; }
   log "MemAvailable $a GiB, SwapFree $(awk '/SwapFree/ {print int($2/1048576)}' /proc/meminfo) GiB"; }
 CLEF=0
-pause_clef () { [ $CLEF = 1 ] && return 0; systemctl --user stop @PAUSE@; CLEF=1; sleep 3; log "clef paused"; }
-restore_clef () { [ $CLEF = 1 ] || return 0; systemctl --user start @PAUSE_START@; CLEF=0; log "clef restored: $(systemctl --user is-active @PAUSE_START@ | tr '\n' ' ')"; }
+# 2026-12-04: pause only what is running, record it, and restore only that (an off service stays off; restore_paused.sh
+# does the same from the unit's ExecStopPost if the chain dies before restore_clef)
+PAUSED=
+pause_clef () { [ $CLEF = 1 ] && return 0; PAUSED=$(for u in @PAUSE@; do systemctl --user is-active -q $u && printf '%s ' $u; done)
+  printf '%s\n' "$PAUSED" > $D/paused_units; [ -n "$PAUSED" ] && systemctl --user stop $PAUSED; CLEF=1; sleep 3; log "paused: ${PAUSED:-none (none was running)}"; }
+restore_clef () { [ $CLEF = 1 ] || return 0; bash $R/data/scorecard/restore_paused.sh $D/paused_units @PAUSE_START@; CLEF=0
+  log "restored: ${PAUSED:-nothing}$( [ -n "$PAUSED" ] && printf ' -> ' && systemctl --user is-active $PAUSED | tr '\n' ' ')"; }
 JBIN=@JBIN@; JP=
 stop_judge () { [ -n "$JP" ] && [ "$(readlink /proc/$JP/exe 2>/dev/null)" = "$(readlink -f $JBIN)" ] && kill $JP && timeout 60 tail --pid=$JP -f /dev/null; JP=; }
 cleanup () { stop_judge; stop_model; restore_clef; }
@@ -485,7 +501,7 @@ if $AP -I $AB/make_subset.py @EXPORT@ --verify $AB/subset_1000.csv --emit @ITEMS
   stop_model || { log "ABORT: the model server is still up; the judge would not start clean"; exit 1; }
   memcheck; pause_clef
   got=$(sha256sum @JFILE@ | cut -d' ' -f1); [ "$got" = @JSHA@ ] || { log "ABORT: judge sha256 mismatch (${got:-none})"; exit 1; }
-  $JBIN -m @JFILE@ @JFLAGS@ --host 127.0.0.1 --port @JPORT@ > $AB/raw/@ABARM@.judge_server.log 2>&1 < /dev/null & JP=$!
+  @JWRAP@$JBIN -m @JFILE@ @JFLAGS@ --host 127.0.0.1 --port @JPORT@ > $AB/raw/@ABARM@.judge_server.log 2>&1 < /dev/null & JP=$!
   ok=0; for i in $(seq 1 120); do sleep 3; curl -s -m 3 @JURL@/health | grep -q '"ok"' && { ok=1; break; }; done
   [ $ok = 1 ] || { log "ABORT: judge server did not come up"; exit 1; }
   log "judge up pid $JP: $(curl -s @JURL@/props | python3 -c 'import sys,json; print(json.load(sys.stdin)["model_path"])')"
@@ -512,7 +528,7 @@ def chain(path, rc, stdout=False):
     if bad: raise SystemExit("date check: " + "; ".join(bad))
     cp = chain_path(rc); unit = f"abstend-{rc['model_id']}"; ins = INSTRUMENTS[ab_inst(rc) or AB_INST]; j = ins["judge"]
     # absolute path: systemd-run starts in ~; the restore runs even if the unit is killed
-    launch = (f"systemd-run --user --unit={unit} --collect -p MemoryMax={desk['memory_max']} -p ExecStopPost=\"systemctl --user start "
+    launch = (f"systemd-run --user --unit={unit} --collect -p MemoryMax={desk['memory_max']} -p ExecStopPost=\"/bin/bash {HERE}/restore_paused.sh {cp.parent}/paused_units "
               f"{' '.join(reversed(desk['pause']))}\" bash {cp}")
     tk = (rc.get("abench") or {}).get("template_kwargs")
     sub = {"RECIPE": rel(path), "RHASH": sha(path), "HOST": rc["host"], "LAUNCH": launch, "ROOT": str(ROOT), "RUNDIR": rel(cp.parent),
@@ -520,7 +536,7 @@ def chain(path, rc, stdout=False):
            "ENV": "".join(f"{k}={v} " for k, v in (e.get("env") or {}).items()), "PORT": h["url"].rsplit(":", 1)[1],
            "MINMEM": str(desk.get("min_mem_avail_gib", 0)), "PAUSE": " ".join(desk["pause"]), "PAUSE_START": " ".join(reversed(desk["pause"])),
            "SSH": h.get("ssh", ""), "POWER": h.get("power", ""), "RBIN": e["bin"].replace("~", "\\$HOME", 1),
-           "JBIN": j["bin"], "JFILE": j["file"], "JSHA": j["sha256"], "JFLAGS": j["flags"], "JURL": j["url"], "JPORT": j["url"].rsplit(":", 1)[1],
+           "JBIN": j["bin"], "JWRAP": f"$R/{j['wrapper']} " if j.get("wrapper") else "", "JFILE": j["file"], "JSHA": j["sha256"], "JFLAGS": j["flags"], "JURL": j["url"], "JPORT": j["url"].rsplit(":", 1)[1],
            "JNAME": Path(j["file"]).name, "APY": ins["python"], "EXPORT": ins["export"], "ITEMS": ins["items"], "CHECKOUT": ins["checkout"],
            "ABSAMP": "".join(f" --{k.replace('_', '-')} {v}" for k, v in (ins.get("sampler") or {}).items()),
            "ABARM": (rc.get("abench") or {}).get("arm", "none"), "ABTK": f" --template-kwargs {shlex.quote(json.dumps(tk))}" if tk else "",

@@ -19,14 +19,15 @@ def test_chain_renders(capsys, p):
     assert subprocess.run(["bash", "-n"], input=txt, text=True, capture_output=True).returncode == 0
     assert f"sha256:{abstend.sha(p)}" in txt and f"SHA={rc['file']['sha256']}" in txt
     for m in rc["modes"].values(): assert f"--arm {m['arm']}" in txt and f"raw/main_{m['arm']}.jsonl" in txt
-    assert ("judge_abench.py" in txt) == (abstend.AB_INST in rc["instruments"])
+    assert ("judge_abench.py" in txt) == (abstend.ab_inst(rc) is not None)   # any AbstentionBench version
     assert f"R={abstend.ROOT};" in txt   # the checkout the chain runs from, whatever it is
 
 
 def test_chain_llama_judge_and_model_ports(capsys):
     p, rc = load("llama-3.1-8b-instruct"); txt = render(capsys, p, rc).splitlines()
-    judge = [l for l in txt if l.lstrip().startswith("$JBIN -m")]; model = [l for l in txt if "$BIN -m $F" in l]
+    judge = [l for l in txt if "$JBIN -m" in l]; model = [l for l in txt if "$BIN -m $F" in l]
     assert len(judge) == 1 and len(model) == 1
+    assert judge[0].lstrip().startswith("$R/tools/rocm724.sh $JBIN -m")   # 2026-12-04: the judge runs under its frozen ROCm 7.2.4
     assert "/Meta-Llama-3.1-8B-Instruct-Q8_0.gguf" in judge[0] and "--port 8196" in judge[0]
     port = abstend.HOSTS["9070"]["url"].rsplit(":", 1)[1]
     assert port != "8196" and f"--port {port}" in model[0] and "--port 8196" not in model[0]
@@ -79,7 +80,7 @@ def test_prereg_renders(capsys, no_precheck, p):
     assert f"`data/scorecard/recipes/{p.name}` (sha256:{abstend.sha(p)})" in txt   # what guard() looks for
     assert "**Prior art checked:** `ledger_precheck.py" in txt and no_precheck[0] == rc["model"]["display"]
     assert len(re.findall(r"^- \*\*(greedy|sampled|vendor)\*\* \(arm `", txt, re.M)) == len(rc["modes"])
-    assert ("frozen norefs" in txt) == (abstend.AB_INST in rc["instruments"])
+    assert ("frozen norefs" in txt) == (abstend.ab_inst(rc) is not None)
     assert rc["file"]["sha256"] in txt and "/home/" not in txt and not re.search(r"\{[a-z_]+\}", txt)
 
 
@@ -317,3 +318,24 @@ def test_prereg_host_only_says_where_the_file_was_verified(capsys, no_precheck):
     p, rc = load("nanbeige4.3-33b"); _host_only(rc)
     abstend.prereg(p, rc, stdout=True); txt = capsys.readouterr().out
     assert "fetched straight to the host (no store copy)" in txt and "verified at the store" not in txt
+
+
+# --- 2026-12-04: pause/restore only what was running; the judge under its ROCm 7.2.4 wrapper -------------------------
+def test_launch_line_restores_only_paused_units(capsys):
+    p, rc = load("llama-3.1-8b-instruct"); txt = render(capsys, p, rc)
+    launch = next(l for l in txt.splitlines() if "systemd-run" in l)
+    assert "restore_paused.sh" in launch and "paused_units" in launch and "systemctl --user start" not in launch
+    assert "systemctl --user is-active -q $u" in txt and "> $D/paused_units" in txt and "restore_paused.sh $D/paused_units" in txt
+
+
+def test_restore_paused_starts_only_recorded_units(tmp_path):
+    fake = tmp_path / "bin"; fake.mkdir(); log = tmp_path / "calls"
+    (fake / "systemctl").write_text(f"#!/bin/sh\necho \"$*\" >> {log}\n"); (fake / "systemctl").chmod(0o755)
+    rp = abstend.HERE / "restore_paused.sh"; f = tmp_path / "paused_units"
+    env = {"PATH": f"{fake}:/usr/bin:/bin"}
+    f.write_text("apollo-clef.service \n")
+    subprocess.run(["bash", str(rp), str(f), "apollo-clef.service", "apollo-clef-monitor.service"], env=env, check=True)
+    assert log.read_text().split("\n")[:-1] == ["--user start apollo-clef.service"] and not f.exists()
+    f.write_text("\n")   # nothing was running when the chain paused: nothing is started
+    subprocess.run(["bash", str(rp), str(f), "apollo-clef.service", "apollo-clef-monitor.service"], env=env, check=True)
+    assert log.read_text().count("start") == 1

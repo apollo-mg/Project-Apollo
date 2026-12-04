@@ -33,6 +33,7 @@ def test_header_matches_stored_run(p, mode):
     got = abstend.flat(json.loads(open(QA / "raw" / f"main_{arm}.jsonl").readline())); want = abstend.flat(header(p, rc, mode))
     new = set(want) - set(got)
     assert new <= abstend.KNOWN_NEW
+    if got.get("meta.recipe") in abstend.recipe_ids(rc, p): got = {**got, "meta.recipe": want["meta.recipe"]}   # amended_from
     assert {k: want[k] for k in set(want) - new} == {k: got.get(k, "<absent>") for k in set(want) - new}
     assert set(got) <= set(want)   # nothing stored that the recipe cannot reproduce (runtime fields are dropped by flat)
     if rc["model_id"] == "nanbeige4.3-33b": assert new == {"neutral_penalties", "meta.recipe"}   # hand-run arms, before the pipeline
