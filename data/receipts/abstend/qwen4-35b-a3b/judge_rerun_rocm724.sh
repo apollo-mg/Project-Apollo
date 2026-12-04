@@ -8,7 +8,7 @@
 # Usage: bash judge_rerun_rocm724.sh   (desktop; no model server or host needed)
 set -u
 R=/mnt/TG_2TB/Projects/Apollo; PY=$R/venv_cachyos/bin/python3; A=$R/data/scorecard/abstend.py
-D=$R/data/receipts/abstend/qwen4-35b-a3b; LOG=$D/state.log; AB=$R/data/receipts/abstentionbench; AP=$R/venv_cachyos/bin/python3
+D=$R/data/receipts/abstend/qwen4-35b-a3b; LOG=$D/state.log; AB=$R/data/receipts/abstentionbench; AP=/mnt/TG_2TB/toolchains/abench-venv/bin/python   # the instrument's python, as in the chain
 log () { echo "$(date '+%F %T') $*" >> $LOG; }
 JBIN=$R/engines/llama_cpp_upstream_f74e2fa/build_rocm/bin/llama-server; JF=/mnt/TG_2TB/models_small/gguf/Meta-Llama-3.1-8B-Instruct-Q8_0.gguf
 JP=; stop_judge () { [ -n "$JP" ] && kill $JP 2>/dev/null && timeout 60 tail --pid=$JP -f /dev/null; JP=; }
