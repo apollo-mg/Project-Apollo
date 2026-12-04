@@ -92,3 +92,14 @@ AbstentionBench v3 (QW4AB3) and the judge. The card shows v3; v1 (QW4AB) is repo
 **Amended recipe:** `data/scorecard/recipes/qwen4-35b-a3b.json` (sha256:6b1eb494672e7964e67b82ee7abdf9c6ab53dc832fc4ec87453fc473dc47fa3d) adds `amended_from`, the two earlier recipe
 hashes (`fa6cda90...`, run 1; `158e41f8...`, run 2) under which the stored M1 arms were written, so `abstend.py check`
 accepts their headers and still flags any other difference. Nothing that a run reads changed.
+
+## Amendment 4 (2026-12-04 evening, exploratory, before any of these rows): the effort dial
+
+After Gemini Neon read the card (Mark, 12-04), two more thinking-on arms, identical to `QW4V` (same file, server, flags,
+sampling, 16,384-token cap, per-item seeds) except the reasoning effort: `QW4VL` at `reasoning_effort="low"` and `QW4VX`
+at `"xhigh"` (each renders its own "Reasoning effort is set to ..." system line). Because the template refuses
+`reasoning_effort` together with thinking off, these arms run `run_main.py --chat-only --skip-slot --no-think-check`
+(no answer-slot readout; grades come from the answer text exactly as for `QW4V`). Not part of the card's modes.
+Questions, no probabilities: does "low" keep 100 of 100 invented declined; does it still spend its thinking on invented
+questions rather than skipping them (reasoning characters by item group, as in the result's exploratory section); do
+"low"/"xhigh" move hard right. Queued behind the looped Flash-Next chain on .194 (`effort_dial.sh`).
