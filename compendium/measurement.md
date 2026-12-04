@@ -51,6 +51,11 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
   RL 26. A parser that reads the answer line and one that reads the last line disagree on half its rows. Count trailing
   hedges per arm and item group before comparing stages. (measured 2026-11-25;
   `data/receipts/olmo3-ladder/RESULT_OLMO3_LADDER.md`)
+- **New llama.cpp takes sampler defaults from the GGUF; send every sampler you mean.** At `59b716523` the Qwen 4 server
+  came up at top_k 20, min_p 0.05 from the file's metadata, not the old engine default top_k 40, so an instrument that
+  omits top_k (AbstentionBench v1) silently changes per model. Use AbstentionBench v3 (sends top_k 40, min_p 0.05) and read
+  the defaults audit's "server sampler defaults" line. On Qwen 4 it happened not to matter: 957 of 1,000 answers identical.
+  (measured 2026-12-04; `data/receipts/abstend/qwen4-35b-a3b/RESULT_qwen4-35b-a3b.md`)
 - **An OS update can swap the GPU runtime under a frozen binary.** CachyOS moved the desktop from ROCm 7.2.4 to 10.1 on
   2026-11-24; every llama.cpp build made against 7.2.4 then segfaulted on load. Unpacking the cached 7.2.4 packages into a
   private tree and running through `tools/rocm724.sh` replayed two stored arms 240 of 240. After any system update,
