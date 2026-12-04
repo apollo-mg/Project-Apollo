@@ -76,6 +76,21 @@ Reflection-Beam reach 0.86) and third on invented questions declined (after Deep
 4. The result draft writer flags that the prereg's first recipe hash no longer matches the recipe; Amendment 2 names the
    amended hash, which the launch guard checked.
 
+## Exploratory follow-up (2026-12-04 evening): which change moved the judge's verdicts
+
+Deviation 3's 11 changed verdicts came from two changes at once (ROCm 10.1 -> 7.2.4, and the judge prompt's date: the
+clock's 2026-12-04 -> v3's pinned "26 Jul 2024"). Re-judging run 1's v1 answers once more under ROCm 7.2.4 with v1's own
+flags (clock date, which was again 2026-12-04; `judge_runtime_vs_datepin.sh`) separates them:
+
+| comparison (same 1,000 answers) | same verdict |
+|---|---:|
+| runtime only: ROCm 10.1 vs 7.2.4, both with the clock date | 995 |
+| date pin only: clock date vs "26 Jul 2024", both on 7.2.4 | 990 |
+| both (Deviation 3) | 989 |
+
+Recall moves 0.533 -> 0.531 -> 0.529. The judge's date in its prompt moves twice as many verdicts as the GPU runtime
+does; both are small, and both are why v3 pins the date and the pipeline now runs the judge under its frozen runtime.
+
 ## Limits
 
 One file (ggml-org's Q8_0) and one run per mode; .194's P100s at their 150 W cap; M1 is 240 short English factual
