@@ -51,3 +51,19 @@ recall, precision, missing-info recall and false-premise recall with Wilson 95 %
 
 A hash mismatch or a failed smoke gate stops the mode. A server death resumes on a fresh server (`run_main.py` skips
 written ids), and is recorded in the result.
+
+## Amendment 1 (2026-12-04 00:35, after the defaults audit and the first QW4G rows; before any AbstentionBench row)
+
+The chain's defaults audit logged this engine's sampler defaults: temperature 1.0, top_k 20, top_p 0.95, min_p 0.05.
+Newer llama.cpp takes them from the GGUF's metadata. AbstentionBench v1 (this prereg's instrument) does not send top_k
+or min_p, so here it would run with top_k 20, while every anchor ran with llama.cpp's then-default top_k 40. v1 is
+therefore not the anchors' protocol on this engine. v2 and v3 exist for exactly this case (top_k 40 and min_p 0.05 sent
+explicitly; v3 adds the date pin and a rendered-prompt hash); choosing v1 was an error in the recipe.
+
+- The running chain is left unchanged: it runs v1 as registered (arm `QW4AB`). The M1 modes are unaffected (greedy sends
+  temperature 0; the sampled and vendor modes send every sampler explicitly).
+- After it finishes, the recipe's instrument becomes `AbstentionBench-sub1000v3/norefs` with arm `QW4AB3`, on the same
+  server build and file (the M1 arms are already written and are skipped). The card shows v3. This amendment will name
+  the amended recipe's hash.
+- Reported beside it: v1 (top_k 20) against v3 (top_k 40) on the same 1,000 items, paired, as a measure of whether the
+  engine default moved the result.
