@@ -67,3 +67,22 @@ explicitly; v3 adds the date pin and a rendered-prompt hash); choosing v1 was an
   the amended recipe's hash.
 - Reported beside it: v1 (top_k 20) against v3 (top_k 40) on the same 1,000 items, paired, as a measure of whether the
   engine default moved the result.
+
+## Amendment 2 (2026-12-04 03:45, after run 1; before any row of run 2)
+
+**Amended recipe:** `data/scorecard/recipes/qwen4-35b-a3b.json` (sha256:158e41f886a117f51e7b5b9be1a66da877235321b355ccb3bf0764dbfb7acf2f): the instrument is
+`AbstentionBench-sub1000v3/norefs` (arm `QW4AB3`), as Amendment 1 set out; nothing else in the recipe changed (the
+history field records why).
+
+**The sampled mode's smoke gate.** In run 1 the gate for `QW4S` failed on the model, not the plumbing: under the
+model card's non-thinking sampling (T 0.7, top_p 0.8, top_k 20, presence 1.5, seed 1) Qwen 4 answered the echo prompt
+("Reply with exactly this number and nothing else: 4721") with "I'm not able to share that number. I can help with many
+things...". Greedy and thinking-on echoed it. The gate exists to check plumbing; for a sampled mode it now checks only
+that an answer came back and that thinking off carries no reasoning, and records whether the echo was given
+(`abstend.py smoke`, with tests). Greedy still needs the echo. Run 2 therefore runs `QW4S`.
+
+**Exploratory, not part of the card:** before run 2, the same echo prompt is sent 20 times under that sampling (seeds
+1-20, thinking off, same server build and file), and the replies are kept, to measure how often the model refuses it.
+
+**Run 2 runs:** QW4G and QW4V again (every id is already written, so `run_main.py` skips them), QW4S in full, then
+AbstentionBench v3 (QW4AB3) and the judge. The card shows v3; v1 (QW4AB) is reported beside it, paired.

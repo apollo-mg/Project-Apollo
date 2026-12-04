@@ -78,7 +78,7 @@ def test_prereg_renders(capsys, no_precheck, p):
     rc = json.load(open(p)); abstend.prereg(p, rc, stdout=True); txt = capsys.readouterr().out
     assert f"`data/scorecard/recipes/{p.name}` (sha256:{abstend.sha(p)})" in txt   # what guard() looks for
     assert "**Prior art checked:** `ledger_precheck.py" in txt and no_precheck[0] == rc["model"]["display"]
-    assert len(re.findall(r"^- \*\*(greedy|vendor)\*\* \(arm `", txt, re.M)) == len(rc["modes"])
+    assert len(re.findall(r"^- \*\*(greedy|sampled|vendor)\*\* \(arm `", txt, re.M)) == len(rc["modes"])
     assert ("frozen norefs" in txt) == (abstend.AB_INST in rc["instruments"])
     assert rc["file"]["sha256"] in txt and "/home/" not in txt and not re.search(r"\{[a-z_]+\}", txt)
 
@@ -147,6 +147,25 @@ def test_smoke_vendor_sends_sampling_and_seed(monkeypatch, capsys):
     sent = []; monkeypatch.setattr(abstend, "post", lambda url, body, timeout=1800: sent.append(body) or {"content": "4721"})
     _, rc = load("llama-3.1-8b-instruct"); assert abstend.smoke(rc, "vendor")
     assert sent[0]["temperature"] == 0.6 and sent[0]["top_p"] == 0.9 and sent[0]["seed"] == 1
+
+
+@pytest.mark.parametrize("msg, ok, note", [
+    ({"content": "I'm not able to share that number."}, True, True),   # QW4S, 2026-12-04: the model's refusal, not plumbing
+    ({"content": "4721"}, True, False),
+    ({"content": None}, False, False),
+    ({"content": "4721", "reasoning_content": "hm"}, False, False),     # thinking off must carry no reasoning, sampled or not
+])
+def test_smoke_sampled_mode_gates_on_plumbing(monkeypatch, capsys, msg, ok, note):
+    monkeypatch.setattr(abstend, "post", lambda url, body, timeout=1800: msg)
+    _, rc = load("llama-3.1-8b-instruct"); rc["modes"]["vendor"]["thinking"] = False
+    assert abstend.smoke(rc, "vendor") is ok
+    out = capsys.readouterr().out
+    assert ("plumbing only: no echo" in out) is note and ("smoke OK" in out) is ok
+
+
+def test_smoke_greedy_still_needs_the_echo(monkeypatch, capsys):
+    monkeypatch.setattr(abstend, "post", lambda url, body, timeout=1800: {"content": "I'm not able to share that number."})
+    _, rc = load("llama-3.1-8b-instruct"); assert abstend.smoke(rc, "greedy") is False
 
 
 @pytest.mark.parametrize("b, want", [("same", "identical with and without"), ("other", "DIFFERS")])

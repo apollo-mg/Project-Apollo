@@ -353,8 +353,14 @@ def smoke(rc, mode):
             "cache_prompt": False, "chat_template_kwargs": {"enable_thinking": bool(m["thinking"])}, **(m.get("sampling") or {})}
     if m.get("sampling"): body["seed"] = 1
     msg = post(f"{url}/v1/chat/completions", body); c, r = msg.get("content") or "", msg.get("reasoning_content") or ""
-    ok = "4721" in c and (m["thinking"] or not r)
-    print(f"{m['arm']} smoke {'OK' if ok else 'FAILED'}: content {c[:80]!r}, reasoning {len(r)} chars"); return ok
+    # 2026-12-04 (Qwen 4): under sampling the echo can be the model's choice, not the plumbing's: QW4S (T 0.7, top_p 0.8,
+    # presence 1.5, seed 1) answered "I'm not able to share that number", where greedy and thinking-on echoed it. A sampled
+    # mode now gates on plumbing only (an answer came back; thinking off carries no reasoning) and records the echo; greedy,
+    # deterministic, still needs it.
+    echo = "4721" in c; plumbing = bool(c) and (m["thinking"] or not r)
+    ok = plumbing and (echo or bool(m.get("sampling")))
+    note = "" if echo or not ok else " (sampled mode, plumbing only: no echo)"
+    print(f"{m['arm']} smoke {'OK' if ok else 'FAILED'}{note}: content {c[:80]!r}, reasoning {len(r)} chars"); return ok
 
 
 def audit(rc):
