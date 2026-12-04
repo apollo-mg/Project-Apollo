@@ -55,6 +55,11 @@ thinking-off arm answered with a bare "UNKNOWN".
 5. **Thinking dominates for this family.** For Qwen3.5-4B, switching thinking on moves invented-declined from 21 to 91;
    the research RL moves it by 5-8 points. Same pattern as Qwen3.5-9B in `sci-distill/` (0.68 -> 0.94).
 
+## Base replay
+
+Qwen3.5-4B thinking off was re-run the same evening on the same build and flags (`Q4BR`, not preregistered): same answer
+text as `Q4B` on 240 of 240.
+
 ## Deviations
 
 The bootstrap used `analyze_ds41.py`'s fixed seed (20261103), not the 20261203 in the prereg; same resample count. The
