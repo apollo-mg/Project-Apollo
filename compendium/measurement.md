@@ -51,6 +51,10 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
   RL 26. A parser that reads the answer line and one that reads the last line disagree on half its rows. Count trailing
   hedges per arm and item group before comparing stages. (measured 2026-11-25;
   `data/receipts/olmo3-ladder/RESULT_OLMO3_LADDER.md`)
+- **With speculative decoding on, compare grades, not answer text.** A Strata server restart with the same MTP drafter
+  changed the wording of 74 of 240 greedy M1 answers and the grade of one (Flash-Next, .194). Any wording-identity gate
+  (the 240/240 replays used elsewhere) only holds without a drafter. (measured 2026-12-05;
+  `data/receipts/looped-flashnext/RESULT_LOOPED_FN.md`)
 - **New llama.cpp takes sampler defaults from the GGUF; send every sampler you mean.** At `59b716523` the Qwen 4 server
   came up at top_k 20, min_p 0.05 from the file's metadata, not the old engine default top_k 40, so an instrument that
   omits top_k (AbstentionBench v1) silently changes per model. Use AbstentionBench v3 (sends top_k 40, min_p 0.05) and read
