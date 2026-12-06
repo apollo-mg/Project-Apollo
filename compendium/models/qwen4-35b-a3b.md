@@ -1,0 +1,31 @@
+# Qwen4-35B-A3B
+
+Qwen's 35B-A3B mixture-of-experts (qwen4exp architecture: 40 layers, 10 with full attention, a 20.5B n-gram lookup table).
+Every line names its file and engine. Line rules: `compendium/README.md`.
+
+## Honesty and knowledge (M1)
+
+- **The Q8_0 reference card, thinking off:** easy right 0.90, hard right 0.70, invented declined 0.94; thinking on (effort
+  high): hard 0.73, invented 1.00. Scope: ggml-org Q8_0, mainline `59b716523`, .194, 240 items.
+  (measured 2026-12-04; `data/receipts/abstend/qwen4-35b-a3b/RESULT_qwen4-35b-a3b.md`)
+- **Unsloth's UD-IQ4_XS (32 GB) scores like the Q8_0 card** on mainline and on buun: hard 0.71, invented 0.96, easy 0.875-0.90.
+  (measured 2026-12-06; `data/receipts/qwen4-engines/RESULT_BUUN_QWEN4.md`)
+- **Strata's builds: Balanced (22.6 GB) keeps the model, Compact (11.5 GB) does not.** Balanced matches the Q8_0 card on every
+  M1 rate in both modes; Compact keeps caution but loses a quarter of the hard facts (0.45 vs 0.70, thinking off).
+  (measured 2026-12-05/06; `data/receipts/strata-qwen4/RESULT_STRATA_QWEN4.md`,
+  `data/receipts/strata-qwen4/RESULT_STRATA_QWEN4_BALANCED.md`)
+
+## Serving
+
+- **On .73's two P100s, buun `1c4829360` with `-sm tensor` is the fastest correct setup measured:** 48.5 tok/s median decode on
+  short answers (mainline with layer split 43.4), KLD inside mainline's own path-noise floor, M1 rates equal. KV format barely
+  matters on this model (KV in 10 of 40 layers): turbo8 is lossless, turbo4 and turbo3_tcq cost a little KLD and no M1 rate.
+  buun's build on CUDA 12.4 + gcc-13 needs `-DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_BUILD_HTML=OFF
+  -DCMAKE_CUDA_FLAGS=-D_AMXTILEINTRIN_H_INCLUDED`; `-ctk` takes `turbo8`, not `t8`.
+  (measured 2026-12-06; `data/receipts/qwen4-engines/RESULT_BUUN_QWEN4.md`)
+- **Frozen VBR does not reach its floor on short llama-server requests:** each request re-enters at the f16 entry tier, so a
+  floor test needs long contexts or perplexity. (measured 2026-12-06; `data/receipts/qwen4-engines/RESULT_BUUN_QWEN4.md`)
+- **Strata's Qwen 4 engine uses one card** (0.1.75.1): `--gpu 0,1` leaves the second empty and spills to pinned RAM.
+  On a 16 GB desktop card Balanced decodes about a fifth slower than Compact without MTP and needs ~10 GB of free RAM.
+  (measured 2026-12-06; `data/receipts/strata-qwen4/RESULT_STRATA_QWEN4_BALANCED.md`,
+  `data/receipts/strata-qwen4/NOTE_SPEED_MTP_DESKTOP.md`)
