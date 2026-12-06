@@ -16,8 +16,8 @@
 4c470332 fffffffb
 ```
 
-- The first 53 bring-up notes are identical on all four cards.
-- It is not the floorsweeping: 82:00.0 has the same `4c4700b2..b7` / `4c470336..33b` words as 83:00.0 and still fails.
+- The first 53 bring-up notes are identical on 02:00.0, 03:00.0 and the working 83:00.0, so two of the failing cards match the working one exactly up to this step. 82:00.0 differs in three words: `4c4700e0 00ff7620` (others `00ff76a0`), `4c4700e1 00ffbfe0` (others `00ff6fb0`), `4c4700b7 00ff6fb0` (others `00ff6fa0`).
+- It is not the floorsweeping: after `4c470330 8`, 82:00.0 has the same per-GPC words as 83:00.0 (`4c4700b2..b7` and `4c470336..33b` in that block) and still fails.
 - It is not the VBIOS: all four cards have the same version.
 - 83:00.0 was brought up last.
 - Nothing in the kernel log: no DMAR fault, Xid, oops or call trace.

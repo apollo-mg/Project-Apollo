@@ -19,8 +19,10 @@ logs; M1 rows `quant-abstention/raw/main_NVDAB_{GP100ALL83,RESTORE_G,RESTORE_G83
    `4c470310 1, 2, 3` -> `4c470033 00000010` -> `4c470311 00000004` -> `4c470312 fffffffb`, then the snapshot
    `4c470320..32d` = `10 10 0 3002 00fffe02 3 10080006 10 3000 10 3000 0 5fecf1f1 81`, `4c470331 9`, `4c470332 fffffffb`.
    83:00.0, last in line, reads `4c470033 00000000` at the same step and goes on to `4c470002 3`. nvidia-smi lists only
-   83:00.0. The first 53 bring-up notes of every card are identical. Not the floorsweeping: 82:00.0 carries the same
-   per-GPC words (`4c4700b2..b7`, `4c470336..33b`) as 83:00.0 and still fails. Not the VBIOS (the same on all four).
+   83:00.0. The first 53 bring-up notes are identical on 02:00.0, 03:00.0 and the working 83:00.0, so two failing cards match
+   the working one exactly up to the failing step; 82:00.0 differs in three words that look like addresses (`4c4700e0`
+   `00ff7620` vs `00ff76a0`, `4c4700e1` `00ffbfe0` vs `00ff6fb0`, `4c4700b7` `00ff6fb0` vs `00ff6fa0`). Not the floorsweeping: after `4c470330 8`, 82:00.0 carries the
+   same per-GPC words as 83:00.0 (`4c4700b2..b7` and `4c470336..33b` in that block) and still fails. Not the VBIOS (the same on all four).
    No DMAR (IOMMU) fault, Xid, oops or call trace anywhere in the session's kernel log.
 2. **CUDA system-wide fails; one card alone works.** With all four nodes bound, `cuInit` returns 101 after about 12 s for
    every device, and `CUDA_VISIBLE_DEVICES` (index or UUID) does not change it. Through the branch's
@@ -55,7 +57,7 @@ logs; M1 rows `quant-abstention/raw/main_NVDAB_{GP100ALL83,RESTORE_G,RESTORE_G83
    replay rather than one prompt's text -- matches NVIDIA's driver to the last printed digit on the same card. At boot clocks
    it is a correct, slow driver.
 2. **Bring-up is the blocker on this host,** at one secure-boot step with a fixed failure signature. Candidates the data
-   rules out: VBIOS, floorsweeping, a one-off race (every retry fails the same way, and the order was strictly sequential).
+   rules out: VBIOS, floorsweeping, everything the first 53 notes record (02 and 03 match the working card on all of them), a one-off race (every retry fails the same way, and the order was strictly sequential).
    One host difference from the working reports: our IOMMU translates (DMA-FQ) where dcr000's and phamid's ran
    pass-through; no IOMMU fault was logged, so that is a lead, not a cause.
 3. **Two usability gaps for multi-card hosts:** one failed card makes `cuInit` fail for every card, and the launcher must

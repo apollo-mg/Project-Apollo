@@ -44,8 +44,8 @@ Paired differences (95 % bootstrap over items, exact McNemar):
 1. **Pick Strata's Qwen 4 build by size, not by name: Balanced is the model, Compact is not.** At 22.6 GB Strata's own
    quantization is indistinguishable from the 8-bit reference on everything M1 measures; at 11.5 GB it loses a quarter of
    the hard facts and a third of the easy ones. Strata's pack card predicted the split: same next word 96.8 % (Balanced)
-   vs 89.3 % (Compact). With the Inkling packs (SQ-15 96.7 % kept the model, SQ-10 92.4 % collapsed) that is four builds
-   from one vendor where ~97 % agreement kept the knowledge and ~89-92 % did not -- a pattern across four points, not a rule.
+   vs 89.3 % (Compact). With the Inkling packs (SQ-15 96.7 % kept the model, SQ-10 92.4 % collapsed) that is the four lossy
+   builds with a published figure from one vendor (the lossless Inkling SQ-20 is the reference, not a data point) where ~97 % agreement kept the knowledge and ~89-92 % did not -- a pattern across four points, not a rule.
 2. **The loss is the build, not the engine or card.** Compact gives the same grade on 230 of 240 items on the P100's CUDA
    engine and the 9070's HIP engine, and the same rates within 0.03.
 3. **Compact's thinking-on declines were lost facts.** Balanced answers 39 of the hard questions Compact got wrong or
