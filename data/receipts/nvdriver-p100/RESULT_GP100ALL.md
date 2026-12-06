@@ -74,3 +74,22 @@ test run with all nodes bound was stopped after the four probes failed; its left
 ## Limits
 
 One host, one commit, warm path only (no cold start), boot clocks only, one model and binary.
+
+## Follow-up (2026-12-06 evening, dcr000's two tests on 02:00.0; not preregistered)
+
+dcr000 read the notes on #141: the three cards stop inside the signed linux-firmware ACR (`ucode_load.bin`), which halts with
+0x10 in PMU MAILBOX0 (success is 0; the driver writes `0xcafebeef` first). He asked for two tests, both run on 02:00.0:
+
+1. **One card alone, warm hand-over** (`nvdriver_swap_gp100all_one.sh`, `pci_target=0000:02:00.0`): nvidia-smi finds no device;
+   every attempt stops at `4c470033 00000010` / `4c470312 fffffffb`; the first attempt's 112 notes are identical, ids and
+   values, to the four-card load. So the failure is not an interaction between cards.
+2. **Cold start** (`nvdriver_cold_gp100all.sh`): one boot with `module_blacklist=nvidia,...` on the kernel command line (Mark
+   edited `/etc/default/grub` and reverted it after), after a graceful poweroff and 30 s off; `gp100_cold_post=1`. The cold POST
+   ran from the card's own VBIOS and finished (power-on values `40002020` / `20` / `300`, VBIOS extent `0002db8c`, nine DEVINIT
+   steps, POST 2, `0x100ce0` `209`), then the ACR failed exactly as before, both attempts. The failure snapshot matches the warm
+   one except `4c470324` (`1ffffe02` cold, `00fffe02` warm).
+
+**Reading:** the ACR failure on these cards survives a cold start, so it is a property of the cards (with this linux-firmware
+ACR), not state left by NVIDIA's driver. A fuse-revision check is one untested explanation. Logs: `raw/g3_kernel_onecard.txt`,
+`raw/g4_kernel_cold.txt`, `raw/notes_02_onecard_attempt1.txt`, `raw/notes_02_cold_attempt1.txt`.
+- After the one-card and cold-start tests, a power cycle back to NVIDIA's driver: 02:00.0 KLD 0.000603 / 99.059 %, M1 240/240 identical to the baseline, bench 368.65 / 30.47 (`restore_check_c.sh`).
