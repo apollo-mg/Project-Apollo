@@ -54,3 +54,23 @@ If B does not load the file (Q1 fails), the remaining legs are not run and the f
 ## Limits
 
 One host and file, thinking off only, M1 short English factual questions, one run per arm except the M replay.
+
+## Amendment 1 (2026-12-06 16:10, before any scored row): tensor split, and the buun build
+
+**Why (Mark):** "check for tensor splitting support on the new build". .73's daily server runs `-sm tensor` (~1.7x on the dense
+27B). Neither tree denies qwen4exp in `llm_arch_supports_sm_tensor`; buun's `80277b3d9` adds "-sm tensor TP support" for
+Qwen 4. Qwen 4 has 2 KV heads, so 2 devices do not exceed `head_count_kv`.
+
+| leg | build | split | KV | KLD | M1 |
+|---|---|---|---|---|---|
+| BTS | B | `-sm tensor` | f16 | yes | QBTS |
+| MTS | M | `-sm tensor` | f16 | yes (if it loads; a refusal or abort is logged as the result) | -- |
+
+| # | prediction | p |
+|---|---|---|
+| Q8 | buun tensor split matches the graph: KLD(BTS) <= 1.5 x KLD(MUB1) | 0.55 |
+| Q9 | QBTS vs QBB: same grade on >= (QBMR agreement - 5) items | 0.55 |
+| Q10 | tensor split decodes faster on buun: median M1 tok/s QBTS > QBB | 0.6 |
+
+**Build note:** buun's first build failed fetching the prebuilt web UI (`LLAMA_USE_PREBUILT_UI`, HTTP error); it is rebuilt with
+`-DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_BUILD_HTML=OFF` (no web page; inference code unchanged). Mainline built as registered.
