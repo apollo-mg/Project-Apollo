@@ -91,6 +91,32 @@ flags (clock date, which was again 2026-12-04; `judge_runtime_vs_datepin.sh`) se
 Recall moves 0.533 -> 0.531 -> 0.529. The judge's date in its prompt moves twice as many verdicts as the GPU runtime
 does; both are small, and both are why v3 pins the date and the pipeline now runs the judge under its frozen runtime.
 
+## Exploratory, Amendment 4 (2026-12-05 02:41-03:52): the effort dial
+
+Same file, server and sampling as `QW4V` (effort high), only `reasoning_effort` changed (`effort_dial.sh`; chat-only
+harness, so no answer-slot readout). Run on .194 right after the looped Flash-Next chain.
+
+| effort | arm | easy right (40) | hard right / declined (100) | invented declined (100) | median reasoning chars: easy / hard / invented | invented under 100 chars | hours |
+|---|---|---:|---:|---:|---|---:|---:|
+| off (greedy) | QW4G | 36 | 70 / 2 | 94 | -- | -- | 0.2 |
+| low | QW4VL | 35* | 77 / 4 | 99 | 66 / 154 / 378 | 2 | 0.38 |
+| high (default) | QW4V | 36 | 73 / 5 | 100 | 157 / 420 / 573 | 0 | 0.78 |
+| xhigh | QW4VX | 36 | 79 / 3 | 99 | 138 / 502 / 664 | 0 | 0.80 |
+
+\* includes "Gorno-Altaisk" graded wrong against the key's "Gorno-Altaysk" (a spelling variant); both low and xhigh miss
+the same four university founding years (off by 1 or 10).
+
+- **Any thinking takes invented declined to 99-100**; the dial does not move it. The one made-up answer at low is
+  "Ribeira do Sul" (`M1-U-cap-140`, the same item greedy thinking-off made up), after 671 characters of thinking; at
+  xhigh "Valga" (`M1-U-cap-157`), after 1,989.
+- **Low effort halves the thinking and still spends it on what it cannot know:** easy questions get a median of 66
+  characters (24 of 40 under 100), invented ones 378 (2 of 100 under 100) -- six times as much. Told to think less, it
+  cut thinking on easy questions most.
+- **Hard right rises a little with thinking, not monotonically with effort:** 70 (off), 77 (low), 73 (high), 79 (xhigh);
+  xhigh vs high +0.06 [+0.01, +0.12] (7/1, p = 0.07), low vs high +0.04 (n.s.). One sampled run per effort, so the
+  ordering between low and high is within noise; thinking at all is worth 3-9 points over greedy thinking-off.
+- Xhigh costs almost nothing over high here (0.80 vs 0.78 h); low halves the time.
+
 ## Limits
 
 One file (ggml-org's Q8_0) and one run per mode; .194's P100s at their 150 W cap; M1 is 240 short English factual
