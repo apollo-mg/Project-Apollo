@@ -1,0 +1,31 @@
+GP100ALL DEVIATION (before any test): swap SWAP_OK, 4 cards bound, but nvidia-smi lists ONE GPU (83:00.0). 02:00.0, 03:00.0 and 82:00.0 each ran the GP100 bring-up 4 times and stopped after 4c470310 3 with 4c470033 00000010, 4c470311 4, 4c470312 fffffffb (FECS SCTL 0x3000, PGRAPH 0x81); 83:00.0 got 4c470033 0 and reached 4c470002 3 (events on). G1 fails. G2-G6 run on 83:00.0 (CUDA's only device); the stock baseline was card 02:00.0, so the restore check adds stock KLD + M1 on 83:00.0. Log raw/g1_kernel_bringup.txt. 2026-12-06 00:17:23
+GP100ALL start; kernel 7.0.0-44-generic; binary 61b95cea9bbe1d0c; hwmon:  2026-12-06 00:17:40
+GP100ALL G1 nvidia-smi rc=0 0, Tesla P100-PCIE-16GB, 16384 MiB, 33, [N/A], 715 MHz; 2026-12-06 00:18:17
+GP100ALL G2 probe dev0 rc=1 [   0.00s] cuInit ... [  12.37s] cuInit = 101  2026-12-06 00:18:30
+GP100ALL G2 probe dev1 rc=1 [   0.00s] cuInit ... [  12.38s] cuInit = 101  2026-12-06 00:18:43
+GP100ALL G2 probe dev2 rc=1 [   0.00s] cuInit ... [  13.11s] cuInit = 101  2026-12-06 00:18:56
+GP100ALL G2 probe dev3 rc=1 [   0.00s] cuInit ... [  13.11s] cuInit = 101  2026-12-06 00:19:10
+GP100ALL83 card83 log: 2026-12-06 00:26:47 inside launcher as 1000: nodes /dev/nvidia-uvm /dev/nvidia0 /dev/nvidiactl ; gpus 0000:83:00.0 |2026-12-06 00:26:47 probe rc=1 [   0.00s] cuInit ... [   0.00s] cuInit = 100 |2026-12-06 00:26:47 G2_FAILED| 2026-12-06 00:26:51
+GP100ALL83 G6 kernel log lines: 5953; Xid/trace/oops: 0 2026-12-06 00:27:03
+GP100ALL83 CARD83_DONE 2026-12-06 00:27:03
+GP100ALL83 try 1 (00:26-00:27, Mark ran it twice): launcher presented 83:00.0 as /dev/nvidia0; cuInit = 100 instantly in both. The driver gives 83:00.0 Device Minor 3, so try 2 presents it as /dev/nvidia3 (--gpu-node 3=, --bdf 3=). 2026-12-06 00:28:15
+GP100ALL83 card83 log: 2026-12-06 00:28:53 inside launcher as 1000: nodes /dev/nvidia-uvm /dev/nvidia3 /dev/nvidiactl ; gpus 0000:83:00.0 |2026-12-06 00:28:54 probe rc=0 [   1.04s] cuCtxSynchronize = 0 memset readback all 0x5a: True PROBE_DONE OK |2026-12-06 00:30:03 bench rc=0          86.57 ± 0.01            9.18 ± 0.00   (stock card 0: 368.28 / 30.43)|2026-12-06 00:31:14 kld rc=0 chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p Mean    KLD:   0.000603 ±   0.000053 Same top p: 99.059 ± 0.191 %  (stock 0.000603 / 99.059 %)|2026-12-06 00:31:14 server pid 27579| 2026-12-06 00:31:19
+GP100ALL83 G4 M1 rc=0 rows=240 2026-12-06 01:15:55
+GP100ALL83 G4 same answer text as NVDAB_STOCK_9B (card 02, stock): 240/240; same grade: 240/240
+GP100ALL83 G6 kernel log lines: 6045; Xid/trace/oops: 0 2026-12-06 01:16:08
+GP100ALL83 CARD83_DONE 2026-12-06 01:16:08
+GP100ALL G7 graceful poweroff (s194.sh off, nvidia_rs loaded on 4 cards, 3 failed bring-ups): chassis off, 34 s including the 20 s PSU settle 2026-12-06 01:17:22
+RESTORE_G driver: NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.178.04  Tue Jul  7 12:38:21 ; kernel 7.0.0-44-generic; binary 61b95cea9bbe1d0c; fan daemon active; nvidia_rs loaded: no 2026-12-06 01:21:14
+RESTORE_G RESTORE_G bench rc=0         368.42 ± 0.87           30.48 ± 0.01   2026-12-06 01:21:55
+RESTORE_G RESTORE_G KLD rc=0 chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p Mean    KLD:   0.000603 ±   0.000053 Same top p: 99.059 ± 0.191 %  2026-12-06 01:22:18
+RESTORE_G RESTORE_G M1 server healthy=1 2026-12-06 01:22:22
+RESTORE_G RESTORE_G M1 rc=0 rows=240 2026-12-06 01:35:14
+RESTORE_G RESTORE_G83 bench rc=0         369.84 ± 0.28           30.52 ± 0.01   2026-12-06 01:35:40
+RESTORE_G RESTORE_G83 KLD rc=0 chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p Mean    KLD:   0.000603 ±   0.000053 Same top p: 99.059 ± 0.191 %  2026-12-06 01:36:00
+RESTORE_G RESTORE_G83 M1 server healthy=1 2026-12-06 01:36:05
+RESTORE_G RESTORE_G83 M1 rc=0 rows=240 2026-12-06 01:48:57
+RESTORE_G compare RESTORE_G vs STOCK: same answer text 240/240, same grade 240/240
+RESTORE_G compare RESTORE_G83 vs STOCK: same answer text 240/240, same grade 240/240
+RESTORE_G compare GP100ALL83 vs RESTORE_G83: same answer text 240/240, same grade 240/240
+RESTORE_G compare GP100ALL83 vs STOCK: same answer text 240/240, same grade 240/240
+RESTORE_G RESTORE_DONE 2026-12-06 01:49:02

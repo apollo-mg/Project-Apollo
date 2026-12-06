@@ -13,6 +13,7 @@ hw() { rx 'for h in /sys/class/hwmon/hwmon*; do [ "$(cat $h/name 2>/dev/null)" =
 
 rx 'lsmod | grep -q "^nvidia_rs"' || { log "ABORT: nvidia_rs not loaded"; exit 1; }
 rx 'test -d /sys/module/nvidia' && { log "ABORT: NVIDIA's nvidia module is loaded"; exit 1; }
+T0=$(rx 'date "+%F %T"')   # dmesg is restricted for mark on .194; journalctl -k is not
 log "start; kernel $(rx 'uname -r'); binary $(rx "sha256sum $BIN/llama-server | cut -c1-16"); hwmon: $(hw)"
 rx "nvidia-smi --query-gpu=index,name,memory.total,temperature.gpu,clocks.sm,clocks.mem --format=csv > $WD/g1_nvsmi_tests.csv 2>&1"; log "G1 nvidia-smi rc=$? $(rx "tail -n +2 $WD/g1_nvsmi_tests.csv | tr '\n' ';'")"
 for d in 0 1 2 3; do
@@ -31,7 +32,7 @@ if [ $ok = 1 ]; then
 fi
 rx "kill \$(cat $WD/server.pid) 2>/dev/null"; sleep 3
 log "end hwmon: $(hw)"
-rx "dmesg -T | tail -n +$((D0+1))" > $H/raw/g1_dmesg_tests.txt 2>&1; sed -i -E 's#/home/[a-z_][a-z0-9_-]*#~#g' $H/raw/g1_dmesg_tests.txt
+rx "journalctl -k --since '$T0' --no-pager -o short-iso" > $H/raw/g1_dmesg_tests.txt 2>&1; sed -i -E 's#/home/[a-z_][a-z0-9_-]*#~#g' $H/raw/g1_dmesg_tests.txt
 log "G6 dmesg during tests: $(wc -l < $H/raw/g1_dmesg_tests.txt) lines, Xid/fault/trace lines: $(grep -c -i -E 'xid|fault|call trace|BUG|oops' $H/raw/g1_dmesg_tests.txt)"
 for f in kld_GP100ALL.log bench9_GP100ALL.md server_GP100ALL.log g1_nvsmi_tests.csv g1_probe_dev0.txt g1_probe_dev1.txt g1_probe_dev2.txt g1_probe_dev3.txt; do scp -q $HOST:nvdab/$f $H/raw/ 2>/dev/null; done
 sed -i -E 's#/home/[a-z_][a-z0-9_-]*#~#g' $H/raw/kld_GP100ALL.log $H/raw/server_GP100ALL.log 2>/dev/null
