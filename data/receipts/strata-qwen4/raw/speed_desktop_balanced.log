@@ -1,0 +1,28 @@
+launch mtp off rc=0
+mtp off: q4lite tier: 11794 of 18640 MiB of experts on the card (57.2 % 
+mtp off ram: 29303 used, 2706 avail MiB; vram: VRAM%): 99
+Traceback (most recent call last):
+  File "/mnt/TG_2TB/Projects/Apollo/data/receipts/strata-qwen4/speed_mtp_desktop.py", line 48, in <module>
+    r, wall = chat(text, 1)
+              ~~~~^^^^^^^^^
+  File "/mnt/TG_2TB/Projects/Apollo/data/receipts/strata-qwen4/speed_mtp_desktop.py", line 29, in chat
+    r = json.load(urllib.request.urlopen(urllib.request.Request(URL + "/v1/chat/completions", data=json.dumps(body).encode(),
+                  ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                                                headers={"Content-Type": "application/json"}), timeout=1800))
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 503: Service Unavailable

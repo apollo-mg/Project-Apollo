@@ -7,6 +7,8 @@ import json, sys, time, urllib.request, uuid
 from pathlib import Path
 
 URL, LABEL, OUT = sys.argv[1], sys.argv[2], Path(sys.argv[3])
+PREFILL = [int(x) for x in (sys.argv[4] if len(sys.argv) > 4 else "16384,65536").split(",")]   # 12-06: sizes as an option
+DECODE_FIRST = len(sys.argv) > 5 and sys.argv[5] == "decode-first"
 REPO = Path(__file__).resolve().parents[3]
 FILLER = (REPO / "data/receipts/FAILURE_MODES.md").read_text(errors="replace") + "\n" + (REPO / "data/receipts/INDEX.md").read_text(errors="replace")
 DECODE = {
@@ -41,13 +43,19 @@ def record(case, r, wall, extra=None):
         f.write(json.dumps(row) + "\n")
     print(json.dumps(row), flush=True)
 
+def prefill_phase():
+    for target in PREFILL:                                 # prefill: one long prompt per size, 1 output token
+        chars = int(target * 3.6)
+        text = f"[{uuid.uuid4()}]\n" + (FILLER * (chars // len(FILLER) + 1))[:chars] + "\n\nReply with OK."
+        r, wall = chat(text, 1)
+        record(f"prefill-{target // 1024}k", r, wall)
+
+def decode_phase():
+    for case, prompt in DECODE.items():                    # decode: 3 repeats each, nonce first so the prefix is new
+        for k in range(3):
+            r, wall = chat(f"(request {uuid.uuid4().hex[:8]}) " + prompt, 700)
+            record(case, r, wall, {"repeat": k})
+
 chat("Say hi.", 8)                                         # warm-up, not recorded
-for target in (16384, 65536):                              # prefill: one long prompt per size, 1 output token
-    chars = int(target * 3.6)
-    text = f"[{uuid.uuid4()}]\n" + (FILLER * (chars // len(FILLER) + 1))[:chars] + "\n\nReply with OK."
-    r, wall = chat(text, 1)
-    record(f"prefill-{target // 1024}k", r, wall)
-for case, prompt in DECODE.items():                        # decode: 3 repeats each, nonce first so the prefix is new
-    for k in range(3):
-        r, wall = chat(f"(request {uuid.uuid4().hex[:8]}) " + prompt, 700)
-        record(case, r, wall, {"repeat": k})
+for phase in ((decode_phase, prefill_phase) if DECODE_FIRST else (prefill_phase, decode_phase)):
+    phase()
