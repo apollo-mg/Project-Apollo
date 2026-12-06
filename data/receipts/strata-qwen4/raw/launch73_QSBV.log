@@ -1,0 +1,73 @@
+[!] --deterministic is on: every expert that is not on the graphics card is computed on the graphics card and the prompt does not use CPU experts, so the same prompt gives the same answer on every run. Decode is about 3 percent slower with the model mostly cached. Take the flag away for the default speed.
+[!] Qwen Qwen4-35B-A3B Balanced: may run slower.
+[!] The download is 34.2 GB and the disk has 22.5 GB free; free some space first.
+Main: GPU 2 (--gpu 1) Tesla P100-PCIE-16GB. Helper: GPU 1 (--gpu 0) Tesla P100-PCIE-16GB.
+    Checking the engine for Qwen Qwen4-35B-A3B…
+    Engine for Qwen Qwen4-35B-A3B 0.1.75.1 (cuda) is installed.
+    Getting Qwen Qwen4-35B-A3B Balanced ready (a download may be large; it continues where it stopped if interrupted)…
+    Getting your model ready
+    Checking your computer
+    Getting the helper packages ready
+    Checking the engine for this PC
+    The model files are already on this computer (22.6 GB); checking them
+    The model files are on this computer; checking them: 22.6 of 22.6 GB
+    The model files are on this computer; checking them
+    Saving the model's settings
+    Qwen Qwen4-35B-A3B Balanced is ready.
+    Writing this launch's settings…
+    Settings are saved.
+    Starting the engine and loading the model. The first start can take a few minutes.
+    Loading the model… 15 s
+    Loading the model… 30 s
+    The model is loaded and answering.
+    Ready: http://127.0.0.1:8085
+    Strata is serving.
+
+Strata is serving.
+  This computer  http://127.0.0.1:8085/v1
+  Anthropic apps http://127.0.0.1:8085   (Claude Code: ANTHROPIC_BASE_URL, no /v1 at the end)
+  Engine log     ~/.local/state/strata/launch/balanced-32k.engine.log   (follow it: strata logs --follow)
+  Watch it:    strata monitor --url http://127.0.0.1:8085
+  Connect an app:  strata connect opencode      Stop:  strata launch --stop
+  To keep these settings for next time, add --save-preset NAME.
+[strata] 2026-12-05 23:42:54 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.75.1-linux-x86_64-cuda-cuda12/strata-q4-lite --serve --model /mnt/models/strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-Balanced.strata --ple-gguf /mnt/models/strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q4.gguf --max-ctx 32768 --kv fp16
+model Qwen4-35B-A3B-Balanced tier balanced format strata_v1.2 geometry q4_lite, 894 trunk tensors
+PLE table IQ4_NL: 160003086 rows
+q4lite: mixers state arena 279.3 MiB for 1 slot(s)
+q4lite tier: slab size classes (bytes: on the card / all): 1392640: 206 / 2400; 1785856: 2975 / 4320; 2179072: 575 / 1120; 2441216: 1680 / 1680; 2703360: 717 / 720;
+q4lite tier: 12296 of 18640 MiB of experts on the card (60.1 % of the experts), the rest in pinned RAM; floor 640 MiB, 29.2 s
+experts: 6153 in VRAM (12.01 GiB), 4087 in pinned host memory (6.20 GiB), ranked by STRP profile; card free before 12.63 GiB (elastic)
+kv: 0.16 of 0.62 GiB mapped under 20 pools (virtual, grows with the context)
+tier: 6148 of 9320 chunks of experts on the card (60.1 % of the experts), 0 chunks given to the KV, 0 taken back
+q4lite: trunk 2.28 GiB, experts 18.20 GiB, 40 layers, load 3.7 s, packed S8 copies 0.00 GiB, embed_tokens on the host
+PLE table: stays on the drive (10.7 GiB needs more than the 6.8 GiB of the RAM budget left after the experts)
+drive reads of experts: 0 (every expert was in VRAM or pinned RAM)
+[strata] 2026-12-05 23:45:09 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.75.1-linux-x86_64-cuda-cuda12/strata-q4-lite --serve --model /mnt/models/strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-Balanced.strata --ple-gguf /mnt/models/strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q4.gguf --max-ctx 32768 --kv fp16
+model Qwen4-35B-A3B-Balanced tier balanced format strata_v1.2 geometry q4_lite, 894 trunk tensors
+PLE table IQ4_NL: 160003086 rows
+q4lite: mixers state arena 279.3 MiB for 1 slot(s)
+q4lite tier: slab size classes (bytes: on the card / all): 1392640: 206 / 2400; 1785856: 2975 / 4320; 2179072: 575 / 1120; 2441216: 1680 / 1680; 2703360: 717 / 720;
+q4lite tier: 12296 of 18640 MiB of experts on the card (60.1 % of the experts), the rest in pinned RAM; floor 640 MiB, 29.7 s
+experts: 6153 in VRAM (12.01 GiB), 4087 in pinned host memory (6.20 GiB), ranked by STRP profile; card free before 12.63 GiB (elastic)
+kv: 0.16 of 0.62 GiB mapped under 20 pools (virtual, grows with the context)
+tier: 6148 of 9320 chunks of experts on the card (60.1 % of the experts), 0 chunks given to the KV, 0 taken back
+q4lite: trunk 2.28 GiB, experts 18.20 GiB, 40 layers, load 3.7 s, packed S8 copies 0.00 GiB, embed_tokens on the host
+PLE table: stays on the drive (10.7 GiB needs more than the 6.8 GiB of the RAM budget left after the experts)
+usage tracking: 375 rounds, 23183 swaps, 95.8 % of the routed experts were on the card (first round 87.9 %, now 96.7 %)
+drive reads of experts: 0 (every expert was in VRAM or pinned RAM)
+[strata] 2026-12-06 00:08:26 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.75.1-linux-x86_64-cuda-cuda12/strata-q4-lite --serve --model /mnt/models/strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-Balanced.strata --ple-gguf /mnt/models/strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q4.gguf --max-ctx 32768 --kv fp16
+model Qwen4-35B-A3B-Balanced tier balanced format strata_v1.2 geometry q4_lite, 894 trunk tensors
+PLE table IQ4_NL: 160003086 rows
+q4lite: mixers state arena 279.3 MiB for 1 slot(s)
+q4lite tier: the placement starts from the usage profile ~/.strata/q4lite-usage/Qwen4-35B-A3B-Balanced.strata.bin (20732 tokens)
+q4lite tier: slab size classes (bytes: on the card / all): 1392640: 877 / 2400; 1785856: 2736 / 4320; 2179072: 822 / 1120; 2441216: 1309 / 1680; 2703360: 665 / 720;
+q4lite tier: 12296 of 18640 MiB of experts on the card (62.6 % of the experts), the rest in pinned RAM; floor 640 MiB, 25.7 s
+experts: 6409 in VRAM (12.01 GiB), 3831 in pinned host memory (6.20 GiB), ranked by STRP profile; card free before 12.63 GiB (elastic)
+kv: 0.16 of 0.62 GiB mapped under 20 pools (virtual, grows with the context)
+tier: 6148 of 9320 chunks of experts on the card (62.6 % of the experts), 0 chunks given to the KV, 0 taken back
+q4lite: trunk 2.28 GiB, experts 18.20 GiB, 40 layers, load 3.7 s, packed S8 copies 0.00 GiB, embed_tokens on the host
+PLE table: stays on the drive (10.7 GiB needs more than the 6.8 GiB of the RAM budget left after the experts)
+q4lite elastic: KV grows to 8193 cells (0 chunks from free card memory, 20 taken from the experts)
+q4lite elastic: KV grows to 8193 cells (0 chunks from free card memory, 20 taken from the experts)
+q4lite elastic: KV grows to 10241 cells (0 chunks from free card memory, 20 taken from the experts)
+q4lite elastic: KV grows to 12289 cells (0 chunks from free card memory, 20 taken from the experts)

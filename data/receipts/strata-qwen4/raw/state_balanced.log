@@ -1,0 +1,52 @@
+2026-12-05 23:26:04 take: wake proxy stopped (inactive)
+2026-12-05 23:26:06 take: busy lock pid 2528370
+2026-12-05 23:26:06 take: daily server pid stopped: 2516153
+2026-12-05 23:26:10 take: VRAM max 283 MiB; clocks 1328 MHz, 1328 MHz, 150.00 W 1328 MHz, 1328 MHz, 150.00 W 
+2026-12-05 23:43:28 SMOKE launch --model balanced rc=0
+2026-12-05 23:43:34 SMOKE up: tier: 6148 of 9320 chunks 
+2026-12-05 23:43:34 SMOKE vram: 15643 MiB, 1328 MHz, 35.20 W 3 MiB, 405 MHz, 25.45 W ; ram: 11164 used, 4690 avail MiB
+2026-12-05 23:44:47 DEVIATION (logged before any scored row): Strata's Qwen 4 engine (strata-q4-lite 0.1.75.1 cuda12) takes one --gpu; '--gpu 0,1' gave Main GPU 1 + helper GPU 0 and the helper stayed empty (3 MiB). Smoke (Balanced): 6153 experts on the card (12.0 GiB, 60.1 %), 4087 in pinned RAM (6.2 GiB), computed on the card (--deterministic); PLE table on the drive (10.7 GiB > RAM budget). No flag changed; arms run as Strata places them. Smoke answers: Canberra (thinking off, 31.0 tok/s; on, 27.7 tok/s), no drafting (draft_n 0).
+2026-12-05 23:44:48 chain start; strata 0.2.28 (build 0.1.75.2; python 3.12.15 at ~/.local/share/strata/components/control/0.1.75.2/python/bin/python3.12); engine 0.1.75.1-linux-x86_64-cuda-cuda12; clocks 405 MHz, 1328 MHz, 150.00 W 405 MHz, 1328 MHz, 150.00 W 
+2026-12-05 23:45:44 QSBG launch --model balanced rc=0
+2026-12-05 23:45:49 QSBG up: tier: 6148 of 9320 chunks 
+2026-12-05 23:45:50 QSBG vram: 15643 MiB, 1328 MHz, 35.44 W 3 MiB, 405 MHz, 25.45 W ; ram: 10913 used, 4940 avail MiB
+2026-12-05 23:55:51 QSBG rc=0 rows=240
+2026-12-05 23:56:02 QSCGC launch --model compact rc=6
+2026-12-05 23:58:59 restore: proxy active, busy lock dropped, benchmark lock released
+2026-12-05 23:58:59 restore: daily server answered: 'Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; print(json.load(sys.stdin)["choices"][0]["message"]["content"].strip()[:40])
+                           ~~~~~~~~~^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)'
+2026-12-05 23:59:20 FIX: chain stopped after 'QSCGC launch rc=6' (Strata's launch looked for Compact in its default data dir and tried to download it again; refused for disk space). Added --data-dir /mnt/models/strata-data to every launch (path only, same files); restore now waits for the proxy before its check; finished arms skip their server start. QSBG (240 rows, Balanced) kept.
+2026-12-05 23:59:42 take 2: wake proxy stopped (inactive)
+2026-12-05 23:59:43 take 2: busy lock pid 2542525
+2026-12-05 23:59:43 take 2: daily server pid stopped: none
+2026-12-05 23:59:43 take 2: VRAM max 0 MiB
+2026-12-05 23:59:44 chain start; strata 0.2.28 (build 0.1.75.2; python 3.12.15 at ~/.local/share/strata/components/control/0.1.75.2/python/bin/python3.12); engine 0.1.75.1-linux-x86_64-cuda-cuda12; clocks 405 MHz, 1328 MHz, 150.00 W 405 MHz, 1328 MHz, 150.00 W 
+2026-12-06 00:00:35 QSCGC launch --model compact rc=0
+2026-12-06 00:00:41 QSCGC up: tier: 4095 of 4095 chunks 
+2026-12-06 00:00:41 QSCGC vram: 13253 MiB, 1328 MHz, 35.44 W 3 MiB, 405 MHz, 25.45 W ; ram: 4767 used, 11086 avail MiB
+2026-12-06 00:08:02 QSCGC rc=0 rows=240
+2026-12-06 00:08:56 QSBV launch --model balanced rc=0
+2026-12-06 00:09:01 QSBV up: tier: 6148 of 9320 chunks 
+2026-12-06 00:09:02 QSBV vram: 15643 MiB, 1328 MHz, 35.93 W 3 MiB, 405 MHz, 25.70 W ; ram: 11390 used, 4463 avail MiB
+2026-12-06 00:57:29 QSBV rc=0 rows=240
+2026-12-06 00:57:32 CHAIN_DONE
+2026-12-06 00:57:32 restore: proxy active, busy lock dropped, benchmark lock released
+2026-12-06 00:58:15 restore: daily server answered: 'ready'
+2026-12-06 00:58:15 restore: proxy active, busy lock dropped, benchmark lock released
+2026-12-06 00:58:16 restore: daily server answered: 'ready'

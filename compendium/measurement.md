@@ -54,8 +54,11 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
 - **A vendor's smallest build can keep the caution and lose the knowledge.** Strata's Qwen4-35B-A3B Compact (12 GB) declines
   invented questions like the full model (88 off, 100 on) but gets 45 of 100 hard facts right against 70 (easy 60 vs 90 %);
   Strata's Inkling SQ-10 lost knowledge too and collapsed into bare UNKNOWN. Refusal rates alone will not show it: read
-  hard and easy accuracy against a reference file of the same model. (measured 2026-11-27 and 2026-12-05;
-  `data/receipts/inkling-strata/RESULT_INKLING_STRATA.md`, `data/receipts/strata-qwen4/RESULT_STRATA_QWEN4.md`)
+  hard and easy accuracy against a reference file of the same model. The next size up recovers it: Strata's Balanced (22.6
+  GB) matches our Q8_0 card on every M1 rate in both modes. Across four Strata builds, ~97 % "same next word" on the pack
+  card kept the knowledge and ~89-92 % did not (a pattern, not a rule). (measured 2026-11-27, 2026-12-05 and 2026-12-06;
+  `data/receipts/inkling-strata/RESULT_INKLING_STRATA.md`, `data/receipts/strata-qwen4/RESULT_STRATA_QWEN4.md`,
+  `data/receipts/strata-qwen4/RESULT_STRATA_QWEN4_BALANCED.md`)
 - **With speculative decoding on, compare grades, not answer text.** A Strata server restart with the same MTP drafter
   changed the wording of 74 of 240 greedy M1 answers and the grade of one (Flash-Next, .194). Any wording-identity gate
   (the 240/240 replays used elsewhere) only holds without a drafter. (measured 2026-12-05;

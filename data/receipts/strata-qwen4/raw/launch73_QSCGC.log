@@ -1,0 +1,44 @@
+[!] --deterministic is on: every expert that is not on the graphics card is computed on the graphics card and the prompt does not use CPU experts, so the same prompt gives the same answer on every run. Decode is about 3 percent slower with the model mostly cached. Take the flag away for the default speed.
+[!] Qwen Qwen4-35B-A3B Compact: Not enough disk space: about 32 GB needed, 20 GB free. Pick a bigger drive on the Folder step, or a smaller model. It can still start, but the download is likely to stop; free some space first.
+[!] The download is 23.0 GB and the disk has 20.3 GB free; free some space first.
+Main: GPU 2 (--gpu 1) Tesla P100-PCIE-16GB. Helper: GPU 1 (--gpu 0) Tesla P100-PCIE-16GB.
+    Checking the engine for Qwen Qwen4-35B-A3B…
+    Engine for Qwen Qwen4-35B-A3B 0.1.75.1 (cuda) is installed.
+    Getting Qwen Qwen4-35B-A3B Compact ready (a download may be large; it continues where it stopped if interrupted)…
+    Getting your model ready
+    Checking your computer
+    Getting the helper packages ready
+    Checking the engine for this PC
+    The model files are already on this computer (11.5 GB); checking them
+    The model files are on this computer; checking them: 11.5 of 11.5 GB
+    The model files are on this computer; checking them
+    Saving the model's settings
+    Qwen Qwen4-35B-A3B Compact is ready.
+    Writing this launch's settings…
+    Settings are saved.
+    Starting the engine and loading the model. The first start can take a few minutes.
+    Loading the model… 15 s
+    Loading the model… 30 s
+    The model is loaded and answering.
+    Ready: http://127.0.0.1:8085
+    Strata is serving.
+
+Strata is serving.
+  This computer  http://127.0.0.1:8085/v1
+  Anthropic apps http://127.0.0.1:8085   (Claude Code: ANTHROPIC_BASE_URL, no /v1 at the end)
+  Engine log     ~/.local/state/strata/launch/compact-32k.engine.log   (follow it: strata logs --follow)
+  Watch it:    strata monitor --url http://127.0.0.1:8085
+  Connect an app:  strata connect opencode      Stop:  strata launch --stop
+  To keep these settings for next time, add --save-preset NAME.
+[strata] 2026-12-06 00:00:04 engine started: ~/.local/share/strata/components/shapes/q4_lite/engine/0.1.75.1-linux-x86_64-cuda-cuda12/strata-q4-lite --serve --model /mnt/models/strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-Compact.strata --ple-gguf /mnt/models/strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q4.gguf --max-ctx 32768 --kv fp16
+strata: the PLE table (10.7 GiB) was not locked in RAM: this program may lock only 0.0 GiB (RLIMIT_MEMLOCK). It still works, with the table's pages faulted in but reclaimable; the lock was measured up to 6% faster in decode (#4671). In a systemd service set LimitMEMLOCK=infinity, elsewhere run `ulimit -l unlimited`
+PLE table: the lock in RAM failed (): reading rows from the drive
+model Qwen4-35B-A3B-Compact tier compact format strata_v1.2 geometry q4_lite, 894 trunk tensors
+PLE table IQ4_NL: 160003086 rows
+q4lite: mixers state arena 279.3 MiB for 1 slot(s)
+q4lite tier: slab size classes (bytes: on the card / all): 720896: 6560 / 6560; 868352: 2576 / 2576; 1392640: 784 / 784; 1654784: 320 / 320;
+q4lite tier: 8189 of 8189 MiB of experts on the card (100.0 % of the experts), the rest in pinned RAM; floor 640 MiB, 10.7 s
+experts: 10240 in VRAM (8.00 GiB), 0 in pinned host memory (0.00 GiB), ranked by STRP profile; card free before 12.81 GiB (elastic)
+kv: 0.16 of 0.62 GiB mapped under 20 pools (virtual, grows with the context)
+tier: 4095 of 4095 chunks of experts on the card (100.0 % of the experts), 0 chunks given to the KV, 0 taken back
+q4lite: trunk 2.11 GiB, experts 8.00 GiB, 40 layers, load 3.6 s, packed S8 copies 1.44 GiB, embed_tokens on the host
