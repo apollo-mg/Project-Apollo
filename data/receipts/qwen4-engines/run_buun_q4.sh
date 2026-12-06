@@ -29,9 +29,9 @@ kld MBASE "$MB" "" "-ctk f16 -ctv f16"
 rx "test -s $BASE" || { log "ABORT: no KLD base"; exit 1; }
 kld MUB1 "$MB" "" "-ctk f16 -ctv f16 -ub 1 -b 1"
 kld BF16 "$BB" "" "-ctk f16 -ctv f16"
-kld BT8 "$BB" "" "-ctk t8 -ctv t8"
-kld BT4 "$BB" "" "-ctk t4 -ctv t4"
-kld BT3 "$BB" "" "-ctk t3 -ctv t3"
+kld BT8 "$BB" "" "-ctk turbo8 -ctv turbo8"
+kld BT4 "$BB" "" "-ctk turbo4 -ctv turbo4"
+kld BT3 "$BB" "" "-ctk turbo3_tcq -ctv turbo3_tcq"
 kld BVF "$BB" "VBR_FREEZE=1 VBR_TRACE=1 VBR_BUDGET_MIB=1" "-ctk vbr -ctv vbr --vbr-floor t2"
 kld BVC "$BB" "VBR_FREEZE=1 VBR_TRACE=1 VBR_BUDGET_MIB=8192" "-ctk vbr -ctv vbr --vbr-floor t2"
 G_SAVE=$G; G="-ngl 99 -sm tensor -fit off"   # Amendment 1
@@ -44,7 +44,7 @@ m1() {  # m1 ARM BIN EXTRA_ENV KV_FLAGS LABEL
   [ -s $QA/raw/main_$A.jsonl ] && [ $(( $(wc -l < $QA/raw/main_$A.jsonl) - 1 )) -ge 240 ] && { log "$A already complete"; return 0; }
   rx "$ENV $E setsid nohup $BIN/llama-server -m $MODEL $G -c 20480 $KV -np 1 --cache-ram 0 --jinja --host 127.0.0.1 --port $PORT > $D/server_$A.log 2>&1 < /dev/null & echo \$! > $D/server.pid"
   ssh -o BatchMode=yes -N -L $TPORT:127.0.0.1:$PORT $HOST & local TUN=$!
-  local ok=0; for i in $(seq 180); do curl -s -m 3 127.0.0.1:$TPORT/health | grep -q ok && { ok=1; break; }; sleep 5; done
+  local ok=0; for i in $(seq 180); do curl -s -m 3 127.0.0.1:$TPORT/health | grep -q ok && { ok=1; break; }; rx "kill -0 \$(cat $D/server.pid) 2>/dev/null" || break; sleep 5; done   # 12-06: stop waiting once the server has died
   log "$A server healthy=$ok kv: $(rx "grep -o -E 'type_k = [a-z0-9_]+|type_v = [a-z0-9_]+|K \([a-z0-9_]+\)|V \([a-z0-9_]+\)|VBR[^,]{0,60}' $D/server_$A.log | sort -u | head -4 | tr '\n' ' '")"
   if [ $ok = 1 ]; then
     ( cd $QA && $PY run_main.py --url http://127.0.0.1:$TPORT --arm $A --max-tokens 1024 --timeout 900 --usage \
@@ -57,7 +57,7 @@ m1() {  # m1 ARM BIN EXTRA_ENV KV_FLAGS LABEL
 m1 QBM "$MB" "" "-ctk f16 -ctv f16" "mainline 59b716523 + sm60 carve-out"
 m1 QBMR "$MB" "" "-ctk f16 -ctv f16" "mainline 59b716523 + sm60 carve-out (replay after restart)"
 m1 QBB "$BB" "" "-ctk f16 -ctv f16" "buun 1c4829360"
-m1 QBT3 "$BB" "" "-ctk t3 -ctv t3" "buun 1c4829360"
+m1 QBT3 "$BB" "" "-ctk turbo3_tcq -ctv turbo3_tcq" "buun 1c4829360"
 m1 QBV "$BB" "VBR_FREEZE=1 VBR_TRACE=1 VBR_BUDGET_MIB=1" "-ctk vbr -ctv vbr --vbr-floor t2" "buun 1c4829360"
 G="-ngl 99 -sm tensor -fit off"; m1 QBTS "$BB" "" "-ctk f16 -ctv f16" "buun 1c4829360, -sm tensor"; G=$G_SAVE   # Amendment 1
 for f in kld_MBASE kld_MUB1 kld_BF16 kld_BT8 kld_BT4 kld_BT3 kld_BVF kld_BVC kld_BTS kld_MTS server_QBM server_QBMR server_QBB server_QBT3 server_QBV server_QBTS; do
