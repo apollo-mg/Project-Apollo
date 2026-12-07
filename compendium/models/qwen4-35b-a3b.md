@@ -33,3 +33,7 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
   232K came back under f16, turbo4 and dynamic VBR; prompt reading keeps 72 % of its speed when the context doubles. The
   attention KV is 20 KiB/token at f16 (turbo4 4.125 bits/value), but about 4.7 GiB more at 256K goes to the index and
   context-scaled buffers, which VBR does not compress. (measured 2026-12-06; `data/receipts/qwen4-engines/RESULT_NEEDLE_Q4.md`)
+- **On .73, put the n-gram table on the Optane M10 and skip MTP.** With the table (shard 2, 11.5 GB, read by mmap) on the
+  Optane, decode is 53.3 tok/s against 47.5 from the H10's QLC side, cold or warm: a session touches only ~1 GB of the table,
+  so new text keeps missing the page cache. buun's MTP for Qwen 4 collapses with layer split (9.9 tok/s) and only helps JSON
+  with tensor split. (measured 2026-12-06; `data/receipts/qwen4-engines/RESULT_Q4_DAILY_73.md`)
