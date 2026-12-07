@@ -1,7 +1,7 @@
 # Qwen3.8-27B
 
-The dense 27B that anchors the scorecard (its Q8_0 is the "ceiling" other files are compared with) and serves the
-daily on .73. The rows below span several files, so every line names its quant. The live serving settings are in
+The dense 27B that anchors the scorecard (its Q8_0 is the "ceiling" other files are compared with) and served the
+daily on .73 until 2026-12-06 (now Qwen4-35B-A3B). The rows below span several files, so every line names its quant. The live serving settings are in
 `STATUS.md` and are not repeated here. Line rules: `compendium/README.md`.
 
 ## Honesty and knowledge (the vocabulary test, M1)
