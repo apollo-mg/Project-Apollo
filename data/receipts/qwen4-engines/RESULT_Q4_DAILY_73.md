@@ -42,3 +42,14 @@ Page cache: shard 2 had 0 bytes cached before every cold leg (`fincore`), and 0.
 ## Limits
 
 One host, short runs (32K context, f16 KV), one prompt set; the table's effect at long context or with two slots not measured.
+
+## Deployed (2026-12-06 22:02)
+
+The wake proxy's start command (`daily_q4_cmd.txt` with port 8080 and the proxy's log) now runs this configuration with
+`CUDA_VISIBLE_DEVICES=0,1 GGML_CUDA_ALLREDUCE=internal`, `--mmproj` F16, `-c 262144 -ctk vbr -ctv vbr --vbr-floor t4
+--vbr-vram auto -np 2 --kv-unified -sm tensor`, the model card's sampling, and VBR resume in `~/vbr-store-q4`. Checked on a test
+port before the switch: text, vision (two colours named), thinking on and off, two slots at once (44 tok/s each); then a cold
+start through the proxy answered (health after 41 s). **Two template rules found on the way:** Qwen 4's template accepts only
+`reasoning_effort` xhigh / high / low / off (the 27B daily's `medium` fails every request), and it refuses any effort combined
+with `enable_thinking=false`, so the server sets no default effort: thinking on renders "high", thinking off renders "off",
+and a client can still pass its own level.

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **.73 daily is now Qwen4-35B-A3B (Claude, 2026-12-06, Mark's go):** the wake proxy's `WP_START_CMD` (user unit
+  `~/.config/systemd/user/apollo-wake-proxy.service`, backup `.bak-q38-20261206`) now starts buun `1c4829360`
+  (`~/q4eng/buun-1c48293`, built with `-DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_BUILD_HTML=OFF
+  -DCMAKE_CUDA_FLAGS=-D_AMXTILEINTRIN_H_INCLUDED`) on Unsloth's UD-IQ4_XS via `/mnt/models/q4optane` (shard 2, the n-gram table,
+  on the Optane M10), `--mmproj` F16, `-sm tensor`, VBR floor t4, `-c 262144 -np 2 --kv-unified`, no MTP, and NO server-wide
+  `reasoning_effort`: Qwen 4's template rejects `medium` and rejects any effort together with `enable_thinking=false`, which the
+  ledger, sidecar and harnesses send. `WP_RESUME_STORE` -> `~/vbr-store-q4` (the 27B store is kept). Verified: cold start via the
+  proxy (health after 41 s, answers), text, vision, two slots. Receipts: `data/receipts/qwen4-engines/` (RESULT_BUUN_QWEN4,
+  RESULT_NEEDLE_Q4, RESULT_Q4_DAILY_73). .73 disks: ~170 GB of verified-duplicate models deleted; the 32 GB `/swapfile32` removed
+  and the Optane swapfile shrunk to 4 GB (Mark).
+
 - **Frozen layers and the Clef monitor (Claude, 2026-11-23):** `data/receipts/frozen-layers/`: Altimor's question, preregistered -- keeping a LoRA off the last 10 of 40 layers never protects 'I don't know' (three training seeds: 18 / 5 / 2 vs 20 / 3 / 0 of 100); `TRAIN_SEED` added too. `idk-lora/train_lora.py` gains an optional `LORA_LAYERS=a-b` (unset = all layers, as before). The Clef-Flash chat monitor is **stopped and disabled** (`apollo-clef.service`, `apollo-clef-monitor.service`; Mark, 11-23: not in use, frees ~10 GB of the 9070); `systemctl --user enable --now` both to bring it back.
 - **Compendium (Claude, 2026-11-16):** `compendium/` at the repo root: ground truth from experience, keyed by the thing you are about to touch (`measurement.md`, `machines/`, `models/`), each line with claim, scope, date and receipt; superseded lines are struck, not deleted (`compendium/README.md`). `tools/compendium_check.py` enforces the date and citation rule (`tests/test_compendium.py`); `tools/ledger_precheck.py` now prints matching compendium lines before INDEX. Pointers added to `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.antigravity.md` and `.agents/AGENTS.md`; `LOCAL_AGENT_CONTEXT.md` deliberately untouched (it changes live agent behaviour). Mark's idea, 11-11.
 - **Observer, phase 1 (Claude, 2026-11-11):** `tools/observer.py` + `apollo-observer.timer` (every 5 min; units in `scripts/hearth/systemd/`). Plain checks on runs registered with `observer.py watch NAME --unit U --progress GLOB [--total N --deadline ISO --host 194 --log PATH]`: ended (the log's last ABORT/DONE decides, a failed systemd result wins), stalled, behind schedule, new error lines, host not answering ssh, desktop memory and disk. Each alert fires once per incident to the local ntfy topic `apollo-monitor` (notify-send fallback), logged to `data/ops/observer_events.jsonl`; `status --line` is a labops job in #lab. No model yet (phase 2: summaries from .73, woken rarely). **Agents launching a long run: register it.** 14 tests, one mutation-checked; live end-to-end test with a real unit.

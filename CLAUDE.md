@@ -28,7 +28,7 @@ Assume nothing is running until you have checked.
 sqlite3 data/message_bus.db "SELECT * FROM task_queue;"
 
 # What actually runs day to day
-systemctl --user status apollo-wake-proxy   # .73 wake-on-demand, :8099, serves Qwen3.8-27B
+systemctl --user status apollo-wake-proxy   # .73 wake-on-demand, :8099, serves Qwen4-35B-A3B (since 2026-12-06)
 ./tools/ledger_health.sh                    # periodic dev-diary status
 ./tools/ledger_validate.sh                  # is the newest diary entry actually an entry?
 
