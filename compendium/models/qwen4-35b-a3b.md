@@ -29,3 +29,7 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
   On a 16 GB desktop card Balanced decodes about a fifth slower than Compact without MTP and needs ~10 GB of free RAM.
   (measured 2026-12-06; `data/receipts/strata-qwen4/RESULT_STRATA_QWEN4_BALANCED.md`,
   `data/receipts/strata-qwen4/NOTE_SPEED_MTP_DESKTOP.md`)
+- **Long context on .73: retrieval holds to a quarter million tokens, and KV is not the only cost.** Three needles at 119K and
+  232K came back under f16, turbo4 and dynamic VBR; prompt reading keeps 72 % of its speed when the context doubles. The
+  attention KV is 20 KiB/token at f16 (turbo4 4.125 bits/value), but about 4.7 GiB more at 256K goes to the index and
+  context-scaled buffers, which VBR does not compress. (measured 2026-12-06; `data/receipts/qwen4-engines/RESULT_NEEDLE_Q4.md`)
