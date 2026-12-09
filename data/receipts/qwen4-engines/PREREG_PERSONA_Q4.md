@@ -70,3 +70,29 @@ The persona's own effect is read as QPP - QPN where QPN differs from QPC; P1 sta
 ## Limits
 
 One model and build, one persona wording, 5 pelicans per arm (P6 is descriptive at this size), one blind rater.
+
+## Amendment 1 (2026-12-09 ~17:50, after the first run, before any amendment run): the pelican with room to finish
+
+**Why:** in the first run all 5 persona pelicans hit the 16,384-token cap with no answer (`RESULT_PERSONA_Q4.md`), so P4-P6
+could not be judged, and `pelican_q4.py` did not save the reasoning text. Mark (12-09): "we can try again with some extra
+breathing room."
+
+**Changes, both arms alike:** `max_tokens` 65,536; server `-c 81920` (room for the prompt plus the full budget); request
+timeout 3,600 s; seeds 2000 + rep (fresh samples, not the first run's); `reasoning_content` saved to
+`raw/pelican_q4_a1/<ARM>_r<REP>.reasoning.txt`. Script `pelican_q4_a1.py` (a copy of `pelican_q4.py` with only those changes),
+chain `run_persona_a1.sh`. Everything else as registered: prompt, persona, T 1.0, top_p 0.95, top_k 20, thinking on (template
+default "high"), 5 reps per arm, alternating order, fresh server per rep, `svg_probe.py` unchanged. A run that hits 65,536 is
+recorded, not rerun. Arms are labelled PCTRL / PPERS as before, in a separate output directory.
+
+**Blind page:** for each rep where both arms produced an SVG, the two renders side by side in random order; Mark picks the
+better one and guesses which is the persona's. Built only after all ten runs.
+
+**Predictions (mine):**
+
+| # | prediction | p |
+|---|---|---|
+| A1 | at least 3 of 5 persona runs finish (stop, not length) within 65,536 tokens | 0.45 |
+| A2 | among persona runs that finish, median completion tokens >= 2x the control's median | 0.85 |
+| A3 | a mechanical loop in at least 3 of 5 persona reasoning texts: some 300-character span occurring 4+ times | 0.3 |
+| A4 | among reps with both drawings, the persona's `svg_probe` score >= the control's in a majority | 0.5 |
+| A5 | Mark prefers the persona drawing in a majority of the blind pairs (descriptive if fewer than 3 pairs) | 0.4 |
