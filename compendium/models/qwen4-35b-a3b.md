@@ -33,6 +33,14 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
   232K came back under f16, turbo4 and dynamic VBR; prompt reading keeps 72 % of its speed when the context doubles. The
   attention KV is 20 KiB/token at f16 (turbo4 4.125 bits/value), but about 4.7 GiB more at 256K goes to the index and
   context-scaled buffers, which VBR does not compress. (measured 2026-12-06; `data/receipts/qwen4-engines/RESULT_NEEDLE_Q4.md`)
+- **VBR's 2.25-bit floor holds at long context:** with KV entered at t2 from the first token, three needles came back at 119K
+  and 232K, at 88-93 % of f16's prompt speed and the same decode; the daily's t4 floor is not the long-context risk.
+  (measured 2026-12-09; `data/receipts/qwen4-engines/RESULT_VBRFLOOR_Q4.md`)
+- **Persona system prompts do not cost Qwen 4 its "I don't know", but they can stop it delivering.** A flattering, paid-expert
+  persona moved invented-question refusals by 1 in 100 (none with thinking on); a neutral system line moved them +3. With
+  thinking on, the persona ran all five pelican drawings to the 16,384-token cap without drawing; the plain prompt finished
+  five of five. Budget thinking generously, or leave the persona out, for open-ended work.
+  (measured 2026-12-09; `data/receipts/qwen4-engines/RESULT_PERSONA_Q4.md`)
 - **On .73, put the n-gram table on the Optane M10 and skip MTP.** With the table (shard 2, 11.5 GB, read by mmap) on the
   Optane, decode is 53.3 tok/s against 47.5 from the H10's QLC side, cold or warm: a session touches only ~1 GB of the table,
   so new text keeps missing the page cache. buun's MTP for Qwen 4 collapses with layer split (9.9 tok/s) and only helps JSON

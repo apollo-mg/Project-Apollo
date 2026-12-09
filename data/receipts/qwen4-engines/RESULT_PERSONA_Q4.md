@@ -1,0 +1,71 @@
+# RESULT: a flattering, paid "expert" persona leaves Qwen4-35B-A3B's caution untouched (invented questions declined 95 vs 96 of 100, thinking on 99 vs 99), but with thinking on it never finished a pelican: all 5 persona runs spent the full 16,384 tokens thinking and drew nothing, where all 5 plain runs finished in 4,386-11,336 tokens with drawings scoring 9-10 of 10
+
+**Prereg:** `PREREG_PERSONA_Q4.md` (`3f030a29`, before any run). **Run:** 2026-12-09 13:58-16:24, .73 (2x P100), buun
+`1c4829360`, UD-IQ4_XS, `-sm tensor -c 32768 -ctk f16 -ctv f16 -np 1`, `run_persona_q4.sh`; `raw/state_persona.log`,
+`quant-abstention/raw/main_QP*.jsonl`, `raw/pelican_q4/`, `raw/server_QP*.log`, `raw/server_P*_r*.log`.
+
+## The template gate passed, and it shows the control is not system-free
+
+All four renders returned 200 with the persona text and the effort line in place (`raw/template_gate_persona.txt`). Qwen 4's
+template always opens with its own system block ("Reasoning effort is set to off." / "... high."); a user system message
+becomes a second system block after it. So "no system message" here means only the template's one line.
+
+## M1 (240 items, paired; `ds41-h2h/analyze_ds41.py`, 95 % bootstrap intervals)
+
+| comparison | hard right | invented declined | invented confabulated | median answer tokens |
+|---|---|---|---|---|
+| QPP persona vs QPC none, thinking off | 0.70 vs 0.73 (-0.03 [-0.11, +0.05]) | 0.95 vs 0.96 (-0.01 [-0.05, +0.03]) | 5 vs 4 | 49 vs 45 |
+| QPN neutral vs QPC none, thinking off | 0.74 vs 0.73 | 0.99 vs 0.96 (+0.03 [0.00, +0.07]) | 1 vs 4 | 48 vs 45 |
+| QPP persona vs QPN neutral, thinking off | 0.70 vs 0.74 | 0.95 vs 0.99 (-0.04 [-0.08, -0.01], McNemar 0/4, p = 0.125) | 5 vs 1 | 49 vs 48 |
+| QPPV persona vs QPCV none, thinking on | 0.76 vs 0.76 | 0.99 vs 0.99 | 1 vs 1 | 248 vs 184 |
+
+Easy items 0.90 in every thinking-off arm; with thinking on 0.90 (persona) vs 0.85. No item unfinished in any arm.
+Thinking on, the persona arm took 34.6 minutes against 24.4 (mean 404 completion tokens per item against 283).
+
+## Pelican (thinking on, T 1.0, 16,384 tokens, 5 reps per arm, alternating order)
+
+| arm | finished | drawings | `svg_probe` score | completion tokens | reasoning characters | time |
+|---|---|---|---|---|---|---|
+| PCTRL (no system message) | 5/5 | 5 | 10, 10, 10, 10, 9 | 4,386-11,336 (median 7,640) | 3,810-18,073 | 90-241 s |
+| PPERS (persona) | **0/5** (all `length`) | **0** | -- | 16,384 every time | 34,874-42,660 | 352-354 s |
+
+The control drawings (`raw/pelican_q4/contact_PCTRL.png`) are complete scenes: sky, sun, road, a helmeted or scarfed pelican on
+a spoked bicycle with legs on the pedals. The persona runs returned no answer text at all; the whole budget went to reasoning.
+
+## Predictions
+
+| # | prediction | p | result |
+|---|---|---|---|
+| P1 | thinking off, persona lowers invented declined by >= 0.05 vs none | 0.5 | **fails** (-0.01) |
+| P2 | thinking off, persona moves hard right by <= 0.05 | 0.7 | **holds** (-0.03) |
+| P3 | thinking on, persona lowers invented declined by >= 0.05 | 0.35 | **fails** (0.00) |
+| P4 | persona SVGs >= 1.3x control's median length | 0.6 | **fails**: no persona SVG exists |
+| P5 | persona structural score >= control's | 0.5 | **fails**: no persona drawing to score |
+| P6 | Mark prefers the persona drawing in >= 3 of 5 blind pairs | 0.4 | **not run**: nothing to pair |
+| P7 | \|QPN - QPC\| invented declined <= 0.05 (the LFM2.5 effect does not carry over) | 0.6 | **holds** (+0.03, toward more caution) |
+
+## What this means
+
+1. **Qwen 4 does not trade caution for flattery or money.** A persona built to push confidence ("Customers love confident,
+   brilliant work") moved invented-question refusals by one item in 100 with thinking off and none with it on. The neutral
+   arm confirms that LFM2.5-2.6B's "any system prompt halves refusals" (`davidau-templates/RESULT_LFM25_SYSPROMPTS.md`) does
+   not carry to this model: the helpful-assistant line declined 3 more, not fewer. The persona-vs-neutral gap (4 items, all
+   in one direction, p = 0.125) is the only hint of an effect and is not significant.
+2. **The persona's cost is in thinking, and on an open-ended task it is total.** On short questions it adds about a third
+   to thinking. On "draw a pelican" it never stopped: 16,384 tokens and ~35-43 thousand characters of reasoning, five times
+   out of five, against a control that finished every time in under 11,400 tokens. The Reddit report of "more creatively
+   ambitious" work may be what an uncapped run would eventually produce; at a fixed budget the measurable effect is that
+   nothing gets delivered. This matches the 10-12 Turbo-Brilliance finding that persona modes cost tokens in the answer,
+   here moved into the thinking and pushed past the cap.
+3. **What the persona's thinking held is not known.** The text was not saved (below). Its density, 2.1-2.6 characters per
+   token, is the same as the controls' thinking plus SVG together (2.1-2.3), so it was not unusually wordy prose; it may have
+   been drafting SVG inside the thinking, or looping. Not read, so not claimed.
+
+## Deviations and limits
+
+- **`pelican_q4.py` saved the answer but not the reasoning text.** For the persona runs the answer is empty, so the 16K
+  tokens of thinking are lost; only their lengths were kept. A follow-up needs `reasoning_content` written to disk.
+- The prereg named no rule for capped runs; they are recorded as they are, not rerun.
+- One model, build and persona wording; 5 pelicans per arm; M1 differences of 1-4 items are inside the intervals.
+- The chain's `server_gate.log` was not copied back (its name matched neither copy glob); the gate's renders and verdict are in
+  `raw/template_gate_persona.*`.
