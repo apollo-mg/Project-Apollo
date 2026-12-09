@@ -42,3 +42,5 @@ whenever Arch's library is swapped in.
 
 **Corrected reading:** the defect is AMD's (undefined behaviour in clr, known upstream since September and still open);
 CachyOS's CPU-optimised build is what exposes it. The workaround stands: Arch's `libamdhip64` (`tools/rocm101arch.sh`).
+
+**Re-test 2026-12-09:** the desktop moved to `hip-runtime-amd 10.2-1` from Arch `extra` (packager Torsten Kessler, built 2026-11-19; not a CachyOS optimised build) on 2026-12-08. The same repro, rebuilt with that `hipcc`: **0 crashes of 20**. The system runtime no longer shows the bug. The judge and pre-11-24 binaries stay on `tools/rocm724.sh` until a stored-arm replay without the wrapper matches.
