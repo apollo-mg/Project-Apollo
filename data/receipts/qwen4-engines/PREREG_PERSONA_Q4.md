@@ -96,3 +96,12 @@ better one and guesses which is the persona's. Built only after all ten runs.
 | A3 | a mechanical loop in at least 3 of 5 persona reasoning texts: some 300-character span occurring 4+ times | 0.3 |
 | A4 | among reps with both drawings, the persona's `svg_probe` score >= the control's in a majority | 0.5 |
 | A5 | Mark prefers the persona drawing in a majority of the blind pairs (descriptive if fewer than 3 pairs) | 0.4 |
+
+### Amendment 1, addendum (2026-12-09, after all ten amendment runs, before any rating)
+
+All ten runs finished (`raw/state_persona_a1.log`); no scores or reasoning were shown to Mark. Blind page built by
+`tools/svgbench/build_q4persona_blind_page.py` (a copy of the Turbo-Brilliance builder with only source, arm names, file
+names and storage key changed): 5 pairs, order and sides from the OS RNG. The map from page to arms is
+`MAPPING_SEALED_PERSONA_A1.json`, sha256 `c16e3a30f3b064fe19eb4282b4a88f457e1ab7f74eec36784995cad8a7c6caf5`; it stays out of
+git until rating is done. Page as published: `raw/blind_page_persona_a1.html`, sha256
+`a167f4914eaed430aee5e1730b35ac3311e670107b13ba4daf2937f482eda3f4`.
