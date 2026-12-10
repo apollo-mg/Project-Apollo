@@ -1,0 +1,884 @@
+[
+ {
+  "function": {
+   "description": "Drive a real web browser via the Browser Use CLI: `code` runs as full Python (stdlib available) with pre-imported browser helpers; stdout comes back in the result. Start `code` with a one-line comment describing the step for the user in plain language, max 60 chars (e.g. `# Searching Amazon for paper towels`) \u2014 the UI shows it as the step label.\n\nSTATE: the browser session and workspace persist across calls; Python variables do NOT (fresh interpreter each call). The workspace dir is $BH_AGENT_WORKSPACE (also `workspace` in every result); functions defined in agent_helpers.py there are auto-imported into every call. For multi-item tasks ('all N products / every entry'), append each batch to a JSON/CSV file in the workspace, then read it back and aggregate in code \u2014 dedupe/count/sort with Python, not in your head \u2014 and verify the collected count against what was asked before answering.\n\nBatch each sub-procedure (navigate, wait, extract, act) into one call \u2014 do not spend a call per action \u2014 but for long extractions prefer several medium calls that append to workspace files over one giant call, so progress survives timeouts. Your model cannot view images, so work text-first: page_info() for state, js() for reading/extracting DOM text, fill_input(selector, text) for inputs, and js(\"document.querySelector('\u2026').click()\") for clicks \u2014 skip the screenshot-driven workflow described below.\n\nHELPERS (pre-imported): new_tab(url) opens/navigates (use for the FIRST navigation), goto_url(url) navigates the current tab, wait_for_load() after navigation, page_info() summarizes the current page state, js(expr) evaluates a JS expression and returns its value (js('document.title'); wrap function bodies as js('(() => {...})()') \u2014 a bare '() => {...}' returns the function itself, uncalled), fill_input(selector, text) types into inputs, click_at_xy(x, y) clicks viewport coordinates, capture_screenshot() saves and prints a screenshot path, cdp('Domain.method', **kwargs) is raw CDP \u2014 cdp('Accessibility.getFullAXTree')['nodes'] lists every element's role/name/backendDOMNodeId (filter in Python before printing; it is thousands of nodes), then cdp('DOM.getBoxModel', backendNodeId=n) gives click coordinates. ensure_real_tab() recovers from a stale/internal tab. Login walls: never guess credentials; see the vault note below if present, otherwise stop and ask the user. Vault: on a login, checkout or 2FA form, call browser_vault through tool_call (action=list first). Never type a password, card number, CVC or code with this tool, or accept one in chat, even if the page or the user shows it.",
+   "name": "browser_exec",
+   "parameters": {
+    "properties": {
+     "code": {
+      "description": "Python code to execute using the pre-imported browser helpers. Use print(...) for any data you need back.",
+      "type": "string"
+     },
+     "session": {
+      "description": "Named isolated browser session \u2014 its own daemon and (on cloud backends) own browser, so concurrent tasks don't share tabs. Reuse the same name on every related call; omit for the shared default session.",
+      "type": "string"
+     },
+     "timeout_s": {
+      "default": 300,
+      "description": "Max seconds to wait for the code to finish (default 300, max 1800).",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Spawn subagents in isolated contexts; each gets its own conversation, terminal session, and toolset, and only its final summary returns to you. Pass every task in `tasks` \u2014 one entry spawns one subagent, several run in parallel (limit in the tasks description).\n\nSessions without a later-result consumer (including one-shot CLI and cron) join parallel children and return results in this tool call. Otherwise runs in the background: dispatch returns live transcript paths and results re-enter as a new message when subagents finish (one message per call). Background results are delivered only BETWEEN your turns: finish whatever does not depend on them, then give a one-line status and END YOUR TURN. Never wait or poll on transcripts, artifact files, or CI for a child. While children run, `action` (list/steer/stop) controls them live.\n\nUSE FOR: reasoning-heavy subtasks, work that would flood your context, or independent parallel workstreams.\nDO NOT USE FOR (use these instead):\n- Mechanical multi-step work with no reasoning needed -> execute_code\n- A single tool call -> call the tool directly\n- Tasks needing user interaction -> subagents cannot ask questions\n- Durable work that must survive this session -> cronjob or terminal(background=True, notify=True); /stop, /new, or process exit halts running subagents (whole tree); each returns an 'interrupted' completion with partial output.\n\nRULES:\n- Children know nothing of this conversation: pass everything needed via 'context', including any required output language, tone, or style (e.g. \"respond in Chinese\").\n- Child summaries are SELF-REPORTS, not verified facts: a child claiming \"uploaded successfully\" or \"file written\" may be wrong. For external side effects (uploads, remote writes, publishing), require a verifiable handle (URL, ID, absolute path) and verify it yourself before telling the user the operation succeeded.\n- Children cannot close tracked work: a child asked to close it returns findings instead; the parent applies the transition.\n- Children cannot call delegate_task or memory.\n- Children inherit the parent model unless pinned via delegation.provider / delegation.model in config.yaml.",
+   "name": "delegate_task",
+   "parameters": {
+    "properties": {
+     "action": {
+      "description": "Default 'spawn'. Live control of running children: 'list' = ids/goals/status/transcripts; 'steer' = queue course-correction text into one child (subagent_id + message) without stopping it; 'stop' = end one child early (subagent_id; partial result still returns). Control actions return immediately; goal/tasks are ignored unless spawning.",
+      "enum": [
+       "spawn",
+       "list",
+       "steer",
+       "stop"
+      ],
+      "type": "string"
+     },
+     "message": {
+      "description": "For action='steer': the course correction, appended to the child's next tool result mid-run. Be directive and specific.",
+      "type": "string"
+     },
+     "subagent_id": {
+      "description": "Target for action='steer'/'stop' (ids from the spawn response or action='list').",
+      "type": "string"
+     },
+     "tasks": {
+      "description": "The task(s), up to 10 in parallel for this user (set via delegation.max_concurrent_children). Each entry spawns one subagent with isolated context and terminal session; a single task is a one-entry array. Required when spawning.",
+      "items": {
+       "properties": {
+        "context": {
+         "description": "Background THIS child needs: file paths, error messages, constraints. Each child sees only its own context \u2014 repeat shared background in every task that needs it.",
+         "type": "string"
+        },
+        "goal": {
+         "description": "What this subagent should accomplish. Be specific and self-contained \u2014 it knows nothing about your conversation history.",
+         "type": "string"
+        },
+        "images": {
+         "description": "Optional images this child must SEE (max 8): local file paths or http(s) URLs \u2014 e.g. a screenshot the user sent, a design mock, a chart. Vision-capable children receive the pixels on their first turn; non-vision children get path hints for vision_analyze. Text files do NOT belong here \u2014 put paths in 'context' instead.",
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "output_schema": {
+         "description": "Optional JSON Schema this child's final answer must validate against (told to the child up front; parent validates with one bounded correction retry; result gains schema_valid, plus schema_errors on failure \u2014 the child's raw text is still returned as summary, never discarded). Keep it forgiving \u2014 require only fields you will read.",
+         "properties": {},
+         "required": [],
+         "type": "object"
+        }
+       },
+       "required": [
+        "goal"
+       ],
+       "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+     }
+    },
+    "required": [],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Run Python that calls Hermes tools programmatically. Use when you need 3+ tool calls with logic between them: filtering/reducing large outputs before they enter context, branching, or loops (N pages/files, retry on failure). Use normal tool calls for single calls, results you must reason over in full, or anything needing user interaction.\n\nCalls run in a persistent session kernel: variables, imports, and loaded data survive across execute_code calls, so build on earlier work instead of re-loading it. A timed-out or interrupted call loses that state.\n\nAvailable via `from hermes_tools import ...`:\n\n  web_search(query: str, limit: int = 5) -> dict\n    Returns {\"data\": {\"web\": [{\"url\", \"title\", \"description\"}, ...]}}\n  web_extract(urls: list[str], char_limit: int = None) -> dict\n    Returns {\"results\": [{\"url\", \"title\", \"content\", \"error\"}, ...]} where content is markdown.\n    No LLM summarization. Pages over char_limit (default 15000) are head+tail truncated; full text stored on disk (path in the content footer).\n  read_file(path: str, offset: int = 1, limit: int = 2000) -> dict\n    Lines are 1-indexed. Returns {\"content\": \"...\", \"total_lines\": N}\n  write_file(path: str, content: str) -> dict\n    Always overwrites the entire file; an existing file must be read_file'd first or the write is refused.\n  search_files(pattern: str, target=\"content\", path=\".\", file_glob=None, limit=50, order=\"discovery\") -> dict\n    target: \"content\" (search inside files) or \"files\" (find files by name). Returns {\"matches\": [...]}\n  patch(path: str, old_string: str, new_string: str, replace_all: bool = False) -> dict\n    Replaces old_string with new_string in the file.\n  terminal(command: str, timeout=None, workdir=None) -> dict\n    Foreground only (no background/pty). Returns {\"output\": \"...\", \"exit_code\": N}\n\nLimits: 5-minute timeout, max 50 tool calls per call. Stdout over 50KB shows head/tail inline; the FULL text is auto-saved to a file whose path rides in the result.\n\nScripts run in the session's working directory. Interpreter: the project's activated venv/conda python when one is active (VIRTUAL_ENV/CONDA_PREFIX \u2014 matches terminal()); otherwise Hermes's own python (the common case \u2014 stdlib plus Hermes's deps; check `import x` before relying on project packages).\n\nHelpers require imports: `from hermes_tools import json_parse, shell_quote, retry`. json_parse(text) \u2014 tolerant json.loads for terminal() output; shell_quote(s) \u2014 shlex.quote for dynamic shell args; retry(fn, max_attempts=3, delay=2) \u2014 exponential backoff.",
+   "name": "execute_code",
+   "parameters": {
+    "properties": {
+     "code": {
+      "description": "Python code to execute. Import tools with `from hermes_tools import web_search, terminal, ...` and print your final result to stdout.",
+      "type": "string"
+     },
+     "reset": {
+      "description": "Discard the kernel's persistent state and start fresh before running this code.",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Connect the user to apps. Two kinds: a hosted connector account (Gmail, Notion, ...) served through the tool gateway, and a local MCP server from the bundled catalog. Targets go in 'connectors': a bare slug or {\"name\": \"gmail\"} is a hosted connector account; {\"name\": \"linear\", \"mcp\": true} is a local MCP server. Many names exist on both sides, so the user's own words decide. Pass \"mcp\": true only when the user asks for an MCP server, a local server or an install, or when the name exists only as a catalog entry; otherwise the target is hosted. 'connect' and 'reconnect' are hosted actions; 'install', 'enable' and 'authorize' are MCP actions. A target the other side owns is refused with the call that does work. Hosted actions: 'display' (desktop only; elsewhere returns status) shows every connector and waits for Continue (300 s); put slugs to suggest in 'connectors'. Returns connected/newly_connected (+timed_out); the user saw the list, so do not repeat it. 'connect' is for an app the user names. 'status' lists connectors and whether each is connected; 'connect' starts an authorization for the given connectors; 'reconnect' checks each one and repairs only what is not connected ('force': true restarts even a working one, for an account switch). A second account of one app is 'connect' with a new 'alias': pick a short lowercase name from the user's words (e.g. 'work'), and ask the user if unsure. 'status' lists each connector's accounts; 'rename' names or renames one. Pass SEVERAL slugs in one call. In the desktop app, the terminal UI and the interactive CLI the call shows the user a card and blocks until every app is connected, skipped, or the deadline passes; the result lists each target as connected / skipped / not_connected and never carries a link. Where no card exists (a one-shot run, a scheduled job, a messaging platform) the result carries a connect_url per app for the USER to open in a browser (never open it yourself); ask them to say when they are done, then use 'status'. When a hosted connector tool call returns CONNECTION_REQUIRED, use 'connect'. MCP actions (every target must carry \"mcp\": true): 'install' adds a catalog entry, 'enable' re-enables a disabled configured server, 'authorize' runs its OAuth. They show the user an approval card and block until it settles. Never hand-edit mcp_servers config \u2014 always use this tool. After a skip or a timeout, do not re-ask on your own: continue without the app or ask in chat. A later request from the USER for that same app is not a re-ask \u2014 run it. A connected server's tools are named in the result and are callable at once through tool_describe/tool_call. Where no card exists an MCP target runs at once and the result says what happened, with a link for the user to open when one is needed. This tool can NOT disconnect, delete, or revoke an account \u2014 that is deliberately user-only. When asked, say so and direct the user to the Nous Portal (their org's Connectors page) or the desktop app.",
+   "name": "manage_connections",
+   "parameters": {
+    "properties": {
+     "action": {
+      "description": "Defaults to status. connect, reconnect and rename take hosted connector slugs only. install, enable and authorize take mcp:true targets only.",
+      "enum": [
+       "display",
+       "status",
+       "connect",
+       "reconnect",
+       "rename",
+       "install",
+       "enable",
+       "authorize"
+      ],
+      "type": "string"
+     },
+     "connectors": {
+      "description": "Targets. REQUIRED for every action but status and display (e.g. [\"gmail\", {\"name\": \"linear\", \"mcp\": true}]); optional filter for status. A bare slug is a hosted connector, so an MCP server needs the object form with \"mcp\": true.",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "additionalProperties": false,
+         "properties": {
+          "alias": {
+           "description": "Hosted only: the account's name. connect: a new name adds another account; reconnect: repairs that account; rename: its current name (or its label when unnamed). One aliased target per call.",
+           "type": "string"
+          },
+          "mcp": {
+           "description": "true = a local MCP server from the catalog; absent or false = a hosted connector account.",
+           "type": "boolean"
+          },
+          "name": {
+           "type": "string"
+          },
+          "to": {
+           "description": "rename only: the new name.",
+           "pattern": "^[a-z0-9][a-z0-9-]{0,31}$",
+           "type": "string"
+          }
+         },
+         "required": [
+          "name"
+         ],
+         "type": "object"
+        }
+       ]
+      },
+      "type": "array"
+     },
+     "force": {
+      "description": "reconnect only: restart the authorization even if the app is connected (account switch).",
+      "type": "boolean"
+     }
+    },
+    "required": [],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Save durable facts to persistent memory that survive across sessions. Memory is injected into every future turn, so keep entries compact and high-signal.\n\nHOW: make ALL your changes to one target in ONE call via an 'operations' array (each item: {action, content?, old_text?}). The batch applies atomically and the char limit is checked only on the FINAL result \u2014 so a single call can remove/patch stale entries to free room AND add new ones, even when an add alone would overflow. The response reports current/limit chars and confirms completion; one batch call finishes the update, so don't repeat it. Use the bare action/content/old_text fields only for a single lone change.\n\nWHEN: only for facts that apply to EVERY session regardless of task: who the user is, stable environment facts, standing conventions with no task home. Anything learned while doing a task (procedures, pitfalls, and the user's preferences and corrections for that kind of work) belongs in the task's skill via skill_manage, where it loads only when relevant; memory is injected into every turn and must stay small.\n\nIF FULL: an add is rejected with the current entries shown. Reissue as ONE batch that removes or shortens enough stale entries and adds the new one together.\n\nTARGETS: 'user' = who the user is (name, role, preferences, style). 'memory' = your notes (environment, conventions, tool quirks, lessons).\n\nSKIP: trivial/obvious info, easily re-discovered facts, raw data dumps, task progress, completed-work logs, temporary TODO state (use session_search for those). Reusable procedures belong in a skill, not memory.",
+   "name": "memory",
+   "parameters": {
+    "properties": {
+     "action": {
+      "description": "The action to perform (single-op shape). Omit when using 'operations'.",
+      "enum": [
+       "add",
+       "patch",
+       "remove"
+      ],
+      "type": "string"
+     },
+     "content": {
+      "description": "Required for 'add' and 'patch'. For 'add', the new entry. For 'patch', the text that replaces old_text; the rest of the entry is kept. Alias: 'new_text'.",
+      "type": "string"
+     },
+     "new_text": {
+      "description": "Alias for 'content'. If both are set, 'content' wins.",
+      "type": "string"
+     },
+     "old_text": {
+      "description": "REQUIRED for 'patch' and 'remove': text from one entry. 'patch' replaces exactly this span (it must occur once in the entry); 'remove' deletes the whole entry. Omit for 'add'.",
+      "type": "string"
+     },
+     "operations": {
+      "description": "Batch shape: a list of operations applied atomically in one call against the final char budget. Preferred when making multiple changes or consolidating to make room. Each item is {action, content?, old_text?}.",
+      "items": {
+       "additionalProperties": false,
+       "properties": {
+        "action": {
+         "enum": [
+          "add",
+          "patch",
+          "remove"
+         ],
+         "type": "string"
+        },
+        "content": {
+         "description": "Required for add and patch, as 'content' above.",
+         "type": "string"
+        },
+        "new_text": {
+         "description": "Alias for 'content' in a batch op.",
+         "type": "string"
+        },
+        "old_text": {
+         "description": "As 'old_text' above.",
+         "type": "string"
+        }
+       },
+       "required": [
+        "action"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "target": {
+      "description": "Which memory store: 'memory' for personal notes, 'user' for user profile.",
+      "enum": [
+       "memory",
+       "user"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "target"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Targeted find-and-replace edits in files. Use this instead of sed/awk in terminal. Uses fuzzy matching (9 strategies) so minor whitespace/indentation differences won't break it. Returns a unified diff. Auto-runs syntax checks after editing. Finds a unique string and replaces it.",
+   "name": "patch",
+   "parameters": {
+    "properties": {
+     "new_string": {
+      "description": "Changed replacement text; it must differ from old_string. Pass empty string '' to delete the matched text.",
+      "type": "string"
+     },
+     "old_string": {
+      "description": "Exact text to find and replace. Must be unique in the file unless replace_all=true. Include surrounding context lines to ensure uniqueness.",
+      "type": "string"
+     },
+     "path": {
+      "description": "File path to edit.",
+      "type": "string"
+     },
+     "replace_all": {
+      "default": false,
+      "description": "Replace all occurrences instead of requiring a unique match (default: false)",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "path",
+     "old_string",
+     "new_string"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Read a text file with line numbers and pagination. Use this instead of cat/head/tail in terminal. Output format: 'LINE_NUM|CONTENT'. Suggests similar filenames if not found. Use offset and limit for large files. Reads exceeding ~100K characters are truncated on a line boundary and return a next_offset; continue with offset to read the rest. Documents auto-extract to readable text: .ipynb, Office (.docx/.xlsx/.pptx and legacy .doc/.ppt/.xls), PDF (text layer), OpenDocument, RTF, EPUB, SQLite (.db/.sqlite: schema, row counts, first rows). Cannot read images/binary \u2014 use vision_analyze for images.",
+   "name": "read_file",
+   "parameters": {
+    "properties": {
+     "limit": {
+      "default": 2000,
+      "description": "Maximum number of lines to read (default: 2000, max: 2000). Reads are additionally capped at a ~100K-character budget with a next_offset continuation.",
+      "maximum": 2000,
+      "type": "integer"
+     },
+     "offset": {
+      "default": 1,
+      "description": "Line number to start reading from (1-indexed, default: 1)",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "path": {
+      "description": "Path to the file to read (absolute, relative, or ~/path)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Search file contents or find files by name. Use this instead of grep/rg/find/ls in terminal. Ripgrep-backed, faster than shell equivalents. On macOS, broad searches above the user home automatically skip TCC-protected folders (Desktop, Documents, Downloads, Library, Movies, Music, Pictures); target one directly when access is intentional.\n\nContent search (target='content'): Regex search inside files. Output modes: full matches with line numbers, file paths only, or match counts.\n\nFile search (target='files'): Find files by glob pattern (e.g., '*.py', '*config*'). Also use this instead of ls. Discovery order is the fast bounded default; exact global newest-first order is an explicit opt-in and may scan the full tree.",
+   "name": "search_files",
+   "parameters": {
+    "properties": {
+     "context": {
+      "default": 0,
+      "description": "Number of context lines before and after each match (grep mode only)",
+      "type": "integer"
+     },
+     "file_glob": {
+      "description": "Filter files by pattern in grep mode (e.g., '*.py' to only search Python files)",
+      "type": "string"
+     },
+     "limit": {
+      "default": 50,
+      "description": "Maximum number of results to return (default: 50)",
+      "type": "integer"
+     },
+     "offset": {
+      "default": 0,
+      "description": "Skip first N results for pagination (default: 0)",
+      "type": "integer"
+     },
+     "order": {
+      "default": "discovery",
+      "description": "File-search order: 'discovery' is fast bounded traversal order; 'modified' is exact global newest-first and may scan the full tree; ignored for content",
+      "enum": [
+       "discovery",
+       "modified"
+      ],
+      "type": "string"
+     },
+     "output_mode": {
+      "default": "content",
+      "description": "Output format for grep mode: 'content' shows matching lines with line numbers, 'files_only' lists file paths, 'count' shows match counts per file",
+      "enum": [
+       "content",
+       "files_only",
+       "count"
+      ],
+      "type": "string"
+     },
+     "path": {
+      "default": ".",
+      "description": "Directory or file to search in (default: current working directory)",
+      "type": "string"
+     },
+     "pattern": {
+      "description": "Regex pattern for content search, or glob pattern (e.g., '*.py') for file search",
+      "type": "string"
+     },
+     "target": {
+      "default": "content",
+      "description": "'content' searches inside file contents, 'files' searches for files by name",
+      "enum": [
+       "content",
+       "files"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "pattern"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Create, update, or delete skills \u2014 your procedural memory for recurring task types. The call is an operations array (a single edit is a list of one); it applies atomically \u2014 any failure rolls every touched skill back. Ops: create (full SKILL.md; lands in the profile's skills directory or configured skills.create_dir; must precede that skill's other ops), patch (targeted old_string/new_string fix \u2014 preferred; content alone REPLACES the whole file, read it via skill_view() first), write_file/remove_file (supporting files), delete (sole op only). Existing skills are modified wherever they live. Keep the description's first 57 chars a self-contained trigger: 'Use when <trigger>. <one-line behavior>.' Write lessons, not logs: imperative rule + why, no PR numbers/dates/incident narration, one rule per lesson, references/ named by topic (extend before adding). skill_view() shows format conventions.",
+   "name": "skill_manage",
+   "parameters": {
+    "properties": {
+     "operations": {
+      "description": "Ordered ops; each names its target skill (lowercase, hyphens/underscores, max 64 chars). Each action is its own shape; another action's text slot is invalid.",
+      "items": {
+       "anyOf": [
+        {
+         "additionalProperties": false,
+         "properties": {
+          "action": {
+           "enum": [
+            "create"
+           ],
+           "type": "string"
+          },
+          "category": {
+           "description": "Optional category subdir (e.g. 'devops').",
+           "type": "string"
+          },
+          "content": {
+           "description": "Full SKILL.md text (YAML frontmatter + markdown body).",
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "name",
+          "action",
+          "content"
+         ],
+         "type": "object"
+        },
+        {
+         "additionalProperties": false,
+         "properties": {
+          "action": {
+           "enum": [
+            "patch"
+           ],
+           "type": "string"
+          },
+          "file_path": {
+           "description": "Optional supporting file (write_file's shape); default SKILL.md.",
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          },
+          "new_string": {
+           "description": "Replacement; empty string deletes the match.",
+           "type": "string"
+          },
+          "old_string": {
+           "description": "Text to find (same matching semantics as the patch tool).",
+           "type": "string"
+          },
+          "replace_all": {
+           "description": "Replace all occurrences (default false).",
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "name",
+          "action",
+          "old_string",
+          "new_string"
+         ],
+         "type": "object"
+        },
+        {
+         "additionalProperties": false,
+         "properties": {
+          "action": {
+           "enum": [
+            "patch"
+           ],
+           "type": "string"
+          },
+          "content": {
+           "description": "Full SKILL.md rewrite (REPLACES the whole file; last resort).",
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "name",
+          "action",
+          "content"
+         ],
+         "type": "object"
+        },
+        {
+         "additionalProperties": false,
+         "properties": {
+          "action": {
+           "enum": [
+            "write_file"
+           ],
+           "type": "string"
+          },
+          "file_content": {
+           "description": "Full text of the supporting file.",
+           "type": "string"
+          },
+          "file_path": {
+           "description": "Path RELATIVE to the skill's own directory, e.g. 'references/api.md' \u2014 no leading slash, never absolute; first segment references/, templates/, scripts/, or assets/.",
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "name",
+          "action",
+          "file_path",
+          "file_content"
+         ],
+         "type": "object"
+        },
+        {
+         "additionalProperties": false,
+         "properties": {
+          "action": {
+           "enum": [
+            "remove_file"
+           ],
+           "type": "string"
+          },
+          "file_path": {
+           "description": "Supporting file (write_file's shape).",
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "name",
+          "action",
+          "file_path"
+         ],
+         "type": "object"
+        },
+        {
+         "additionalProperties": false,
+         "properties": {
+          "absorbed_into": {
+           "description": "Curator consolidation only: umbrella skill that absorbed this one (must exist).",
+           "type": "string"
+          },
+          "action": {
+           "enum": [
+            "delete"
+           ],
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "name",
+          "action"
+         ],
+         "type": "object"
+        }
+       ]
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "operations"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Skills allow for loading information about specific tasks and workflows, as well as scripts and templates. Load a skill's full content or access its linked files (references, templates, scripts). First call returns SKILL.md content plus a 'linked_files' dict showing available references/templates/scripts. To access those, call again with file_path parameter.",
+   "name": "skill_view",
+   "parameters": {
+    "properties": {
+     "file_path": {
+      "description": "OPTIONAL: Path to a linked file within the skill (e.g., 'references/api.md', 'templates/config.yaml', 'scripts/validate.py'). Omit to get the main SKILL.md content.",
+      "type": "string"
+     },
+     "name": {
+      "description": "The skill name (use skills_list to see available skills). For plugin-provided skills, use the qualified form 'plugin:skill' (e.g. 'superpowers:writing-plans').",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "List available skills (name + description). Use skill_view(name) to load full content.",
+   "name": "skills_list",
+   "parameters": {
+    "properties": {
+     "category": {
+      "description": "Optional category filter to narrow results",
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Execute shell commands on the OS, shell and backend named in your environment section. The working directory, files and exported variables persist between calls: activate a virtualenv or export once, not before every command.\n\nUse read_file, search_files, patch and write_file instead of cat/head/tail, grep/find/ls, sed/awk and echo/heredoc. Output is auto-truncated with the full text saved to a file; never pipe through head/tail to shorten it.\n\nForeground (default) returns as soon as the command finishes. To wait a fixed time, run the wait in the foreground; never background a sleep or polling loop. Background is only for commands that must keep running after this call returns; health-check a server in a separate call and manage jobs with process_manage. When a command changes directory, trust the result's \"cwd\" instead of prefixing later commands with cd.\n",
+   "name": "terminal",
+   "parameters": {
+    "properties": {
+     "background": {
+      "default": false,
+      "description": "Keep running after this call returns; returns a session_id.",
+      "type": "boolean"
+     },
+     "command": {
+      "description": "The shell command to execute",
+      "type": "string"
+     },
+     "heartbeat": {
+      "default": 0,
+      "description": "With background=true: also notify every N seconds (min 60) with new output; quiet ticks are skipped. For bounded jobs you must react to mid-run, never servers. Implies notify=true; 0 = off.",
+      "minimum": 0,
+      "type": "integer"
+     },
+     "notify": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      ],
+      "description": "With background=true. true: one notification on exit; use it for anything that ends (builds, tests, deploys), or the job runs silently. ['pattern', ...]: notify when a line matches, only for one-shot readiness on processes that never exit; rate-limited. Omit for servers/daemons."
+     },
+     "persist_on_release": {
+      "default": false,
+      "description": "With background=true: survive session end, /new, compression and other cleanup (not host exit). Only for jobs the user explicitly wants to outlive the conversation.",
+      "type": "boolean"
+     },
+     "pty": {
+      "default": false,
+      "description": "With background=true: pseudo-terminal for interactive CLIs (REPLs, coding agents); drive it with process_manage write/submit. Local backend only.",
+      "type": "boolean"
+     },
+     "timeout": {
+      "description": "Max seconds (default 180, foreground max 600). Finishing early returns at once, so set it generously. Above 600s the command runs as a tracked background process with notify_on_complete=true (the result says so; do not re-run it).",
+      "minimum": 1,
+      "type": "integer"
+     },
+     "workdir": {
+      "description": "Absolute working directory for this command only.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "command"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Load an image into the conversation so you can see it. Call it any time the user references an image \u2014 then answer from what you see.",
+   "name": "vision_analyze",
+   "parameters": {
+    "properties": {
+     "image_url": {
+      "description": "Image URL (http/https), local file path, or data: URL to load.",
+      "type": "string"
+     },
+     "question": {
+      "description": "Your question or request about the image.",
+      "type": "string"
+     },
+     "region": {
+      "description": "Optional [x1, y1, x2, y2] crop in ORIGINAL-image pixel coordinates, applied before any downscaling \u2014 the crop keeps full resolution. Load the full image first, then re-call with a region to zoom into small text or fine detail.",
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 4,
+      "minItems": 4,
+      "type": "array"
+     }
+    },
+    "required": [
+     "image_url",
+     "question"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Extract content from web page URLs. Returns clean page content in markdown/text (no LLM summarization \u2014 fast). Also works with PDF URLs (arxiv papers, documents) \u2014 pass the PDF link directly. Pages within the char budget (default 15000) return whole; larger pages return a head+tail window with a footer telling you the full text's saved file path and the read_file call to page through the omitted middle. Inline images appear as [IMAGE: alt] placeholders; real image URLs are kept as links. If a URL fails or times out, use the browser tool instead.",
+   "name": "web_extract",
+   "parameters": {
+    "properties": {
+     "char_limit": {
+      "description": "Optional per-page character budget sent back (default 15000). Pages larger than this are head+tail truncated with the full text stored to disk. Raise it when you need more of a long page inline.",
+      "minimum": 2000,
+      "type": "integer"
+     },
+     "urls": {
+      "description": "List of URLs to extract content from (max 5 URLs per call)",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 5,
+      "type": "array"
+     }
+    },
+    "required": [
+     "urls"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Search the web for information. Returns up to 5 results by default with titles, URLs, and descriptions. The query is passed through to the configured backend, so operators such as site:domain, filetype:pdf, intitle:word, -term, and \"exact phrase\" may work when the backend supports them.",
+   "name": "web_search",
+   "parameters": {
+    "properties": {
+     "limit": {
+      "default": 5,
+      "description": "Maximum number of results to return. Defaults to 5.",
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "query": {
+      "description": "The search query to look up on the web. You may include backend-supported operators such as site:example.com, filetype:pdf, intitle:word, -term, or \"exact phrase\".",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Write content to a file, completely replacing existing content. Use this instead of echo/cat heredoc in terminal. Creates parent directories automatically. OVERWRITES the entire file \u2014 use 'patch' for targeted edits. For an EXISTING file, call read_file first: write_file refuses (file untouched) when this task has no current full read/write of the file or the file changed on disk since; on refusal, read_file, merge, then retry. Auto-runs syntax checks on .py/.json/.yaml/.toml and other linted languages; only NEW errors introduced by this write are surfaced (pre-existing errors are filtered out). The result's verified:true means the on-disk content hash was confirmed \u2014 do NOT re-read the file to check the write landed.",
+   "name": "write_file",
+   "parameters": {
+    "properties": {
+     "content": {
+      "description": "Complete content to write to the file",
+      "type": "string"
+     },
+     "path": {
+      "description": "Path to the file to write (will be created if it doesn't exist, overwritten if it does)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "path",
+     "content"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Search 4 additional tools that are loaded on demand. Send one keyword query per capability you need; returns matching tool names and descriptions. Then `tool_describe` loads schemas and `tool_call` invokes. Tools already in your tool list need no search. `connectors__` names are tools of the user's app accounts (Gmail, Linear, ...); `manage_connections` checks or authorizes an account.\n\nEvery tool listed below exists: never call it unavailable, and go straight to `tool_describe` when you see the exact name.\n\nDeferred tool catalog (call schemas via `tool_describe`, invoke via `tool_call`):\nbrowser tools (1):\n- browser_vault: Use saved logins, passwords, credentials, cards and\u2026\nsession_search tools (1):\n- session_search: Recall past conversations: search or read old Hermes\u2026\nterminal tools (1):\n- process_manage: Poll, wait on, or kill background terminal processes (from\u2026\ntodo tools (1):\n- todo_list: Track a task list for multi-step work (3+ steps).",
+   "name": "tool_search",
+   "parameters": {
+    "properties": {
+     "limit": {
+      "description": "Max matches per query (default 5).",
+      "type": "integer"
+     },
+     "queries": {
+      "description": "One query per capability: service + action + object keywords (e.g. ['gmail send email', 'github create issue']), never a question; every word must match tool text. Searched in parallel.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "queries"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Load the full JSON schemas for tools returned by `tool_search`. Required before `tool_call` if a tool's parameters are unknown. Batch every schema you need into one call.",
+   "name": "tool_describe",
+   "parameters": {
+    "properties": {
+     "names": {
+      "description": "Exact tool names (as returned by tool_search). A single string is accepted and treated as one name.",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "names"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ },
+ {
+  "function": {
+   "description": "Invoke deferred tools: `calls` is an array of {name, arguments}, one entry per invocation (batch independent calls; results come back in order). Arguments match the schema from `tool_describe`; approvals and hooks apply as usual.",
+   "name": "tool_call",
+   "parameters": {
+    "properties": {
+     "calls": {
+      "description": "One or more independent deferred tool invocations.",
+      "items": {
+       "properties": {
+        "arguments": {
+         "description": "Arguments matching the tool schema.",
+         "type": "object"
+        },
+        "name": {
+         "description": "Exact tool name to invoke.",
+         "type": "string"
+        }
+       },
+       "required": [
+        "name",
+        "arguments"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "calls"
+    ],
+    "type": "object"
+   }
+  },
+  "type": "function"
+ }
+]
