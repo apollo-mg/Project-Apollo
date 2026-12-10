@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **argus on Hermes 0.22.5 with per-arm tool menus (Claude, 2026-12-10):** `argus/build_harness_fixtures.sh` (fixtures with
+  `platform_toolsets.acp`, pinned `agent.reasoning_effort` and `model.context_length`, skill text in SOUL.md),
+  `argus/run_argus_harness.sh` (arms take turns per item on one .73 server; 0.22.5's ACP agent holds host listeners, so
+  side-by-side arms trip the AFM-44 check), and `argus/llm_proxy.py` (a logging relay per arm: tool menu, system-prompt sha,
+  tokens per request). Two 0.22.5 traps found on the way: it sends `reasoning_effort: medium` per request (Qwen 4's template
+  500s), and it copies its whole bundled skill catalog into HERMES_HOME at startup unless `HERMES_BUNDLED_SKILLS` /
+  `HERMES_OPTIONAL_SKILLS` point at an empty dir. For `data/receipts/harness-bash/`.
+
 - **.73 daily is now Qwen4-35B-A3B (Claude, 2026-12-06, Mark's go):** the wake proxy's `WP_START_CMD` (user unit
   `~/.config/systemd/user/apollo-wake-proxy.service`, backup `.bak-q38-20261206`) now starts buun `1c4829360`
   (`~/q4eng/buun-1c48293`, built with `-DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_BUILD_HTML=OFF
