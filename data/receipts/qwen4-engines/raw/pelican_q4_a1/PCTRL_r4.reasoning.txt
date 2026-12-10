@@ -1,0 +1,108 @@
+I should create an SVG depicting a pelican riding a bicycle. Let me make something whimsical: a bicycle with two wheels, a frame, and a pelican sitting on the saddle — white body, big orange beak with a pouch, wings gripping the handlebars, webbed feet on the pedals.
+
+Let me design the coordinates. Canvas is about 800x600.
+
+Bicycle: rear wheel center (250, 450), front wheel center (550, 450), radius 80. The frame connects them. Saddle around (300, 320), handlebars around (520, 300).
+
+Pelican: body is a white oval, sitting on the saddle, big head with a long orange beak extending forward, pouch under the beak. Wings extending to the handlebars. Legs pedaling.
+
+Let me write a decent SVG with paths.
+
+Wheels: circle with spokes, rim, tire.
+
+Frame: path lines — down tube from bottom bracket (400,450) to saddle, etc. Standard bicycle geometry:
+- Rear axle (250,450), front axle (550,450)
+- Bottom bracket (400,460)
+- Top of seat tube (330,330), saddle there
+- Head tube top (520,310), handlebars
+- Chainstays: from rear axle to BB
+- Seat stays: from rear axle to top of seat tube
+- Down tube: from BB to near the base of the head tube (530,340)
+- Top tube: from top of seat tube (340,330) to (525,320)
+- Fork: from head tube to front axle
+
+Pelican: body ellipse centered at (330, 270), rotated slightly. Tail feathers pointing backward on the left side. Neck rising up to the head at (450, 180). Big beak extends forward from the head to (580, 210), with pouch. Eye. Wing from shoulder (350,260) to handlebar grip (515,300). Legs from lower body to pedals: one leg to pedal (400,460+), crank. Feet orange and webbed.
+
+Let me write the SVG:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+```
+
+Background: pale sky, maybe a ground line.
+
+Draw the wheels with spokes using lines.
+
+Colors: tires #333, rim #888, spokes #aaa, frame red #d94f30 or teal. Pelican white #fff, stroke #444, beak orange #f5a623 / #e8890c, feet orange.
+
+Pelican body: use a path for body + neck + head. Easier approach: an ellipse for the body, a curved path for the neck, a circle for the head, beak as a path with pouch.
+
+Let me write it out:
+
+Body: ellipse cx=330 cy=280 rx=85 ry=55, rotate -15 around its center. Tail: triangular-ish path on the left side (250,300).
+
+Neck: path from body top (380,240) to head (460,160): draw a thick curve. Use a stroked path with round caps: M 380 250 Q 420 180 455 175, stroke width ~28, white with outline — stroke outline is tricky; easier to fill a shape.
+
+Simpler: define the pelican as one fill path with stroke.
+
+Path idea (silhouette): start at tail tip (235,260), curve along the back to the neck, over the head, down to the beak… Beak is a separate shape.
+
+Let me try to make a silhouette path:
+
+M 240 265  (tail)
+Q 260 230 320 225  (top of back)
+Q 390 220 420 175  (rising toward the neck)
+Q 435 145 465 150  (top of head)
+Q 495 155 495 185  (back of head/behind beak)
+Q 495 210 470 225  (down the neck, front side)
+Q 440 245 430 270  (chest)
+Q 420 310 370 325  (front of body lower)
+Q 300 340 260 315  (belly)
+Q 235 300 240 265  Z
+
+Beak: from around (480,175): upper beak path: M 480 168 Q 560 168 620 195 Q 560 200 485 195 Z — long beak. Pouch: M 485 195 Q 560 205 610 196 Q 570 250 505 235 Q 480 225 485 195 Z, with a lighter orange fill.
+
+Eye: circle at (465,175), r 5, black, with a white highlight.
+
+Wing: path from shoulder (350,255) to handlebar (510,295): M 350 250 Q 420 260 505 292 Q 470 305 430 300 Q 380 295 350 280 Z, fill slightly darker white / #eee, with stroke. Add wingtip feather lines.
+
+Legs: pedaling at the crank. Bottom bracket (400,460). Crank: pedal positions (375,485) and (425,435). Legs: one orange leg from body lower (330,325) to pedal (425,435); the other leg to (375,485). Draw as stroked lines, stroke #e8890c width 10, with foot webbing as small triangles.
+
+Actually, body lower y ~330; saddle is around (320,330)? Saddle should be under the pelican. Let me position: saddle at (310,335). Body ellipse cy 280 so belly touches saddle. Saddle: rounded rectangle (285,325) to (350,340). Seat tube goes from (315,338) to BB (400,460).
+
+Bicycle geometry:
+- Rear wheel (240,470) r 75
+- Front wheel (560,470) r 75
+- BB (400,470)
+- Top of saddle (310,335)
+- Head tube: (525,320)-(540,355); fork to front axle (560,470).
+- Handlebars from (525,320) to (515,300) with grips.
+
+Frame tubes (stroked lines, color #2a7f8f or red #d64541, width 8):
+- Chainstay: (240,470)-(400,470)
+- Seat tube: (400,470)-(315,340)
+- Seat stay: (240,470)-(318,350)
+- Down tube: (400,470)-(532,330)
+- Top tube: (320,345)-(530,325)
+- Fork: (535,335)-(560,470)
+- Handlebar stem: (528,325)-(520,295), bar: (500,295)-(540,295) grip.
+
+Chain: circle at BB with r 15 chainring, circle at rear wheel r 8, chain lines: (240,462)-(400,455) and (240,478)-(400,485).
+
+Crank and pedals: line from BB to (425,435)?? Let me put the cranks at an angle: pedal 1 at (415,430) forward-upward, pedal 2 at (385,510)? Actually opposite: (400+25, 470-25) = (425,445) and (375,495). Pelican's legs go to those pedals. Legs from hip (340,320) and (320,320).
+
+Front foot on pedal (425,445): leg path M 350 320 Q 380 380 425 440, foot webbing at (425,445): small orange path. Back leg: M 330 320 Q 355 400 375 490, foot there.
+
+Ground line: y=545, with grass tufts. Wheel r75, center y470 → bottom 545. Good.
+
+Sky background: a bright rectangle with gradient. Sun, clouds optional.
+
+Motion lines behind.
+
+Also, pelican's scarf fluttering for charm? Keep it modest.
+
+Let me assemble the SVG. Add title/desc for accessibility.
+
+Layer order: sky, ground, motion lines, back wheel… actually wheels, then frame, chain, crank, then legs (back leg behind frame?), then bicycle, then pelican body, front leg in front? Simpler: back leg in front of the frame, front leg after the pelican body. That works.
+
+Let me write the final code with moderate detail.

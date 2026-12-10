@@ -1,0 +1,69 @@
+I'll generate an original SVG of a pelican riding a bicycle. Let's build it with the following elements:
+
+- Bicycle: two wheels with spokes, frame, handlebars, pedals, saddle
+- Pelican: large body, big beak with throat pouch, wings, legs pedaling, webbed feet
+- Background can be a simple sky/ground line
+
+Let's make a scene with a decent composition at around 800x600.
+
+Bicycle: rear wheel at (250, 440), front wheel at (550, 440), radius ~80. Frame connecting the wheels, crank at the midpoint. Saddle on top.
+
+Pelican perched on the saddle, leaning forward toward the handlebars. Big beak pointing forward. Body is an oval, wing on the handlebar. Legs going down to the pedals.
+
+Let's write coordinates carefully.
+
+Wheels: rear wheel center (240, 450), front wheel center (560, 450), radius 85. Spokes: lines through the center at various angles. Use a group with transform rotate for spokes.
+
+Frame: connect the crank at (400, 450)... actually the bottom bracket (crank) is usually around x=390 between the wheels. Top tube from the top of the seat tube to the head tube.
+
+- Rear axle (240, 450)
+- Front axle (560, 450)
+- Bottom bracket (395, 460)
+- Top of seat tube (360, 330) — saddle around (355, 320)
+- Head tube top (525, 320) — handlebar
+- Chainstays: rear axle to bottom bracket
+- Seat stays: rear axle to top of seat tube
+- Down tube: bottom bracket to head tube
+- Fork: head tube to front axle
+
+Pelican:
+- Body is an ellipse centered at (330, 250), tilted
+- Tail feathers toward the rear left
+- Neck curves upward toward the head (430, 160)
+- Big beak: long triangle extending forward from the head down to (590, 190), with pouch below
+- Eye at (440, 155)
+- Wing reaches the handlebars (525, 320)
+- Legs from body to pedals: pedal positions are the crank. Crank center (395, 460), crank arm length 35. Pedal 1 at (430, 460)? Let's have crank arms: one pedal forward-down at (415, 490), the other at (375, 430). Legs from hips (~340, 300) to the pedals.
+
+Colors: pelican white/cream, orange beak, black-tipped wing, bicycle red frame.
+
+Add sky-blue background circle, ground line, motion lines too.
+
+Spokes: define a line pattern with 4 lines rotated 0, 45, 90, 135 degrees.
+
+Let's write the SVG.
+
+Pelican details:
+- Body: elliptical path, use a path for the teardrop shape.
+- Tail: several triangular feathers on the left rear.
+- Neck: thick curved path.
+- Head: circle of radius ~28 at (455, 165).
+- Beak: upper beak path from (470,160) to (640, 175), thin. Pouch: path curving downward from (470,175) to (600, 200), then back. Actually, pelican beak: long upper beak, lower beak with pouch sagging down.
+- Eye with pupil.
+- Wing: curved path from shoulder (330, 230) to handlebar grip (530, 315).
+- Legs: orange, thin, with joints. Hip at (330, 310). Leg 1: (330,310) -> knee (370, 390) -> foot at pedal (415, 490). Leg 2: (320, 310) -> knee (350, 370)? -> pedal (375, 430). Keep it simple with polyline strokes and webbed foot shape.
+
+Motion lines behind the bicycle.
+
+Let's write it out. Size 800x600.
+
+Frame details:
+- Chainring circle at (395, 460), radius 20.
+- Chain: line from chainring to rear hub, top and bottom — simplified as a thin line at (240,450).
+- Pedals: crank arm from (395,460) to (420, 495), pedal rectangle; other arm to (370, 425).
+
+Handlebar: (525, 320), grip curving back and up.
+
+Saddle: small path at (350, 315).
+
+Let's write the SVG code.

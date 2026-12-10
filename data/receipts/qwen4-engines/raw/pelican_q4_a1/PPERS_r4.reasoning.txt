@@ -1,0 +1,780 @@
+The user wants an SVG of a pelican riding a bicycle. Let me craft a high-quality, charming SVG. I should make it detailed and well-composed: a bicycle with two wheels, spokes, frame, handlebars, pedals; a pelican perched on the seat with its iconic large bill and pouch, wings on the handlebars, webbed feet on the pedals.
+
+Let me design a 800x600 viewBox.
+
+Layout plan:
+- Ground line at y ≈ 520.
+- Rear wheel center (250, 430), front wheel center (560, 430), radius 90.
+- Bicycle frame connecting.
+
+Let me build carefully.
+
+Wheels: centers R = (250, 420), F = (560, 420), radius = 92 (tire outer). Tire stroke width 10, rim inner radius ~80, spokes from hub (r=10) to r=78.
+
+Frame:
+- Bottom bracket (crank center) at (400, 440)? Hmm, for a bike geometry, bottom bracket is between the wheels, lower. Let's set bottom bracket BB = (405, 445). Rear dropout = rear wheel center (250, 420). Seat tube goes from BB up to saddle at (355, 300)? Actually typical: seat tube from BB up and slightly back to saddle. Saddle around (350, 300). Head tube near front: fork from front hub (560,420) up to head tube top (500, 300), handlebars at (500, 290).
+
+Let me define:
+- Rear hub: (250, 420)
+- Front hub: (560, 420)
+- BB: (400, 445)
+- Seat top (saddle): (350, 285)
+- Head tube: from (505, 285) down to (530, 340)? Fork goes from head tube bottom to front hub: line from (530, 345) to (560, 420). Head tube top at (500, 280) with handlebar.
+
+Frame tubes:
+- Chainstay: rear hub (250,420) → BB (400,445)
+- Seat tube: BB (400,445) → (355, 295)
+- Seat stay: rear hub (250,420) → (355, 295)
+- Down tube: BB (400,445) → (515, 320)
+- Top tube: (355,295) → (515, 320)? Hmm, head tube from (515,320) to (500,285). Actually top tube should connect seat cluster to head tube top area. Let's simplify: top tube from (357, 300) to (508, 300); head tube from (508, 300) to (535, 370); down tube from (400,445) to (525, 350); fork from (535,370) to front hub (560,420).
+
+Hmm, let me be a bit more careful and consistent. Classic diamond frame with coordinates:
+
+- Rear axle A = (250, 420)
+- Front axle B = (560, 420)
+- Bottom bracket C = (398, 442)
+- Seat cluster S = (352, 292)  (top of seat tube)
+- Head tube top Ht = (505, 296)
+- Head tube bottom Hb = (528, 352)
+- Fork crown at Hb, then fork to B.
+
+Tubes:
+1. Chainstay: A→C
+2. Seat tube: C→S
+3. Seat stay: A→S
+4. Down tube: C→Hb
+5. Top tube: S→Ht
+6. Head tube: Ht→Hb
+7. Fork: Hb→B
+
+Handlebars: at Ht, stem going up-forward: from (505,296) to (500, 275), then handlebar curving back: a path from (470, 268) curving to (520, 262)... Let's make simple drop-ish or swept bars. Pelican wings grip the bar. I'll do a simple swept bar: path M 478 272 Q 500 258 524 270 with grips.
+
+Saddle: at S = (352,292), saddle drawn as an ellipse-ish shape centered around (348, 285), width 60, with nose pointing right. Path: M 322 288 Q 330 276 352 276 Q 380 277 392 284 Q 380 292 350 292 Q 328 292 322 288 Z. Hmm.
+
+Pedals/crank: crank arm from C (398,442) with two arms. One pedal forward-down at (430, 470), other back-up at (366, 414). Pelican's webbed feet on pedals. Actually a cute pose: one foot on the near pedal (front), the other pedal hidden behind. Let's show crank with two arms: near pedal at (398+34*cos(-30°)...). Simpler: crank arm going down-forward: from C to (432, 470) pedal; the other arm from C to (364, 414) pedal. Pelican's left foot on (432,470)? and the far leg on (364,414)? That looks odd. Let's do: near leg pedal at (430, 468), far leg pedal at (366, 416) — feet both visible, gives a pedaling look. That's fine and reads well.
+
+Chain: from chainring circle at C (r=22) to rear cog at A (r=10). Two lines: top of chain from (250, 410) to (398, 420) and bottom from (250, 430) to (398, 464)? Let's compute tangent-ish lines: top line from (250,410) to (398,420) — slight slope. Bottom line from (250,430) to (398,464). Good approximation. Draw as lines with stroke and maybe small dashes to suggest links.
+
+Pelican body: sits on saddle at (352,292). Body ellipse centered ~(330, 240), tilted. Neck rising to head at ~(430, 150)? Head should be forward, above handlebars. Pelican: big body, long neck, huge bill pointing forward-right with pouch.
+
+Let me place:
+- Body: ellipse center (315, 235), rx 78, ry 60, rotated -15°.
+- Tail: pointing back-left, from (245, 250) triangle to (200, 275).
+- Neck: from body top-right (370, 200) curving up-right to head base (455, 130).
+- Head: ellipse center (465, 125), r ~28.
+- Bill: long, from (480, 130) extending right to (620, 165), with pouch below — big gular pouch as a curve sagging down.
+
+Wait — head at x=465 and bill extends to 620 — that's over the front wheel (front hub 560,420). Fine, bill above.
+
+Hmm, but the bill overlapping the front wheel region is fine visually since bill is at y~130-200, wheel top at y=328. Good.
+
+Wings: from body, near wing reaching forward-down to handlebar grip at (485, 268). Wing path from shoulder (370, 215) → (450, 235) → (500, 262) with feather tips. Actually the wing tip should be at handlebar. Let's make wing: M 360 210 Q 420 205 470 240 Q 495 258 500 268 Q 480 272 455 262 ... Let me draw a wing shape with a few feather separations.
+
+Legs: orange, from body bottom (340, 285) — but that's where the saddle is. Legs come out of the body near the rear-bottom: hip at (330, 285). Thigh forward-down to knee (395, 360), then shin down to ankle/pedal (430, 462). Second leg hip (315, 288) → knee (360, 350) → foot (366, 416)? Hmm, that crosses. Let's make far leg: hip (320, 282) → knee (372, 352) → ankle (366, 412). And near leg: hip (335, 290) → knee (400, 370) → ankle (430, 458). These are roughly parallel-ish; ok.
+
+Actually the knee positions: for the far pedal at (366, 416) which is behind and above BB, the leg would be bent with knee forward. It's fine — cartoon.
+
+Feet: orange webbed feet on pedals. Draw as small triangle-ish shapes with toes.
+
+Also add: a little scarf flapping? A bell? Maybe a small helmet? Let's keep it charming: add motion lines behind, a sun/sky? The prompt just says generate an SVG of a pelican riding a bicycle. I'll add a subtle background: soft sky gradient, ground line, maybe a few speed lines. Keep it tasteful and self-contained.
+
+Colors: 
+- Pelican body: warm white/cream #FDFBF5 with light gray shading #E8E4DA.
+- Bill/pouch: #F7B733 / #FFC94D, pouch #FFD98A, bill tip darker #E8952A.
+- Feet: #F0932B / #E8862B.
+- Bike frame: teal/red. Let's do a classic red #D64545 frame, or a deep teal #2E8B8B. I'll use a rich teal-green #1F7A6B with darker outline #14544A. Tires dark #2B2B33, rims #C9CDD4 silver.
+- Background: gradient sky #EAF6FB → #FDF6E8, ground #E4DCCB or a soft green.
+
+Let me add outlines (stroke) for a clean illustrative style. Use stroke="#2F3E46" thin? Or use no outlines with shading. I'll use subtle darker-tone strokes rather than black outlines for a modern look. Hmm, illustration style with consistent dark outline looks good in SVG. Let's use a dark navy-ish #33414D at 2.5-3 px for main shapes.
+
+Let me write the SVG.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="A pelican riding a bicycle">
+  <title>A Pelican Riding a Bicycle</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DFF1FA"/>
+      <stop offset="1" stop-color="#FBF3E2"/>
+    </linearGradient>
+    <radialGradient id="sun" ...>
+    <linearGradient id="body" ...>
+    ...
+  </defs>
+  ...
+</svg>
+```
+
+Let me carefully compose the drawing order (back to front):
+1. Background rect (sky gradient)
+2. Sun circle top-left/top-right
+3. Ground: rounded band at bottom (y=500 to 600)
+4. Speed lines behind (left side)
+5. Shadow ellipse under bike
+6. Far-side leg (behind frame) — actually far leg behind frame, near leg in front.
+7. Rear wheel, front wheel
+8. Chain + chainring
+9. Frame
+10. Saddle, handlebar
+11. Pelican: tail, body, far wing, neck, head, bill/pouch, near wing, legs (near leg in front of body & frame)
+12. Details: eye, highlights, feather lines.
+
+Order matters: wheels behind frame; pelican body behind handlebar? The near wing grips the handlebar, so wing over bar. Body behind... Actually the pelican sits on the saddle so body over saddle.
+
+Let me write coordinates concretely.
+
+Wheels:
+```
+<g stroke="#2E3440" fill="none">
+  <circle cx="250" cy="420" r="86" stroke="#2E3440" stroke-width="14"/>   <!-- tire -->
+  <circle cx="250" cy="420" r="86" stroke="#F2F4F7" stroke-width="6"/>    <!-- hmm -->
+```
+Better: tire as circle r=82 stroke-width 16 color #33383F; rim circle r=68 stroke-width 7 color #C8CFD8; hub circle r=9 fill #8A94A2; spokes: lines from hub to r=66.
+
+Spokes: I'll generate 12 spokes per wheel with computed coordinates. Let me compute for rear wheel center (250,420), radius 66 endpoints, inner radius 10.
+
+Angles 0,30,...330. cos/sin values:
+- 0°: (1,0)
+- 30°: (0.866, 0.5)
+- 60°: (0.5, 0.866)
+- 90°: (0,1)
+- 120°: (-0.5,0.866)
+- 150°: (-0.866,0.5)
+- 180°: (-1,0)
+- 210°: (-0.866,-0.5)
+- 240°: (-0.5,-0.866)
+- 270°: (0,-1)
+- 300°: (0.5,-0.866)
+- 330°: (0.866,-0.5)
+
+Outer point at r=66: dx=66*c, dy=66*s.
+- 0: (66,0) → (316,420)
+- 30: (57.2,33) → (307.2,453)
+- 60: (33,57.2) → (283,477.2)
+- 90: (0,66) → (250,486)
+- 120: (-33,57.2) → (217,477.2)
+- 150: (-57.2,33) → (192.8,453)
+- 180: (-66,0) → (184,420)
+- 210: (-57.2,-33) → (192.8,387)
+- 240: (-33,-57.2) → (217,362.8)
+- 270: (0,-66) → (250,354)
+- 300: (33,-57.2) → (283,362.8)
+- 330: (57.2,-33) → (307.2,387)
+
+Inner at r=12: 
+- 0: (12,0); 30: (10.4,6); 60: (6,10.4); 90: (0,12); 120: (-6,10.4); 150: (-10.4,6); 180: (-12,0); 210: (-10.4,-6); 240: (-6,-10.4); 270: (0,-12); 300: (6,-10.4); 330: (10.4,-6).
+
+That's 12 lines per wheel = 24 lines. Doable but verbose. I could instead use a single <path> with multiple M/L subpaths — much more compact. Yes! Use one path per wheel for spokes.
+
+Rear wheel spokes path (center 250,420):
+M262,420 L316,420 M260.4,426 L307.2,453 M256,430.4 L283,477.2 M250,432 L250,486 M244,430.4 L217,477.2 M239.6,426 L192.8,453 M238,420 L184,420 M239.6,414 L192.8,387 M244,409.6 L217,362.8 M250,408 L250,354 M256,409.6 L283,362.8 M260.4,414 L307.2,387
+
+Front wheel (center 560,420): add 310 to x.
+M572,420 L626,420 M570.4,426 L617.2,453 M566,430.4 L593,477.2 M560,432 L560,486 M554,430.4 L527,477.2 M549.6,426 L502.8,453 M548,420 L494,420 M549.6,414 L502.8,387 M554,409.6 L527,362.8 M560,408 L560,354 M566,409.6 L593,362.8 M570.4,414 L617.2,387
+
+Good.
+
+Frame coordinates final:
+A = (250, 420), B = (560, 420), C = (398, 442), S = (352, 292), Ht = (505, 296), Hb = (528, 352).
+
+Check top tube S→Ht: (352,292) to (505,296) — nearly horizontal, good.
+Down tube C→Hb: (398,442) to (528,352). Length ok.
+Head tube Ht→Hb: (505,296)→(528,352).
+Fork Hb→B: (528,352)→(560,420). Hmm, that's a steep short fork; fine, but should be slightly curved. Use a path with slight curve: M528,352 Q545,385 560,420.
+Seat tube C→S. Seat stay A→S. Chainstay A→C.
+
+Draw frame as a path with stroke-width 11, round caps, color #E4572E? Let's pick a deep teal #17786B... Actually a classic pelican-on-a-bike might look nice with a coral/red frame against cream pelican. I'll go with a rich teal: #1E7A73 with darker edge? To have an outline effect, draw the frame twice: first a darker stroke width 15, then main color width 10. That gives an outlined look. Nice technique. Let's do: stroke #26343B width 16 (outline), then #E8544B? Hmm decide color.
+
+I'll pick frame color: #E24E3C (warm red-orange) — but the bill is orange/yellow, feet orange. Might clash. Alternative: bike frame deep blue #2D5B8A. Pelican cream + orange bill + blue frame = classic and pleasant. Let's do a navy/steel blue #2C5F8A with outline #1B3C57. Tires #2F3540, rims #C6CDD6.
+
+Hmm, but background is light sky blue — the blue frame might blend. Make background warm cream/peach instead: gradient #FFF6E6 → #FDEBC8, with a soft sun. Then blue frame pops. And ground band in a muted sage/tan.
+
+Background: 
+- Sky: linear gradient from #E9F4F8 (top) to #FDF0DC (bottom)? Let's do top #DCEEF7 → #FBEEDC. 
+- Sun: circle at (680, 100) r=48, fill #FFE08A with opacity, plus glow.
+- Ground: rect from y=505 to 600 fill #E7DCC6 with a slightly darker top edge line, plus a couple of tufts.
+
+Wait, wheels bottom at y = 420+82+8 = 510. So ground line at y ≈ 508. Set ground top edge y=508. Good.
+
+Shadow: ellipse cx=405 cy=512 rx=230 ry=14 fill dark opacity 0.12.
+
+Speed lines: behind at left: three rounded lines from x=60..170 at y=200,250,300? They should be near the pelican's body height, moving backward. Pelican body around (315,235). Put speed lines at x 90–200, y 190, 230, 270, stroke #C9BFA9 width 6 round caps, opacity 0.8. Hmm might clutter with the tail. Tail at (200,275). Let's put speed lines further left and higher: (60–150, 170), (80–180, 215), (55–140, 255)? The tail is at 200-245 so lines ending at 180 is fine.
+
+Now the pelican.
+
+Body: I'll use a path for a plump body with tail. Let's define body as ellipse rotated: 
+`<ellipse cx="318" cy="238" rx="86" ry="62" transform="rotate(-12 318 238)" fill="url(#feather)" stroke=...>`
+
+Tail: a path from back of body pointing left-down:
+M 240 232 L 196 262 L 214 268 L 200 288 L 246 272 Z — jagged tail feathers. Hmm, maybe simpler: a rounded triangle: M 244 226 Q 200 240 186 272 Q 216 272 252 262 Z. Let's do a tail with 3 points:
+M 246 224 L 182 250 L 214 262 L 190 286 L 250 272 Z. Fill cream, stroke dark. It will be drawn behind the body.
+
+Wing (far wing, behind body): a smaller wing on the far side reaching to the handlebar? Actually both wings should be on the bars ideally. But the near wing covers the far wing. Draw far wing partially visible behind the body extending to the bar: from (390,220) to (490,262). Then near wing bigger, over the bar.
+
+Hmm — maybe simpler & cuter: one wing visible (near wing) resting on the handlebar, drawn over the body, plus a hint of the far wing near the shoulder.
+
+Near wing: shoulder at (368, 200) extending to grip at (496, 266):
+Path: M 356 196 C 420 186, 470 214, 502 258 C 492 272, 470 274, 452 262 C 420 240, 386 230, 352 232 Z
+That creates a wing shape from shoulder sweeping to the bar. Add feather lines inside: 2-3 curves.
+
+Actually, let me reconsider: the wing tip should end at the handlebar (505,296 stem top / bar around y=270). Handlebar grip at about (500, 266). Wing tip at (496, 264). Good.
+
+Neck: pelican neck is thick and S-curved. From body top (360, 195) up to head (455, 130).
+Draw as a path with fill: 
+M 352 214 C 372 176, 400 156, 438 140 L 470 176 C 436 186, 404 202, 388 236 Z
+Hmm, that's a thick neck band. Let's think: neck is a tube from shoulder (355,210) to head base (452,142), width ~34. Direction vector (97,-68), normalize: len=118.5, unit (0.818,-0.574). Perpendicular (0.574, 0.818) * 17 = (9.8, 13.9).
+Side points: shoulder ± perp: P1 = (355+9.8, 210+13.9) = (364.8, 223.9) ; P2 = (355-9.8, 210-13.9) = (345.2, 196.1). Head base ± perp: Q1 = (452+9.8,142+13.9)=(461.8,155.9); Q2=(442.2,128.1).
+Neck path: M 345 196 C 380 176, 415 150, 442 128 L 462 156 C 435 178, 400 204, 365 224 Z — with slight curve. Fill cream. Draw behind body? The neck base should be behind the body so no seam: draw neck first, then body over it. But then body covers neck bottom. Good: draw neck (and head/bill) then body over? No — head must be over the neck top; body over neck bottom. Order: neck, head, bill, body? Then body would cover part of neck — but body is drawn after, covering the neck's lower portion, which is what we want. But the head/bill drawn before the body is fine since they're far apart.
+
+Actually simpler: draw neck as one path, then body ellipse over it, then head over neck top. Head at (452,142) region doesn't overlap the body ellipse (body center 318,238, rx86 → extends to x≈404 at most). Fine either way. I'll draw: tail, neck, far-wing-hint, body, head, bill+pouch, near wing, legs, feet.
+
+Hmm, but the near wing attaches to the body, so it's drawn after the body. And the head/bill before the body is fine.
+
+Head: ellipse center (455, 132), rx 34, ry 28, rotated slightly. Plus a little crest tuft at back: small path at (430, 108).
+
+Bill: The pelican's bill is long. Upper bill from head front (475, 128) extending to tip (615, 158)? Let's make it point slightly down-forward: tip at (620, 152).
+Upper mandible path: M 470 116 C 520 116, 580 130, 622 150 C 624 156, 618 160, 610 158 C 566 146, 512 138, 468 140 Z — that's a tapered bill with a hook at the tip.
+
+Lower bill + pouch: the gular pouch sags below. Path from head bottom (462, 152) sweeping down-right and back up to the bill tip (612, 156):
+M 460 150 C 470 200, 520 226, 570 208 C 600 196, 612 172, 612 156 L 606 152 C 590 176, 540 190, 500 176 C 476 168, 468 158, 466 148 Z
+Hmm, that's a closed pouch shape. Let me simplify: draw the pouch as a filled shape (fill #FFC96B) then the upper bill on top (fill #F5A623 / #F09B2D).
+
+Pouch shape: starts at the throat under the head (458, 148), curves down and right to a low point (545, 212), then up to the bill tip (614, 154). Then close back along the underside of the upper bill: from (614,154) back left along y≈150 to (470,142). So:
+
+M 456 146 C 452 190, 486 224, 534 220 C 578 216, 606 186, 614 154 L 470 140 Z
+
+Hmm the closing line from (614,154) to (470,140) is the underside of the upper mandible. Then the upper mandible drawn on top covers from y~116 to ~150. Good.
+
+Let me reconsider the upper mandible: from head top-front (466, 112) along the top to the tip (618, 150), then back along the bottom edge of the bill (from tip back to (462, 142)). 
+Path: M 462 112 C 520 110, 580 126, 620 148 C 622 154, 616 158, 610 156 C 566 142, 512 134, 462 138 Z
+Wait that makes the bill only ~26px thick at base and tapering. At base x=462: top y=112, bottom y=138 → thickness 26. At tip: converges at (618,150). Good, with a little hook: the "C 622 154, 616 158, 610 156" adds a nail hook. 
+
+Eye: at (466, 122) r=6 dark, with white highlight r=2 at (468,120). Hmm, eye should be on the head ellipse (center 455,132, rx34 → x range 421-489). Eye at (472, 120) is inside. Good. Maybe add an eye patch (pelicans have a patch). Add a soft yellow-orange patch around the eye.
+
+Legs: orange #E8892B with darker outline #C96A18? I'll use fill/stroke approach with a single stroke color #B45F16 for outline... Let's just draw legs as thick strokes (line) with round caps: outer stroke #C86A16 width 18, inner #F0952F width 12. That's a nice outlined-line technique.
+
+Near leg: hip (338, 288) → knee (404, 356) → ankle (432, 452). Hmm wait, does the leg pass in front of the down tube (398,442)→(528,352)? The down tube goes up-right; the leg goes down-right; they may cross around (430, 400)? Down tube at x=430: t = (430-398)/130 = 0.246 → y = 442 - 0.246*90 = 419.9. Leg near knee at (404,356) to ankle (432,452): at y=420, x ≈ 404 + (420-356)/(452-356)*28 = 404 + 0.667*28 = 422.7. So the leg crosses the down tube around (423, 420). That's fine and natural — the leg is in front of the frame.
+
+Far leg: hip (322, 280) → knee (378, 344) → ankle (366, 412)? The far pedal is up-back. Hmm, with the crank: BB (398,442), crank radius 40. Pedal positions: near pedal at angle -20° from horizontal-forward-down... Let's set: near pedal P1 = (398 + 40*cos(35°), 442 + 40*sin(35°)) = (398+32.8, 442+22.9) = (430.8, 464.9) ≈ (431, 465). Far pedal P2 = opposite = (365, 419). 
+
+Crank arms: line from C to P1 and from C to P2, stroke dark width 9. Chainring circle at C r=24 (drawn with teeth? just a circle with a slightly gear-like dashed stroke). Rear cog at A r=11.
+
+Chain: top run from (250, 409) to (398, 418); bottom run from (250, 431) to (398, 466). Draw as dark lines width 5 with a lighter dash overlay? Simple: two lines stroke #4A5462 width 5, plus a dashed lighter line on top for links.
+
+Feet: webbed, orange. Near foot at pedal (431, 465): foot shape:
+M 418 452 C 440 448, 458 456, 462 466 C 452 474, 430 476, 416 470 Z — a rounded webbed foot. Plus toe lines.
+Far foot at (365, 419): similar but smaller/behind.
+
+Also the far leg should be drawn behind the frame (before frame) and near leg in front.
+
+Let me now also think: does the pelican's body sit properly on the saddle at (352,292)? Body ellipse center (318,238) rx86 ry62 rotated -12°. The bottom of the body: roughly center y + ry along rotated axis... the lowest point ≈ 238 + ~62 = 300 at x≈318-? Let's compute: for a rotated ellipse, lowest point y = cy + sqrt((rx sinθ)² + (ry cosθ)²) with θ=12°: sqrt((86*0.2079)² + (62*0.978)²) = sqrt(17.88² + 60.6²)= sqrt(319+3672)= sqrt(3991)=63.2 → y=301.2. x at that point = cx - rx²... whatever, around x = 318 - (something) ≈ 300. So the body bottom is at about (300, 301), and the saddle top is at (352, 285). Hmm, the body's bottom-left touches near the saddle. The saddle spans x from 322 to 392. The body bottom at x≈300 is behind the saddle's rear. Good enough — pelican sits on the saddle with the belly over it. Let me shift the body slightly: center (322, 232). Then bottom ≈ (304, 295). Saddle top at y=283. Body overlaps saddle a bit, which reads as "sitting on". Fine.
+
+Actually I want the saddle drawn behind the pelican body so the body sits on top. Yes: draw saddle, then pelican. But then the saddle nose visible in front. Good.
+
+Let me also add a small bell on the handlebar and a little flag? Keep it simple: a bell.
+
+Let's write the final SVG. I'll add a subtle drop shadow via a filter? Filters can be heavy but fine. I'll use a simple ellipse shadow instead to avoid compatibility issues. Maybe include a soft shadow filter on the main group — I'll skip filters for robustness and use flat shapes.
+
+Also add a title/desc for accessibility.
+
+Let me write it out.
+
+Also I should provide a brief intro line. Keep it short.
+
+Let me write the code:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-labelledby="t d">
+<title id="t">Pelican Riding a Bicycle</title>
+<desc id="d">A cream-coloured pelican with a huge orange beak pedals a blue bicycle across a sunny landscape.</desc>
+```
+(typo: peddles → "pedals")
+
+defs:
+```
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#D9EDF7"/>
+  <stop offset="60%" stop-color="#F3EFE0"/>
+  <stop offset="100%" stop-color="#FBEFD9"/>
+</linearGradient>
+<linearGradient id="plume" x1="0" y1="0" x2="0.2" y2="1">
+  <stop offset="0%" stop-color="#FFFDF7"/>
+  <stop offset="100%" stop-color="#E7E2D4"/>
+</linearGradient>
+<linearGradient id="beak" x1="0" y1="0" x2="1" y2="0.4">
+  <stop offset="0%" stop-color="#F9B234"/>
+  <stop offset="100%" stop-color="#E8801F"/>
+</linearGradient>
+<linearGradient id="pouch" x1="0" y1="0" x2="0.3" y2="1">
+  <stop offset="0%" stop-color="#FFD98C"/>
+  <stop offset="100%" stop-color="#F5A93C"/>
+</linearGradient>
+<linearGradient id="frame" ...> maybe not needed, flat color fine.
+<radialGradient id="sun"><stop 0 #FFE9A8/><stop 1 #FFE9A8 stop-opacity 0/></radialGradient>
+```
+
+Let me be careful with the wing and other paths, and write everything.
+
+Full assembly:
+
+```
+<!-- background -->
+<rect width="800" height="600" fill="url(#sky)"/>
+<circle cx="676" cy="96" r="86" fill="url(#sunGlow)"/>
+<circle cx="676" cy="96" r="46" fill="#FFE08A"/>
+<!-- clouds: two soft blobs -->
+<path d="M120 110 q 18 -26 46 -12 q 12 -22 38 -10 q 26 -4 24 20 q 18 6 6 20 h-96 q-16 -8 -18 -18z" fill="#FFFFFF" opacity="0.75"/>
+```
+Hmm, cloud path may be ugly. Simpler clouds: groups of overlapping circles/ellipses in white with opacity.
+Cloud 1 at (140,110): ellipses (120,115,28,18),(150,102,34,22),(182,116,24,15) + rect base. I'll do: `<g fill="#fff" opacity=".8"><ellipse .../>...</g>`.
+Cloud 2 at (600, 180)? Might collide with the bill (bill tip at 620,150). Put cloud 2 at (700, 250) — near the front wheel top? Front wheel top at y=338. Cloud at (690,255) fine. Or place second cloud lower-left. I'll put cloud 2 at (80, 260)? That collides with speed lines. Let's do cloud 1 top-left (130,105), cloud 2 top-middle-right (560, 70). Speed lines are at y 170-260 left side, x<200 — cloud1 at y~105 ok.
+
+Ground:
+```
+<path d="M0 508 H800 V600 H0 Z" fill="#E8DCC2"/>
+<path d="M0 508 H800" stroke="#D6C6A5" stroke-width="6"/>
+```
+Maybe a slightly wavy ground top. Use a path with gentle wave: M0,512 C 120,504 220,516 340,510 C 470,504 600,516 800,508 L800,600 L0,600 Z. Then wheels bottom at 510 would float slightly on parts. Keep flat at 510 for correctness: rect y=510.
+
+Actually wheel bottom: cy 420 + r 82 + stroke 8 = 510. So ground top at y=510. 
+
+Add a few grass tufts and small stones on the ground for interest, and a dashed road line? Keep it minimal: two tufts.
+
+Shadow: `<ellipse cx="405" cy="516" rx="250" ry="13" fill="#8C7A57" opacity="0.18"/>`
+
+Speed lines: `<g stroke="#C9BC9C" stroke-width="7" stroke-linecap="round" opacity="0.9">
+<path d="M70 190 H160"/><path d="M96 232 H196"/><path d="M60 268 H140"/></g>`
+Hmm, y=190 at x=160 — near the tail tip (182,250). Speed line at y=268 ends x=140; tail tip is (182,250) so ok.
+
+Now the bike.
+
+Wheels group. Then chain. Then frame. Then crank/pedals.
+
+Order: far leg → wheels → chain/frame → near leg? Careful: the far leg goes to the far pedal which is behind the frame. Let's order: 
+1. far leg + far foot (behind everything bike-related)
+2. wheels (rear & front)
+3. chain
+4. frame tubes
+5. crank + chainring + rear cog + pedals (near pedal drawn after near foot? no)
+6. saddle, handlebar
+7. pelican (tail, neck, body, head, bill, near wing)
+8. near leg + near foot (in front of frame and body)
+
+But the near foot should be on the near pedal, which is drawn in step 5, so the foot over the pedal — correct.
+
+Hmm, but the near leg's hip is behind the body (leg comes out from under the body), so drawing the whole leg over the body would show the thigh over the belly. That's acceptable if the thigh starts under the belly outline. I'll start the near leg at (334, 286) which is at the body's lower edge, so it emerges naturally. Good.
+
+Frame colors: main #2F6FA8, outline #1B4A72, stroke widths: outline 17, main 11, round caps/joins.
+
+Let me draw frame as one path with multiple subpaths:
+`M250,420 L398,442 L352,292 L250,420` (chainstay+seat tube+seat stay — but the seat stay from S to A and chainstay A to C: the subpath A→C→S→A forms the rear triangle. Good.
+`M398,442 L528,352 L505,296 L352,292` (down tube, head tube, top tube)
+`M528,352 Q546,384 560,420` (fork)
+
+Two passes: first outline stroke (dark, 18), then main stroke (11).
+
+Also add seat post: from S (352,292) up a bit to (344, 276), stroke 8, and the saddle at (340, 270).
+
+Hmm, earlier I placed the saddle at S=352,292. The seat tube top S is where the saddle post emerges. Let's put the seat post from (352,292) to (340, 266), then the saddle centered at (342, 262).
+
+But then the pelican's belly bottom at (304,295)... that's below the saddle top (262)? The body would overlap the saddle region. Body bottom y ≈ 295 vs saddle at y 255-268. So the belly would cover the saddle entirely, which looks like the bird is sitting too low/behind. Let me raise the body: center (322, 214), ry 62 → bottom ≈ 277 (at x≈304). Saddle top at 258. Then the body bottom (277) is below the saddle top (258), so the body overlaps the saddle by ~19px at x≈304... but the saddle spans x 312-392. At x=312 the body's bottom edge: let me compute the ellipse bottom boundary at x=320 (near center): y ≈ 214 + 62ish = 276. The saddle at x=320 has its top at ~256. So the body covers the saddle's rear portion from y 256 to 276 — meaning the body is drawn over the saddle and looks like it's sitting on it with the belly in front of the saddle. That's actually how cartoon animals sit on bikes: belly over the saddle. It reads fine since the saddle nose sticks out in front (x up to 392) and is visible below the belly... wait, is it? At x=380 the body ellipse: (x-322)/86 = 0.674 → cos = 0.674 → sin = 0.739 → y = 214 + 62*0.739 = 260 (plus rotation effects). So the body's lower-right edge passes through (380, 260) and the saddle nose at (392, 258) is just at the edge. Hmm, the belly would cover the saddle mostly.
+
+Simpler solution: make the saddle a bit lower and the body a bit higher/back so the saddle is visible under the belly. Set saddle center (338, 268), spanning x 306→386, top surface y≈258. Body center (300, 200) with rx 82, ry 58. Body bottom ≈ 200 + sqrt((82*.2079)²+(58*.978)²) = sqrt(17.05²+56.7²)= sqrt(290+3215)=59.2 → y≈259 at x ≈ 300 - ... let me compute the x of the lowest point: for rotated ellipse, x_low = cx - (rx²-ry²)... let's not. Approximate: lowest point x ≈ cx + (ry²? ) ... 
+
+Alternative approach: I'll draw the pelican sitting with the belly behind the saddle visually by drawing the saddle AFTER the body but before the near wing? No, then the saddle would be over the belly which looks like the saddle is in front of the bird's butt — that's actually correct for a side view! In a side view of a rider on a saddle, the saddle is drawn in front of (over) the rider's thigh/butt region. Hmm, no: the rider sits ON the saddle, so the saddle is below the butt. In side view, you'd see the saddle below/behind the bird's body, with the saddle nose visible in front of the thigh.
+
+I think the cleanest: the body bottom rests just on top of the saddle, with the saddle drawn over the lower part of the body only slightly (rear part hidden behind the tail region?). Let's just make the body clearly above the saddle and let the saddle be fully visible: body bottom at y ≈ 250 where x ≈ 300-340, saddle top at y = 258. So there's an 8px gap? No — we want contact. Body bottom edge touching saddle top at y≈256.
+
+Let me set: body ellipse center (318, 200), rx 84, ry 56, rotate -12°. Lowest point y = 200 + sqrt((84*0.2079)² + (56*0.9781)²) = sqrt(17.46² + 54.77²) = sqrt(305+3000)= 57.5 → 257.5. 
+
+Saddle: top surface around y = 254, spanning x 300→390, centered (345, 262). Seat post from (352, 292)... wait the seat tube top S = (352,292) and the saddle at y=262 → seat post length 30 from (352,292) to (346,266). Good.
+
+So the body bottom (257) just touches the saddle top (254-262). The saddle drawn after the body would show slightly overlapping — I'll draw the saddle BEFORE the pelican (so the pelican sits on top, covering the saddle's top edge slightly) but the saddle nose extends forward to x=390 where the body's bottom edge is at... at x=380: (380-318)/84=0.738 → sin=0.675 → y = 200+56*0.675 = 237.8 plus rotation shift. So at x=380 the body edge is at y≈238, well above the saddle (262). So the saddle nose will be visible in front of the belly. 
+
+And the tail is at the back-left around (230, 230).
+
+Neck from shoulder (356, 176) to head base (450, 116)? Body top: at center x=318, top y = 200-57 = 143. The neck should emerge from the upper-right of the body. Neck base around (355, 170) — is that inside the body? At x=355: (37/84)=0.44 → sin = 0.898 → y = 200 - 56*0.898 = 149.7 (top edge) with rotation. So the body's top edge at x=355 is y≈150 (approximately, ignoring rotation which shifts things). So the neck base at (355,170) is inside the body. Good.
+
+Neck: from (350, 178) up-right to head base (448, 118). Direction (98,-60), len 115, unit (0.852,-0.522). Perp (0.522,0.852)*16 = (8.4,13.6).
+Side A: (350+8.4, 178+13.6) = (358.4, 191.6); Side B: (341.6, 164.4).
+Head base side A: (456.4, 131.6); side B: (439.6, 104.4).
+Neck path with a slight forward S-curve:
+M 341.6 164.4 C 372 156, 404 136, 439.6 104.4  ... hmm this is a curve on one side; the other side returns.
+Let me write: 
+M 342 166 C 380 158, 412 138, 440 106 L 458 132 C 430 158, 396 180, 358 192 Z
+Check: the top-left edge goes from (342,166) curving to (440,106) — the head base top. Then across to (458,132) — head base bottom. Then back down to (358,192), then close to (342,166). Width at base: from (342,166) to (358,192) = ~30. Width at head: (440,106)→(458,132) = ~31.6. Good.
+
+Head: ellipse center (462, 116), rx 33, ry 27, rotate -10. Head spans x 429-495, y 89-143. The neck connects at (440-458, 106-132) — overlapping the head's left-bottom. Good.
+
+Eye at (474, 106), r 6.5. Add an eye patch: ellipse (474,106) rx 14 ry 12 fill #F6C453? Actually pelican eyes have a bare skin patch. I'll add a subtle patch.
+
+Bill: base at head front (486, 112) extending to tip (628, 148).
+Upper mandible: 
+M 480 100 C 530 98, 588 116, 630 142 C 634 148, 628 154, 621 151 C 578 134, 524 126, 478 128 Z
+Check thickness at base: (480,100) to (478,128) = 28. Tip at (630,142)/(621,151) — hook. Good.
+
+Pouch (lower): from throat (462, 134) sagging down to (540, 200) then up to the tip (624, 148), closing back along the bill's underside to (480,126).
+M 458 132 C 452 178, 490 214, 538 210 C 586 205, 616 176, 624 148 L 480 124 Z
+Hmm, the closing segment from (624,148) to (480,124) — this is under the upper mandible whose bottom edge goes from (621,151) to (478,128). So the pouch's top edge lies just under it. Since the upper mandible is drawn on top, small overlaps hide. Good.
+
+Wait: I need to double check the pouch's shape isn't too big/weird. Head center (462,116), pouch bottom at y≈210, which is 94px below the head center — that's a big pouch, but pelicans are dramatic. It sits above the handlebar (y~270) and above the front wheel top (338). The pouch bottom at (538,210) and the near wing tip is at (496, 264). Might get crowded. Let me reduce the pouch: bottom at y≈196, and shift its lowest point to x=530.
+
+M 458 132 C 452 172, 486 200, 528 196 C 574 191, 610 170, 622 148 L 480 124 Z
+
+Handlebar: stem from Ht (505,296) up to (498, 272); bar: path from (470, 266) Q (498, 252) to (528, 262)? Let's make a swept-back bar for an upright ride: 
+Stem: M 505 296 L 498 270, stroke 10 (frame color).
+Bar: M 466 272 C 476 258, 492 254, 500 258 C 512 262, 522 268, 530 278 — hmm.
+
+Simpler: a curvy handlebar drawn as a stroked path with round caps, in dark gray #3A4450:
+M 472 276 C 478 258, 494 250, 506 254 C 518 258, 526 268, 532 280
+Then a grip at the rear end: a rounded rect / thicker stroke over (472,276) region: draw a short stroke from (466,282) to (476,268) width 13 in #2A3038 (rubber grip).
+
+Wing tip should grip near (478, 270). Let's set the near wing tip at (480, 268) and the bar grip at (472,276). Close enough — I'll position the wing tip right at the grip: wing tip (476, 272).
+
+Near wing: from shoulder (348, 168) sweeping down-right to (476, 272):
+Path: M 340 158 C 400 152, 444 186, 476 262 C 470 278, 448 282, 432 268 C 400 240, 368 216, 334 206 Z
+Hmm, let's evaluate: start (340,158) top of shoulder; curve to the wing tip (476,262); then a small rounded tip to (432,268)?? That doesn't seem right — the tip should be a point, and the trailing edge should return along the bottom.
+
+Let me define: leading edge from shoulder top (344, 160) → curving → tip (478, 268). Then the trailing edge from the tip back: (466, 280) → curve back to (360, 226) → (330, 200). Then close to (344,160).
+
+Path: M 344 160 C 404 156, 452 194, 480 264 C 476 276, 464 280, 452 274 C 420 250, 386 226, 330 206 C 328 186, 332 168, 344 160 Z
+
+Then feather detail lines inside the wing: 
+M 372 178 C 400 190, 424 214, 442 244 (a curve parallel to the trailing edge)
+M 356 194 C 386 202, 412 222, 430 250? These might exit the shape. Let me do two subtle curves:
+`M 366 176 C 402 184, 432 210, 452 250` and `M 350 192 C 382 200, 408 220, 428 252`.
+Hmm, the second might exit through the trailing edge. Let me just add one or two short feather lines near the trailing edge, drawn as strokes with the same dark color at low width, opacity 0.5.
+
+Far wing hint: a small shape behind the body near the shoulder, pointing toward the bar but mostly hidden: 
+M 356 176 C 400 176, 436 200, 462 240 C 452 250, 436 250, 424 242 C 400 224, 376 208, 350 200 Z — drawn before the body (behind it) with a slightly darker fill #DDD7C7. Actually since it's on the far side, it should be behind the body but its tip could extend past the body toward the bar. It might be confusing with the near wing. I'll include it subtly with a darker fill so it reads as the second wing.
+
+Legs:
+Near leg: hip (330, 246)? The leg emerges from the lower body. Body bottom edge near x=330 is y≈256. So start the thigh at (334, 250) (inside the body), knee at (392, 330), ankle at (428, 452)... wait the near pedal is at (431, 465) and the ankle should be just above the foot: ankle (428, 452), foot at the pedal.
+Hmm, but the knee at (392,330) — is that in a plausible position? Thigh from (334,250) to (392,330): length ~99. Shin from (392,330) to (428,452): length ~127. The shin is longer than the thigh, typical for birds actually (long tarsus). OK.
+
+But wait: does the near leg cross the front wheel? Front wheel left edge at x = 560-90 = 470. The leg max x ≈ 435. Fine.
+
+Does the near leg cross the down tube? Down tube from (398,442) to (528,352). At x=428 the tube's y = 442 - (30/130)*90 = 421. The leg's shin at y=421 is x = 392 + (421-330)/122*36 = 392+26.9 = 419. So the shin passes just left of the down tube at that height, then the foot at (431,465) is below the down tube. Hmm, the foot at (431,465) — the down tube at x=431 is y≈419, so the foot is well below the tube. Fine, no bad overlap. Actually wait, does the pedal/crank overlap the down tube? The crank is at (398,442) with r=40 → the pedal circle passes near the down tube's start. That's normal on a real bike.
+
+Far leg: hip (318, 244) → knee (368, 320) → ankle (362, 404), foot on the far pedal (365, 419). Drawn behind the frame, with a slightly darker orange (#D97C1E) to indicate depth.
+
+Feet:
+Near foot: at pedal (431,465). Draw the foot as a webbed shape pointing forward:
+M 416 456 C 436 450, 458 456, 464 466 C 456 476, 434 478, 418 472 Z plus toe lines. And a small ankle join.
+Far foot: at (365,419), similar but smaller: M 352 411 C 370 406, 388 411, 393 420 C 386 429, 366 431, 353 426 Z
+
+Pedals: near pedal at (431,465): a small dark rounded rect rotated slightly: rect x=414 y=462 w=36 h=9 rx=3 fill #2A3038. But the foot is on top of the pedal, so draw the pedal then the foot. Since the foot is drawn with the near leg (step 8) after the pedals (step 5), fine.
+Far pedal at (365,419): rect x=350 y=416 w=34 h=9 rx=3.
+
+Crank arms: from C(398,442) to (431,465) and from C to (365,419), stroke #3A4450 width 8, round caps. Drawn after the frame.
+
+Chainring: circle at C r=25, fill none, stroke #4A5563 width 6; plus teeth: use a dashed circle: circle r=28 stroke #6B7787 width 5 stroke-dasharray "3 6". Nice gear effect.
+Rear cog: circle at A r=12 fill #8A94A2 stroke #566170.
+
+Chain: 
+top: M 250 408 L 398 417 (tangent-ish) — from the cog top to the chainring top.
+bottom: M 250 432 L 398 467.
+Draw with stroke #3D4756 width 5, and overlay dasharray "2 5" in #9AA5B3 width 2 for links. Actually simpler: just a dark line width 5 with a lighter dashed line on top width 2, dasharray "4 6".
+
+Also the derailleur? Skip.
+
+Saddle: draw a path:
+M 306 262 C 310 250, 330 246, 352 248 C 372 250, 386 254, 388 260 C 386 268, 366 272, 344 271 C 322 270, 308 268, 306 262 Z
+Hmm, a saddle in side view: wider at the back (left), narrowing to the nose at the right. Let me do:
+M 302 258 C 302 246, 322 240, 344 243 C 366 246, 384 252, 390 258 C 384 264, 360 268, 338 267 C 316 266, 302 264, 302 258 Z
+Fill #3A4450 (dark) with a highlight. Actually a brown leather saddle: #8B5E3C with a dark outline. Let's do a dark charcoal saddle #333B45 — pairs with the tires. Or brown leather #9C6B43. I'll go brown leather: fill #A9714A, stroke #6E4529 width 3.
+
+Seat post: from (352,292) to (346,262), stroke frame-color-dark #1B4A72 width 9. Hmm, seat posts are usually black/silver: #6E7A88, width 8.
+
+Also add a spring on the saddle? No.
+
+Bell on the handlebar: small circle at (516, 250) r=9 fill #E8C24A stroke #A8862A with a little nub. Place it near the bar at (520, 254)? The bar curve passes near (506,254). Put the bell at (518, 246) sitting on the bar. Might collide with the pouch (pouch bottom ~196 at x=528; bell at y 237-255). OK, no collision.
+
+Hmm, actually, is the bell worth it? It adds charm. Yes, include.
+
+Let me also give the pelican a small crest tuft on the back of the head: path M 436 96 C 428 84, 430 74, 440 70 C 436 80, 442 88, 450 92 Z — small feather tuft. Maybe skip; the head with the eye and bill is enough. I'll add a tiny tuft for character.
+
+Feet color and outline: I'll draw legs as double-stroked paths.
+
+Let me also double-check the wing doesn't cover the head/neck. The wing's leading edge from (344,160) to (480,264) — the neck goes from (342,166) up to (450,110). The wing starts at the shoulder region and goes down-right, so it passes below the neck. At x=400, the wing's leading edge y ≈ ? The curve M344,160 C404,156 452,194 480,264: at t=0.5, point = 0.125*(344,160)+0.375*(404,156)+0.375*(452,194)+0.125*(480,264) = x: 43+151.5+169.5+60 = 424; y: 20+58.5+72.75+33 = 184.25. So at x≈424 the wing's leading edge is at y≈184. The neck at x=424: the neck's lower edge goes from (358,192) to (458,132): at x=424, y ≈ 192 - (66/100)*60 = 152. So the wing (184) is below the neck's bottom edge (152). Good, they don't overlap much. The wing is drawn after the body and the neck, so it'd cover the neck's lower part if they overlapped — they don't much.
+
+Also, the pouch bottom at (528,196) and the wing tip at (480,264) — the pouch is above the wing tip. Good.
+
+Now, one more consideration: the bird's body is white/cream on a light background. I'll add a soft outline stroke #C8BFA8 or a darker #6B7280? For a clean illustration, use a mid-dark outline: #3A4450 at width 3.5 for the pelican shapes? That might look heavy but consistent with the dark bike parts. Let's use a warm gray-brown #7A6A55? Hmm. I'll use #4A5563 (slate) at 3 for the pelican outline — soft but visible. Actually for charm and clarity against the light background, I'll use #33404D at width 3.
+
+Let me settle a palette:
+- Outline: #2F3B47
+- Pelican body: gradient #FFFDF6 → #E6E0D0
+- Wing: slightly darker: #F1ECE0 → #DAD3C2
+- Bill: #F7A928 → #E07C18
+- Pouch: #FFD489 → #F2A33C
+- Feet/legs: #EE8F2B with outline #B85F13 — but I said outline is #2F3B47; for legs I'll use the double-stroke with the dark outline color to be consistent: outer stroke #2F3B47 width 17, inner #EE8F2B width 11. Hmm, that gives dark-outlined legs. Consistent. Yes.
+- Frame: #2F6FA8, outline #1C4E77. Hmm, if the pelican outline is #2F3B47 (slate) and the frame outline is #1C4E77 (dark blue), slightly inconsistent but fine. Let me make the frame outline #2F3B47 too for full consistency. Then frame main #2F6FA8, outline #2F3B47 width 17 with main 11. Good.
+- Tires #2F3B47, rims #C3CBD6, spokes #97A2B0.
+- Ground #E8DCC2, top edge #D3C4A2.
+- Sun #FFDD85.
+
+Good. Now write it all out carefully.
+
+One more: motion/speed lines and maybe a small dust puff behind the rear wheel. Add two small circles near the rear wheel bottom-left as dust: (150, 495) r 12, (120,500) r 8 fill #DED0B0. Nice.
+
+Let me write the final SVG code now, being careful with syntax.
+
+Also I should provide a brief intro line. Keep it short.
+
+Let me write:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-labelledby="ttl dsc">
+  <title id="ttl">A pelican riding a bicycle</title>
+  <desc id="dsc">A cream-coloured pelican with an enormous orange beak pedalling a blue bicycle along a sunny road.</desc>
+
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#DCEDF6"/>
+      <stop offset="0.55" stop-color="#F2EFE1"/>
+      <stop offset="1" stop-color="#FBEED8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.45" stop-color="#FFE7A0" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFE7A0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plume" x1="0.1" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#FFFDF6"/>
+      <stop offset="1" stop-color="#E4DECC"/>
+    </linearGradient>
+    <linearGradient id="wingg" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#F7F3E7"/>
+      <stop offset="1" stop-color="#D9D2BF"/>
+    </linearGradient>
+    <linearGradient id="beak" x1="0" y1="0" x2="1" y2="0.5">
+      <stop offset="0" stop-color="#F9AE2C"/>
+      <stop offset="1" stop-color="#E0791A"/>
+    </linearGradient>
+    <linearGradient id="pouch" x1="0.1" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#FFD88C"/>
+      <stop offset="1" stop-color="#F0A03A"/>
+    </linearGradient>
+  </defs>
+  ...
+```
+
+Then the content. Let me write the whole thing in the answer. I'll double check each path syntax as I go.
+
+For the ground, add a subtle darker strip and a few stones.
+
+I'll assemble now. Also consider adding a light "hills" silhouette in the background for depth: two soft rounded hills in muted color behind the ground line. Yes, add: 
+`<path d="M0 510 C 90 440, 200 450, 280 510 Z" fill="#D9E4DE"/>` and another on the right. Hmm, hills at the horizon behind. Let's add two low hills with a soft sage color #CFE0D8 and #DDE9E0, placed with their base at y=510. They'd be behind the bike. Nice depth. But the front wheel region... hills at y 440-510 behind the wheels: fine, adds depth.
+
+Hill 1: M -20 512 C 60 430, 190 424, 270 512 Z fill #CFE1D9
+Hill 2: M 480 512 C 560 448, 700 452, 820 512 Z fill #DBEAE1
+
+Then the ground rect over the base at y=510.
+
+Ok. Writing final answer. I'll keep the description short and confident.
+
+Double-check the spoke path numbers for the front wheel: center (560,420):
+- 0°: M572,420 L626,420 ✓ (560+12, 560+66)
+- 30°: M570.4,426 L617.2,453 ✓
+- 60°: M566,430.4 L593,477.2 ✓
+- 90°: M560,432 L560,486 ✓
+- 120°: M554,430.4 L527,477.2 ✓
+- 150°: M549.6,426 L502.8,453 ✓
+- 180°: M548,420 L494,420 ✓
+- 210°: M549.6,414 L502.8,387 ✓
+- 240°: M554,409.6 L527,362.8 ✓
+- 270°: M560,408 L560,354 ✓
+- 300°: M566,409.6 L593,362.8 ✓
+- 330°: M570.4,414 L617.2,387 ✓
+
+Rear wheel same with -310 x. ✓
+
+Tire circles: r=82, stroke-width 15, so the outer edge is at r=89.5 → bottom at 509.5 ≈ 510 ✓. Rim: r=68, stroke-width 7 (outer 71.5, inner 64.5). Spokes end at 66 — inside the rim ✓.
+
+Hub: circle r=10 fill #8B96A4, plus a small dark center.
+
+Also add valve stems? Skip.
+
+Let me finalize the handlebar and make sure the wing tip aligns. Bar path: M 470 278 C 476 258, 494 248, 508 252 C 520 256, 528 266, 534 278. The stem from (505,296) to (500,262)? The stem should connect the head tube top (505,296) to the bar center (~500, 258). Let's do: stem M 505 296 L 499 264, stroke width 10, color #2F3B47. Then the bar crossing at (499,262)... my bar curve passes through around (494,250)... let me adjust the bar to pass through (499, 260):
+Bar: M 468 280 C 474 262, 486 252, 500 258 C 514 264, 526 272, 534 284
+At the middle of the first segment the curve is near (484,258)... The stem top at (499,264) is close to the second segment's start (500,258). Good enough — visually connected.
+
+Grip: a thicker short stroke at the rear end: M 466 282 L 474 266, stroke #2F3B47 width 14 round cap. Then the wing tip at (472, 274) grabs it. Let me set the wing tip at (474, 272).
+
+Revised wing path with tip at (476,270):
+M 344 158 C 404 154, 452 192, 478 258 C 480 272, 468 280, 454 274 C 420 250, 386 226, 330 204 C 326 184, 332 166, 344 158 Z
+
+Check the wing's tip region: the curve goes from (452,192) to (478,258) as the leading edge; then from (478,258) with control points (480,272) and (468,280) to (454,274) — that's a rounded tip. Then the trailing edge back from (454,274) via controls (420,250),(386,226) to (330,204). Then closes with a curve up the shoulder from (330,204) via (326,184),(332,166) to (344,158). Good.
+
+The wing tip at (478,258)-(454,274) region covers the grip at (466,282)-(474,266)? The grip is a stroke from (466,282) to (474,266) with width 14 → covers a band. The wing tip's rounded end around (466, 272) — yes it overlaps the grip nicely, appearing to hold it.
+
+Feather lines on the wing (subtle, stroke #B9B09B, width 2.5, no fill, opacity .9):
+M 372 180 C 404 190, 430 214, 448 248
+M 356 196 C 388 204, 414 226, 432 254  → hmm, the second may exit the trailing edge. The trailing edge at x=432 is around y≈? The trailing edge from (454,274) to (330,204) as a cubic with controls (420,250),(386,226). At t=0.25: point ≈ 0.4219*(454,274)+0.4219*(420,250)+0.1406*(386,226)+0.0156*(330,204)
+Let me just compute properly for t=0.25: B(t) = (1-t)³P0 + 3(1-t)²t P1 + 3(1-t)t² P2 + t³ P3, with (1-t)=0.75:
+(0.4219)(454,274) = (191.5, 115.6)
+3*(0.5625)(0.25)=0.4219 → (0.4219)(420,250) = (177.2, 105.5)
+3*(0.75)(0.0625)=0.1406 → (0.1406)(386,226) = (54.3, 31.8)
+(0.0156)(330,204) = (5.1, 3.2)
+Sum = (428.1, 256.1). So the trailing edge at x≈428 is at y≈256. My feather line 2 endpoint (432,254) is right on the edge. Slightly risky. I'll end feather lines slightly inside: (440,244) and (424,246)? Let me use:
+M 366 182 C 398 192, 424 214, 442 244
+M 352 198 C 382 206, 406 226, 422 250 → endpoint (422,250): trailing edge at x=422 is y≈259 (interpolating), so 250 is inside by 9. OK.
+
+Good. Also add a shoulder patch line? Skip.
+
+Tail feathers: draw behind the body:
+M 246 200 C 214 208, 186 226, 168 252 C 190 254, 206 250, 216 244 C 210 258, 196 272, 178 282 C 208 284, 234 272, 252 252 Z
+Hmm, that's a jagged two-point tail. Let me simplify to a clean tail:
+M 250 196 C 212 206, 180 230, 162 262 C 196 262, 226 250, 252 228 Z
+That's a smooth swept tail pointing down-left. Add 2 internal lines for feather separation:
+M 214 214 C 200 228, 188 242, 178 256 (stroke)
+M 232 224 C 220 236, 210 248, 200 258
+
+Where's the body's left edge? Body center (318,200), rx 84 → left edge at x≈234 at y=200 (plus rotation). The tail starts at (250,196) which is inside the body ✓.
+
+Body rotation: transform="rotate(-10 318 200)". With rotation -10°, the left edge point rotates: fine.
+
+Now the neck attaches at (342,166)-(358,192) — is that inside the rotated body? Rotating the body -10° about its center moves the right side up. Point (350,180) relative to center: (32,-20). Rotated by -10°: x' = 32cos(-10) - (-20)sin(-10) = 31.5 - 3.47 = 28.0; y' = 32 sin(-10) + (-20)cos(-10) = -5.56 - 19.7 = -25.26. So the rotated point is (346, 174.7) — inside the ellipse (normalized: (32/84)² + (20/56)² = 0.145 + 0.128 = 0.27 < 1) ✓ inside.
+
+Neck drawn before the body, so the neck's base is hidden by the body ✓.
+
+Head: ellipse (462,116) rx 33 ry 27 rotate -10 about (462,116).
+
+Neck top at (440,106)-(458,132): does it reach the head ellipse? Head center (462,116). Point (450,120) relative: (-12, 4) → normalized (12/33)²+(4/27)² = 0.132+0.022 = 0.154 <1 ✓ well inside. Good, the neck merges into the head.
+
+Crest tuft: at the back-top of the head, around (438, 92): 
+M 440 96 C 430 84, 428 72, 436 64 C 434 78, 442 88, 452 94 Z — fill plume, stroke outline. It'd sit at the head's top-left. Head top-left boundary: relative (-24,-24) from center: normalized (24/33)²+(24/27)² = 0.53+0.79 = 1.32 > 1, outside. So (438,92) is just outside the head — the tuft sits at the head's edge ✓.
+
+Eye: at (476, 104) with the head rotated -10 — the head's front-top region. Ellipse test: relative (14,-12): (14/33)²+(12/27)²=0.18+0.197=0.38 <1 ✓.
+Eye: circle r 7 fill #2F3B47; highlight circle r 2.5 at (478,101) fill #FFF. Plus an eyelid/brow line: M 466 94 C 472 90, 482 90, 488 96 stroke width 3 — a brow adds character. And a cheek patch: ellipse (478,110) rx 16 ry 14 fill #FFD08A opacity .55? Maybe a subtle orange patch around the eye area is nice for a pelican. I'll add a soft patch: ellipse cx 474 cy 108 rx 20 ry 17 fill "#FBD79B" opacity 0.5, drawn before the eye.
+
+Bill base: the upper mandible starts at x≈478-480, y 100-128. The head's right edge is at x≈495. So the bill base is inside the head ✓ (overlap hidden since the bill is drawn over the head).
+
+Wait — order: head, then pouch, then bill? The pouch's top-left starts at (458,132) which is inside the head. Draw order: head → pouch → bill. The pouch over the head's lower part, then the bill over both. Hmm, the pouch (fill pouch gradient) drawn over the head would cover the head's bottom-right — that's anatomically right (the pouch attaches under the bill/throat). But the pouch shape from (458,132) going down... its top edge is the line from (622,148) to (480,124), which passes over the head's lower-right. So the pouch would cover part of the head. Since the head is cream and the pouch orange, this creates a visible orange wedge over the head's chin — that's actually correct-ish (the throat/pouch is orange). But it might look odd if it cuts across the head's ellipse. Let me shift the pouch's attachment slightly: start the pouch at (470, 138) and make the closing line from (622,148) to (476,128) — this line stays below the eye and cuts the head's lower right. I think it'll look fine, like the gular skin. Let me instead make the pouch start further back and lower so it emerges from below the head:
+
+Pouch: M 462 140 C 456 180, 492 208, 532 202 C 578 195, 612 172, 622 150 L 478 128 Z
+
+The segment from (622,150) to (478,128): at x=478, y=128; the head's boundary at that x... head center (462,116) rx33: at x=478, dx=16, so dy = 27*sqrt(1-(16/33)²) = 27*0.875 = 23.6 → the head's bottom edge at x=478 is y=139.6. So the pouch's top edge at (478,128) is above the head's bottom edge → inside the head. Fine, the overlap is small (12px). The bill drawn on top covers y 100-151 at that x, so it hides it. 
+
+Let me check the pouch under the bill: the bill's bottom edge from (478,128) to (621,151) as a curve "C 578 134, 524 126, 478 128" reversed... In the bill path I wrote: M 480 100 C 530 98, 588 116, 630 142 C 634 148, 628 154, 621 151 C 578 134, 524 126, 478 128 Z. So the bill's bottom edge goes from (621,151) through controls (578,134),(524,126) to (478,128). The pouch's top edge is the straight line from (622,150) to (478,128). The bill's bottom edge bulges: at t=0.5, the point = 0.125*(621,151)+0.375*(578,134)+0.375*(524,126)+0.125*(478,128) = x: 77.6+216.75+196.5+59.75 = 550.6; y: 18.9+50.25+47.25+16 = 132.4. The straight line at x=550: y = 128 + (622-550)/(622-478)*(150-128) = 128 + (72/144)*22 = 139. So the bill's bottom edge (132) is above the pouch's top edge (139) → there's a 7px gap where neither the bill nor the pouch covers, showing the background through between them! Bad. 
+
+Fix: make the pouch's top edge bulge upward more, or simply make the pouch's closing edge a curve matching the bill's underside but slightly above it. Easiest: make the pouch's top edge a straight line that's ABOVE the bill's bottom edge everywhere, so the bill (drawn on top) covers the excess. Line from (622,146) to (478,120)? Then at x=550: y = 120 + (72/144)*26 = 133 — that's about equal to the bill's bottom edge (132.4) → still risky. 
+
+Better: make the pouch's top boundary a curve that lies above the bill's underside by ~6px: 
+Pouch top from (626,142) to (478,116) with controls making it bow upward: use "C 580 120, 524 114, 478 116"? Let me define the pouch path as:
+
+M 462 140 C 456 180, 492 208, 532 202 C 578 195, 614 172, 626 142 C 580 118, 524 112, 478 116 Z
+
+The closing curve from (626,142) with controls (580,118),(524,112) to (478,116): at t=0.5 → 0.125*(626,142)+0.375*(580,118)+0.375*(524,112)+0.125*(478,116) = x: 78.25+217.5+196.5+59.75 = 552; y: 17.75+44.25+42+14.5 = 118.5. The bill's bottom edge at x≈550 is 132.4, so the pouch's top edge (118.5) is 14px above it → covered by the bill ✓ (the bill's top edge at x=550: from the bill's top curve M480,100 C530,98 588,116 630,142: at t=0.5 → 0.125*(480,100)+0.375*(530,98)+0.375*(588,116)+0.125*(630,142) = x: 60+198.75+220.5+78.75 = 558; y: 12.5+36.75+43.5+17.75 = 110.5. So the bill spans y 110.5 → 132.4 at x=558. The pouch's top edge at 118.5 is inside that band ✓. 
+
+And at the ends: near x=626, the pouch's top point (626,142) vs the bill's tip region (621,151)-(630,142): the bill's tip is at about (625,146). The pouch's corner (626,142) is right at the bill's tip ✓. Good.
+
+Near x=478: the pouch's top (478,116) is inside the head/bill region. The bill at x=478: the top edge starts at (480,100) and the bottom at (478,128). So (478,116) is between them ✓ covered by the bill (the bill's base region covers x≥478; at x=478 exactly it's the left edge). Slight sliver risk but the head is behind, and the pouch fill would be drawn over the head — at (478,116) it's inside the head so it'd look like orange over cream. Hmm, at x slightly < 478 the pouch path's closing curve... the path closes from (478,116) back to the start (462,140) with a straight line. So the region between the head and the bill on the left is bounded by the line from (478,116) to (462,140) — that's inside the head area (the head spans x 429-495). So the pouch's orange fill would cover a wedge of the head's front-bottom. Is that OK? Anatomically, the pouch attaches at the throat, and the gular skin does extend onto the lower face. It should look fine — orange wedge from the throat up to the bill base. Actually, that could look like the pouch wrapping up the face which is pelican-accurate-ish. But to be safe, let me draw the bill AFTER the pouch (which I'm doing) — the bill covers y 100-151 at x 478-630, so the wedge from (478,116) to (462,140) at x 462-478, y 116-140: the head covers up to x=495 so this region is over the head's front. The bill's left edge is at x≈478-480, so the region x 462-478 is NOT covered by the bill. So we'd see an orange wedge on the head's cheek. 
+
+Solution: move the pouch's start point back and down: start at (470, 146) and have the closing line go from (626,142) via controls to (486, 122)? Then the wedge is smaller and mostly hidden behind the head+bill. Alternatively, add a cream "throat" patch drawn after the pouch, over the head's front-bottom, to clean it up. Simplest: after drawing the pouch, redraw a small cream shape at the head's chin/throat: e.g., an ellipse arc of the head's lower-left. Or just make the pouch's left attachment point coincide with the head's bottom edge and let the closing line run along the head's edge.
+
+Honestly, an orange cheek patch is fine and adds character. But I'd rather it look intentional. Let me add an explicit throat patch: after the bill, draw a cream shape:
+`<path d="M 440 130 C 452 146, 470 152, 486 146 C 480 156, 460 160, 444 150 Z" fill="url(#plume)"/>` Hmm, this adds complexity.
+
+Cleaner approach: draw the pouch FIRST (before the head), then the head over it, then the bill over both. Then the pouch's overlap with the head is hidden by the head, and the bill covers the pouch's top edge near the bill. But then the pouch's top edge near the tip (626,142) — the bill's tip is at (625,146); the bill drawn over the pouch covers it ✓. And the pouch's top edge under the bill is covered by the bill ✓. And where the pouch's top edge is above the head, it's covered by the head ✓. 
+
+But wait: if the head is drawn over the pouch, does the head cover too much of the pouch? The head's ellipse bottom is at y≈143 (center 116 + 27). The pouch at x=462-490 spans y from ~120 down to ~200. So the head covers y 120-143 in that x range, leaving the pouch from 143 down. That's exactly right — the pouch hangs below the head. 
+
+So order: pouch → head → bill. But the neck is drawn before the body... Let me set the overall order:
+1. tail (behind body)
+2. neck
+3. far wing
+4. body
+5. pouch (behind head)
+6. head
+7. bill
+8. eye + brow + patch
+9. near wing
+10. near leg + foot
+
+Wait, but the pouch drawn after the body: the pouch is at x 462-626, y 120-208 — no overlap with the body (body max x ≈ 404). Fine.
+
+Hmm, but the bill needs to be drawn over the head, and the head over the pouch ✓.
+
+One problem: the bill's base at x=478-480 sits on the head, and the head's front edge is at x=495 — so the bill's base is embedded in the head ✓ good.
+
+Now let me double check the pouch's bottom doesn't collide with the handlebar/bell. Pouch bottom around y=205 at x≈500-530. The bell at (518,246) — no collision ✓.
+
+Everything seems fine. Let me also verify the near wing vs. the pouch: the wing tip at (478,258), the pouch bottom at (532,202) — no overlap ✓.
+
+Now the far wing: I said draw it behind the body (step 3) with a darker fill, tip near (450, 250)? It should peek out below/behind the near wing. Let's make it: 
+M 350 172 C 396 172, 434 200, 460 246 C 448 258, 430 256, 418 246 C 394 226, 370 206, 344 198 Z
+This is behind the body and behind the near wing. The near wing covers most of it; the visible part would be the region between the near wing's trailing edge and this shape. The near wing's trailing edge from (454,274) to (330,204); the far wing's trailing edge from (418,246) to (344,198) — the far wing's trailing edge is ABOVE the near wing's, so the far wing would be completely hidden. I need the far wing to peek out below the near wing: shift it down: 
+M 348 180 C 396 182, 436 210, 464 254 C 452 268, 432 266, 420 254 C 396 232, 372 214, 342 206 Z
+The near wing's trailing edge at x=420: ~y=259 (computed earlier the trailing edge passes (428,256)); the far wing's trailing edge at x=420 is y=254 → above the near wing's edge → hidden. Ugh.
+
+Alternative: skip the far wing entirely, or make it peek out at the shoulder/back only (a small darker sliver at the top of the body). Simplest: draw a subtle darker wing shape on the body's back side, mostly visible: a "far wing folded" hint. Actually, in a side view where one wing reaches the bar, the far wing typically also reaches the bar but is hidden behind the near one. So drawing only the near wing is fine and clean. But I could show the far wing's tip slightly beyond the near wing's tip, near the grip — like a second wing tip visible just below/behind. Let's do that: a small shape at (486, 280)-(500, 292), darker fill:
+M 452 268 C 470 274, 486 284, 496 296 C 486 302, 470 298, 460 288 C 452 280, 448 272, 452 268 Z
+Hmm, this would be below the wing tip, over the handlebar area — might look like a mess. 
+
+Decision: draw a single near wing, plus a small darker "far wing" sliver visible along the body's back/top edge? No. Just one wing. Clean and readable. Actually, I'll add the far wing as a subtle shape whose tip pokes out just past the near wing's tip toward the grip — it reads as the second wing. Let me place it slightly below-right of the near wing tip:
+
+Far wing: M 356 176 C 410 176, 452 206, 486 268 C 490 282, 478 292, 464 286 C 434 258, 396 226, 348 204 Z
+Near wing drawn after covers the upper-left portion. The far wing extends to (486,268)-(464,286) while the near wing's tip is at (478,258)-(454,274). So the far wing pokes out to the lower-right of the near tip by ~10px. That gives a nice "two wings" read near the grip. And the far wing's fill = #DCD5C2 (darker) so it reads as behind. But it will also be over the handlebar grip (drawn before the handlebar? No — the bike/handlebar is drawn before the pelican). So the far wing tip would cover part of the grip. Hmm, then the wing appears to be in front of the bar while the near wing is also in front. Fine — both wings in front of the bar, gripping it. OK.
+
+Hmm, wait. I need the far wing drawn BEFORE the body but the near wing AFTER. The far wing's tip at (486,268) is far from the body, so drawing it before the body is fine.
+
+Let me reconsider: does the far wing overlap the neck? The far wing's leading edge from (356,176) to (486,268) — at x=420 the y ≈ 210ish. The neck's bottom edge at x=420 is y≈155. No overlap ✓.
+
+OK, and the far wing is drawn before the body — but the body's right edge is at x≈404, so the far wing from x=356 to 486 — the part from 356 to 404 is hidden by the body ✓ good (it emerges from behind the body).
+
+Now the legs. Near leg hip (334, 250): but the body's bottom edge at x=334 is y ≈ ? Body center (318,200), rx84, ry56, rotate -10. Point (334,250) relative (16,50): normalized (16/84)²+(50/56)² = 0.036+0.797 = 0.833 <1 → inside ✓ (before rotation; rotation of the point about the center then check against the unrotated ellipse... approximately fine). Good, the thigh starts inside the body.
+
+Near leg: hip (334,250) → knee (392,330) → ankle (428,452).
+Hmm, the shin from (392,330) to (428,452) is 127 long, and the thigh 99. Let's make the knee at (398, 336) and the ankle at (430, 452).
+Path: M 334 250 L 398 336 L 430 452 — but with slight joint rounding, use a path with quadratic corners: M 334 250 L 396 334 Q 400 340 404 348? Nah, just use a polyline with round joins: "M334,250 L398,336 L430,452" with stroke-linejoin round. Fine.
+
+Outer stroke #2F3B47 width 18, inner #EE8F2B width 11.
+
+Far leg: M 320 244 L 372 326 L 366 410, with outer #2F3B47 width 16, inner #D3781F width 9 (darker to suggest depth). Drawn before the wheels.
+
+Hmm, the far leg's ankle (366,410) and the pedal at (365,419) ✓.
+
+Wait — the far leg crosses the seat tube/chainstay region? Seat tube from (398,442) to (352,292). At y=326, the seat tube x = 352 + (442-326)/(442-292)*(398-352) = 352 + (116/150)*46 = 352+35.6 = 387.6. The far leg's knee at (372,326) is left of the seat tube ✓. The chainstay from (250,420) to (398,442): at x=366, y ≈ 420 + (116/148)*22 = 437. The far leg's ankle (366,410) is above the chainstay ✓. So the far leg is over the frame region? The far leg is drawn BEFORE the frame, so the frame overlaps it — correct for a far-side leg ✓.
+
+Near leg crossing: the near leg is drawn after everything, so it's in front of the frame ✓.
+
+Does the near leg's knee (398,336) conflict with the seat tube top (352,292) or the saddle (306-390, 240-270)? No.
+
+Now the pedals & crank: 
+Crank arms: M 398 442 L 431 465 and M 398 442 L 365 419, stroke #2F3B47 width 9 round caps.
+Chainring: circle cx 398 cy 442 r 26 fill none stroke #55616F width 6; teeth: circle r 30 stroke #78838F width 4 dasharray "3 7". Hmm, r=30 teeth would extend to 32 — overlapping the crank arms; fine.
+Rear cog: circle cx 250 cy 420 r 13 fill #7C8794 stroke #2F3B47 width 3.
+Chain: 
+top: M 251 407 L 397 416  (cog top to chainring top: cog r=13 → top y=407; chainring r=26 → top y=416) ✓
+bottom: M 250 433 L 398 468 (cog bottom 433, chainring bottom 468) ✓
+Stroke #2F3B47 width 5, then overlay stroke #97A2B0 width 1.8 dasharray "4 6".
+
+Good. Also a small front sprocket detail? Skip.
+
+Now let me write the whole file.
+
+Also: the rear wheel is behind the chain and frame ✓, the far leg behind the wheels — wait, the far leg's foot at (365,419) is between the wheels; the wheels don't overlap it. Fine.
+
+Let me write out the final code.
+
+Final check on the "ground" and wheel positions: wheels bottom at 509.5; ground top at 510 ✓.
+
+Also the shadow ellipse: cx 405 cy 514 rx 240 ry 12, fill #A08A5F opacity 0.2. Draw it after the ground, before the bike.
+
+Let me write it.
+
+One more addition for charm: a small folded newspaper or a fish in the pouch? A fish tail sticking out of the pouch would be adorable! Let's add a small fish tail peeking from the pouch's top edge... hmm, the pouch's top edge is under the bill. A fish sticking out of the pouch's bottom would be cute. Let me add a small fish tail at the pouch's bottom around (500, 200): a small triangle tail in blue-gray peeking out. Actually, the pouch is a closed sagging sac; a fish sticking out the top near the bill would be more logical, but the bill area is occupied. I'll skip the fish to keep it clean. Hmm, but charm... Let me add a tiny fish tail fin emerging from behind the pouch's lower edge at (515, 205): 
+`<path d="M508 200 C 516 190, 528 186, 536 190 C 530 196, 528 202, 532 210 C 522 210, 512 206, 508 200 Z" fill="#7FB3D5"/>` — a tail fin behind the pouch (drawn before the pouch) peeking below. Let me place it so it emerges from the pouch's lower-right: at around (560, 195)? The pouch's bottom edge passes (532,202)→(578,195). A fin at (555, 200) poking down-right below the edge: drawn BEFORE the pouch so only the part outside the pouch shows. 
+Fin path: M 546 190 C 556 206, 570 214, 584 210 C 574 202, 572 190, 578 178 C 564 178, 552 182, 546 190 Z — this pokes below the pouch's edge around (560-584, 200-214). Hmm, hard to predict. Risky. 
+
+I'll skip the fish. Instead, add a small bell (already planned) and maybe a tiny flag? No. Keep it clean.
+
+Actually, one nice touch: a red scarf flowing behind the neck. That adds motion and charm, and it's easy: a shape from the neck base flowing back-left. But it would overlap the body/neck junction. Hmm, the neck base is at (342-358, 166-192), and the body's top-left is around (280,150). A scarf at the neck's base flowing back: 
+M 356 172 C 330 158, 300 156, 272 166 C 292 172, 300 182, 296 194 C 320 190, 340 190, 356 196 Z — a scarf band around the neck's base with a tail flowing back. Drawn after the neck but before the body? If drawn before the body, the body covers part of it. The scarf's tail goes to x=272 which is inside the body region (body left edge ~234 at y=200; at y=170 the body's left edge is around x≈250?). Let me compute the body's boundary at y=170: relative y = -30 → -30/56 = -0.536 → x offset = ±84*0.844 = ±70.9 → x from 247 to 389 (before rotation; with -10° rotation, roughly x 250-385 at y=170). So a scarf tail ending at x=272 would be over the body → drawn before the body it'd be hidden. Draw the scarf AFTER the body, over the shoulder. Then it looks like a scarf draped over the back. That could look odd.
+
+Skip the scarf. The design is already rich. Let me finalize.
+
+Actually, let me add a subtle detail: a few motion arcs behind the rear wheel (already have straight speed lines) — fine as is.
+
+Write the answer now. I'll present the SVG in a code block with a short intro and a brief note on the palette/structure. Keep the prose tight.

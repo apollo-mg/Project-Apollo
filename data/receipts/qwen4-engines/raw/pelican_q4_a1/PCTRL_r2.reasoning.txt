@@ -1,0 +1,66 @@
+For a fun SVG, I could just write a detailed SVG. Let me make a pelican riding a bicycle: two wheels with spokes, frame, pelican body with a big beak/pouch, pedaling legs, handlebars, maybe the road too.
+
+Let me design the coordinates. Canvas 800x600.
+
+Bicycle: rear wheel center (250, 450), front wheel center (550, 450), radius 80. Frame: connect the wheels, saddle, handlebars. Pelican sits on the saddle, big white body, long neck, big beak with a pouch, wings on the handlebars, feet on the pedals.
+
+Let me write out the SVG code neatly.
+
+Elements:
+- Sky gradient background, sun, clouds, road.
+- Bicycle: dark-colored rims, spokes, tires, frame, pedals, chainring.
+- Pelican: white ellipse body, wing, neck, head, orange beak and pouch, eye, crest feathers, feet on the pedals, maybe a scarf too.
+
+Let me make the coordinates:
+
+Wheels: center (240,460) and (560,460), tire radius 78, inner rim 66, hub.
+
+Frame: bottom bracket at (400,460). Rear axle (240,460), front axle (560,460). Seat tube goes up from bottom bracket to seat (370,330). Down... standard frame: top tube from seat (370,340) to near head tube (520,330), down tube from bottom bracket to head tube, chainstays from rear axle to bottom bracket, seat stays from rear axle to seat, fork from head tube to front axle.
+
+Handlebars: from head tube (530,330) up to (540,300), with grips.
+
+Pelican: saddle (370,330), body ellipse center (350,270), rx 75 ry 55. Neck curves upward from (395,240) to head (470,150)? Actually the head leans forward. Head is around (460,160), beak is a long orange pointing forward-down, pouch beneath it.
+
+Wings reach toward the handlebars: the wing extends from the body to the grip (540,300).
+
+Legs: from lower body (350,320) to pedal (400,460). One leg to the crank arm of the pedal: crank rotates around bottom bracket (400,460), pedal at say (430,500)? Pedal position: crank arm length 35. Show two pedals: (400+30, 460+20)=(430,480) and (370,440).
+
+Feet are orange webbed feet.
+
+Tail feathers on the back of the body (280,290).
+
+Add details: spokes as lines, red frame color, tail fin? Add a helmet for fun? Keep it simple but cute. Add a small smile line for the eye.
+
+Spokes: could use stroke lines with a group of rotated lines. Manually draw several lines per wheel: 6 spokes each, calculated at 30° increments — can use rotated <line>s with transform rotate around the center. Use <g transform="translate(240,460)">, with lines (0,-62)-(0,62), (0,-62)-(0,62) rotated 0, 60, 120 degrees... actually 3 lines through the center at 0°, 60°, 120° give 6 spokes. Good.
+
+Beak: pelican — big. Head is (455,165), r 28 white circle. Beak path from (475,160) to (575,185), pouch below: path M 475,175 Q 500,230 570,190 L 575,182…. Orange fill. Upper beak is long: polygon (470,158) (585,180) (472,172).
+
+Neck: path (390,250) curving up to (450,175), thick white stroke or filled path.
+
+Let me write the SVG.
+
+Order: background, clouds, sun, road, rear wheel, front wheel, frame, chain, pelican (tail, body, legs behind?, neck, head, beak, wing, feet), details.
+
+Legs: draw one leg behind the frame, another one in front.
+
+Frame lines are red, stroke-width 8, round caps.
+
+Chain: from (400,460), a line to the chainring circle... simplify: dashed ellipse? Just a line (240,460)-(400,450) and the return line, or just one line + a small chainring circle with dashed stroke.
+
+Chainring: circle r=18 at (400,460), gray, dashed. Chain line: line from (240,452) to (400,444), line (240,468)-(400,476) thin dark.
+
+Crank arm: line (400,460)-(432,486), pedal there; other crank (400,460)-(368,434), pedal there.
+
+Pelican legs: hip at (345,315). Left leg to far pedal (368,434): path M345,315 Q 350,380 368,430. Right leg to near pedal (432,486): M 360,320 Q 410,400 428,480. Orange stroke width 9. Feet: little webbed triangles at the pedals.
+
+Wing: white filled path from shoulder (390,260) to the handlebar grip (535,300), a curved shape.
+
+Helmet on head: red semicircle at (455,140)? Cute. Head circle (455,165) r 26. Helmet path M 428,158 A 27 27 0 0 1 482,158 … red fill, with strap. Or skip the helmet and add a small crest. Let me add a small blue helmet for charm.
+
+Eye is at (462,158), r 4 black, with white highlight.
+
+Scarf flowing behind: red path from neck? Might be nice. Keep it moderate.
+
+Road: rectangle from y=540 down, dark gray, dashed center line. Wheels at y=460, r 78, bottom is 538. Good.
+
+Write final code with comments.
