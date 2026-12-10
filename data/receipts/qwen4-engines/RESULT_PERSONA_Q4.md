@@ -110,3 +110,15 @@ but preferred only 3 v 6), this persona's extra effort shows up as something a v
 **Caveat on the blind.** Before rating, Mark had been told the persona thought about six times longer, which is a cue to
 pick the busier drawing as the persona's; identification is weaker evidence than it looks. Preference is his own, but one
 rater and five pairs. `svg_probe` saturates at 10 for both arms, so the structural scorer cannot see what he saw.
+
+### Outside rater R1 (export code relayed by Mark, 2026-12-10; `raw/raters/R1_export.txt`, `raw/ratings_R1_persona_a1.json`)
+
+A friend of Mark's rated the same page and sent its `TBP1:` export code. Decoded against the map: **persona preferred 5 of
+5, identified 5 of 5**, 11-39 s per pair. Combined with Mark: 9 persona preferences, 1 tie, 0 control in 10 judgements.
+R1 is descriptive, not part of the registered A5, and is not pooled until the rater confirms they scored without AI help
+(the svgbench panel rule). Their handle is unrecorded pending their choice.
+
+**Leak window.** The map was committed to the public repo at `b2ef70e8` (2026-12-09 19:45 EST) when Mark finished, while
+the page could still take outside raters. A rater who read the repo could have decoded the pairs. Nothing suggests R1 did
+(they rated the drawings in 11-39 s each, and their preference and guess agree on every pair, the pattern of someone
+judging the pictures), but the rule is to keep the map out of git until the page closes; that rule was broken here.
