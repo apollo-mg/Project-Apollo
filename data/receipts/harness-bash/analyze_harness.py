@@ -122,6 +122,86 @@ def episode_terminal_counts(arm, s, i):
     return calls
 
 
+_TOK = re.compile(r"[A-Za-z0-9@._-]{2,}")
+_VOCAB = set(_TOK.findall((Path(__file__).resolve().parent / "rendered" / "BASH_system.txt").read_text()))
+_ACTIONS = ("search", "reply", "send", "create", "update", "delete", "list")
+
+
+def episode_steps(arm, s, i):
+    """(terminal commands with their outputs in order, reasoning of the first tool-calling message, its first action)."""
+    db = RUN / "statedb" / f"{arm}_s{s}_{i}.state.db"
+    if not db.exists():
+        return None
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    rows = list(con.execute("select role, tool_calls, tool_call_id, content, reasoning_content from messages order by id"))
+    con.close()
+    outs = {r[2]: r[3] or "" for r in rows if r[0] == "tool" and r[2]}
+    calls, first_reasoning, first_action, before = [], None, None, []
+    for role, tc, _, _, reas in rows:
+        if role != "assistant" or not tc:
+            continue
+        if first_reasoning is None:
+            before.append(reas or "")
+        for c in json.loads(tc):
+            fn = c.get("function") or {}
+            try:
+                cmd0 = json.loads(fn.get("arguments") or "{}").get("command") or "" if fn.get("name") == "terminal" else ""
+            except Exception:
+                cmd0 = ""
+            m = re.search(r"google_api\.py\s+\w+\s+(\w+)", cmd0)
+            if first_reasoning is None and m:            # all reasoning up to and including the first mail/calendar/drive command
+                first_reasoning, first_action = "\n".join(before), m.group(1)
+            if fn.get("name") == "terminal":
+                try:
+                    cmd = json.loads(fn.get("arguments") or "{}").get("command") or ""
+                except Exception:
+                    cmd = ""
+                calls.append((cmd, outs.get(c.get("id") or c.get("call_id"), "")))
+    return calls, first_reasoning or "", first_action
+
+
+def _kind(cmd):
+    m = re.search(r"google_api\.py\s+\w+\s+(\w+)", cmd or "")
+    if not m:
+        return "other"
+    return "read" if m.group(1) in ("search", "get", "list") else "write"
+
+
+def batching_and_lookahead(arm, R):
+    """Addendum 2. Batchable pair: two consecutive terminal calls where no distinctive token of the second command (2+ chars,
+    not in the skill text, the user request or the first command) occurs in the first call's output -- the second did not
+    need the first's result, so the two could have been one chained call. Lookahead: the reasoning before the episode's first
+    tool call names a CLI action (search, reply, send, create, update, delete, list) other than the one that call runs."""
+    global examples
+    examples = []
+    pairs = indep = rw = eps = look = 0
+    for (i, s), r in R.items():
+        st = episode_steps(arm, s, i)
+        if not st:
+            continue
+        calls, reas, act = st
+        if act is not None:
+            eps += 1
+            named = {a for a in _ACTIONS if re.search(rf"\b{a}\w*", reas, re.I)}
+            look += bool(named - ({act} if act else set()))
+        req = set(_TOK.findall(SC[i].get("request") or ""))
+        for (c1, o1), (c2, _) in zip(calls, calls[1:]):
+            toks = set(_TOK.findall(c2)) - _VOCAB - req - set(_TOK.findall(c1))
+            pairs += 1
+            try:
+                failed = (json.loads(o1).get("exit_code") or 0) != 0
+            except Exception:
+                failed = False
+            ind = not failed and not any(t in o1 for t in toks)   # a step after a failed command reacts to it: dependent
+            indep += ind
+            if ind:
+                k1, k2 = _kind(c1), _kind(c2)
+                rw += (k1 == "read" and k2 == "write")
+                if len(examples) < 4:
+                    examples.append((i, s, c1[-90:], c2[-90:]))
+    return pairs, indep, rw, eps, look
+
+
 def proxy_usage(arm):
     per = defaultdict(lambda: {"req": 0, "prompt_n": 0, "predicted_n": 0, "reasoning_chars": 0, "non200": 0})
     p = RUN / f"proxy_{arm}" / "requests.jsonl"
@@ -217,6 +297,17 @@ def main():
                 names.update((c.get("function") or {}).get("name") for c in json.loads(tc or "[]"))
             con.close()
         print(f"- {a}: {dict(names.most_common(15))}")
+
+    print("\n## Addendum 2: missed batching chances and lookahead (exploratory)")
+    for a in ARMS:
+        pairs, indep, rw, eps, look = batching_and_lookahead(a, R[a])
+        if pairs or eps:
+            print(f"- {a}: consecutive terminal-call pairs {pairs}, data-independent {indep} "
+                  f"({indep / pairs * 100 if pairs else float('nan'):.1f} %), of which read-then-act (look before acting) {rw} and other "
+                  f"{indep - rw}; reasoning before the first CLI command names a later action in {look}/{eps} episodes "
+                  f"({look / eps * 100 if eps else float('nan'):.1f} %)")
+            for ex in examples:
+                print(f"    e.g. {ex[0]} s{ex[1]}: ...{ex[2]!r}  ->  ...{ex[3]!r}")
 
     print("\n## Loop-guard halts (episodes whose history holds a Hermes guard 'Stopped <tool>:' message)")
     halt = re.compile(r"Stopped \w+: (it failed|the same)")

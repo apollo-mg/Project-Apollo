@@ -111,3 +111,31 @@ This tests Schmid's change (the same harness, fewer tools), not Freehand's packa
 - **Schedule:** `run_harness_main.sh` at 19:10 EST (00:10 UTC 2026-12-11) by a user timer: rebuilds the fixtures, registers the
   observer watch, runs seeds 1-3; .73's daily model is offline until the run ends (~10 h) and is restored by the runner and by
   the unit's ExecStopPost.
+
+## Addendum 2 (2026-12-10 ~18:00 EST, before the main run): why doesn't the model batch? (exploratory)
+
+Mark (12-10): "It certainly knows how to batch things in theory, it's choice not to do that is the fascinating part. Is it
+because it didn't think far enough ahead ... Or is it because it doesn't trust itself to handle multiple things at once?"
+Measured per arm from the saved histories by `analyze_harness.py` (section "Addendum 2"), over all episodes:
+
+- **Data-independent pairs:** two consecutive terminal calls where no distinctive token of the second command (2+ chars, not in
+  the skill text, the user request or the first command) occurs in the first call's output, and the first call did not fail
+  (a step after a failure reacts to it). Such a pair could have been one chained call. Split into **read-then-act** (a
+  search/get/list followed by reply/send/create/update/delete: looking before acting) and other.
+- **Lookahead:** the reasoning up to and including the first mail/calendar/drive command names a CLI action (search, reply, send,
+  create, update, delete, list) other than the one that command runs.
+- **Chaining:** the share of terminal calls holding 2+ commands (already reported for H4).
+
+| # | prediction (BASH arm) | p |
+|---|---|---|
+| X1 | lookahead in >= 60 % of episodes | 0.65 |
+| X2 | data-independent pairs >= 25 % of pairs while < 5 % of calls chain commands | 0.55 |
+| X3 | read-then-act is >= 30 % of the data-independent pairs | 0.4 |
+
+**Readings, fixed now:** lookahead >= 60 % with X2 holding = it plans ahead and still goes one step at a time where the steps do
+not depend on each other (habit, and the read-then-act share says how much of that is looking before acting); lookahead >= 60 %
+with data-independent pairs < 25 % = the tasks force step-by-step work; lookahead < 30 % = it does not plan ahead.
+**Limits:** token dependence is approximate (an ID reused from an earlier step counts as independent of the immediate one;
+decisions that depend on what was read are only partly caught by the read-then-act split); keyword lookahead counts a named
+plan, not a correct one. Pilot values were seen while building the measure (pilots 2 and 4, 5 episodes per arm; BASH lookahead
+4/5, data-independent pairs 14 of 25) and are not data.
