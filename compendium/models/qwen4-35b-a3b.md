@@ -38,9 +38,9 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
   long-context risk.
   (measured 2026-12-09; `data/receipts/qwen4-engines/RESULT_VBRFLOOR_Q4.md`)
 - **Persona system prompts do not cost Qwen 4 its "I don't know", but they can stop it delivering.** A flattering, paid-expert
-  persona moved invented-question refusals by 1 in 100 (none with thinking on); a neutral system line moved them +3. With
-  thinking on, the persona ran all five pelican drawings to the 16,384-token cap without drawing; the plain prompt finished
-  five of five. Budget thinking generously, or leave the persona out, for open-ended work.
+  persona moved invented-question refusals by 1 in 100 (none with thinking on); a neutral system line moved them +3. On
+  open-ended work it thinks ~6x longer: at 16,384 tokens no persona pelican finished; at 65,536 all did, and blind, Mark
+  preferred the persona drawing 4-0 (1 tie). Give it 64K of thinking or it delivers nothing.
   (measured 2026-12-09; `data/receipts/qwen4-engines/RESULT_PERSONA_Q4.md`)
 - **On .73, put the n-gram table on the Optane M10 and skip MTP.** With the table (shard 2, 11.5 GB, read by mmap) on the
   Optane, decode is 53.3 tok/s against 47.5 from the H10's QLC side, cold or warm: a session touches only ~1 GB of the table,
