@@ -115,8 +115,9 @@ rater and five pairs. `svg_probe` saturates at 10 for both arms, so the structur
 
 A friend of Mark's rated the same page and sent its `TBP1:` export code. Decoded against the map: **persona preferred 5 of
 5, identified 5 of 5**, 11-39 s per pair. Combined with Mark: 9 persona preferences, 1 tie, 0 control in 10 judgements.
-R1 is descriptive, not part of the registered A5, and is not pooled until the rater confirms they scored without AI help
-(the svgbench panel rule). Their handle is unrecorded pending their choice.
+R1 is **h4rm0n1c** (credited by handle, their choice), who confirmed through Mark that they rated "human only". Pooled
+with Mark per the svgbench panel rule: **persona preferred 9, tie 1, control 0; persona identified 10 of 10.** R1 is outside
+the registered A5, which named Mark alone, and R1 had not been told how much longer the persona thought.
 
 **Leak window.** The map was committed to the public repo at `b2ef70e8` (2026-12-09 19:45 EST) when Mark finished, while
 the page could still take outside raters. A rater who read the repo could have decoded the pairs. Nothing suggests R1 did
