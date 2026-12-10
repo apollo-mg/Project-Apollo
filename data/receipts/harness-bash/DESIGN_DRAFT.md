@@ -75,3 +75,29 @@ every task.
 
 40-item subset from `mtp-agentic` x 3 seeds x 2 arms = 240 episodes. Per-episode time on Qwen 4 is unknown; a 5-item pilot
 per arm (not scored) sets the estimate before .73 is taken for the full run.
+
+## Revision 1 after `REVIEW_1_FRESH_CONTEXT.md` (2026-12-10; decisions, still not a prereg)
+
+1. **Tree:** hermes-agent 0.22.5 (`/mnt/TG_2TB/AI/hermes-agent-argus`, the argus pin), the only tree that can restrict the ACP
+   toolset (`platform_toolsets.acp`). The fixture SKILL.md's python path moves to 0.22.5's venv for both arms. BASH =
+   `[terminal]` (terminal + process_manage). Preflight per arm: the loaded tool list from ACP `/tools`, asserted.
+2. **Skill text in both arms:** the google-workspace SKILL.md body as a block in SOUL.md, identical in both arms. FULL is a
+   new baseline, not comparable to earlier argus numbers.
+3. **Prompt asymmetries:** BASH strips the terminal description's "use read_file / search_files instead" sentence (part of the
+   arm, declared); everything else hermes adds or drops with the tools is left as hermes does it and recorded. The rendered
+   system prompt and tools JSON per arm are committed with their diff before any run.
+4. **Recording:** per episode, a copy of `state.db` (full tool arguments) and per-request prompt/completion/reasoning tokens.
+5. **Scoring:** TOOL-FAIL, NO-ATTEMPT and timeouts count as failures; only non-timeout INFRA is void; sensitivity analysis
+   with mtp's void rule.
+6. **Approvals:** unchanged (manual, all refused: the agent's terminal is the real desktop). Denials and loop-guard halts are
+   recorded per arm; H4 counts chained commands (`;`, `&&`, `||`, newlines), not scripts, and is reported for both arms.
+7. **Items:** all 83 v5 items, 3 seeds, clustered by template. The 18 gate items are a check: BASH must pass >= 80 % of
+   them or the arm is broken and the run is not a result. Primary test on the 65 non-gate items (34 templates).
+8. **Serving:** test server on .73, static f16 KV, ctx 65,536, sampled (T, top_p, top_k, min_p set explicitly), per-episode
+   seed asserted, explicit effort, prompt cache off, arms alternated by item, date pinned.
+9. **Primary analysis:** template-level mean pass difference FULL - BASH, exact two-sided sign-flip p, TOST at +/-10 pp.
+   Fixed readings: inside +/-10 = the tool menu does not matter at this size; FULL ahead at p < .05 = keep the scaffolding;
+   BASH ahead at p < .05 = strip down; otherwise inconclusive. Predictions to be restated on that scale.
+10. **Scope:** this tests Schmid's change only. FREE (Freehand's package) is a separate study if this one is clean.
+
+**Size:** 83 x 3 x 2 = 498 episodes, an overnight-plus run on .73 at 1-2 min each; the pilot sets the real figure.
