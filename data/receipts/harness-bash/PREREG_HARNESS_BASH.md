@@ -97,3 +97,17 @@ episode, reasoning characters.
 One model, one quant, one Hermes version, one assistant-task corpus where every action goes through one CLI (so FULL's extra
 tools are rarely the right tool); thinking at one effort; scripts refused in both arms; one server for both arms, taking turns.
 This tests Schmid's change (the same harness, fewer tools), not Freehand's package (its prompt and self-edited memory).
+
+## Addendum 1 (2026-12-10 ~17:15 EST, before the main run; after an advisor review of the plan)
+
+- **Context window pinned:** both fixtures set `model.context_length: 65536`, the server's slot size. Without it Hermes
+  resolves a window from probes and catalogs (Qwen 4 is natively 1M), and the larger FULL prompt could overflow on long
+  episodes before Hermes compresses, dropping hard items from FULL only. Checked in `pilot4` (1 item, both CORRECT).
+- **Unattended-run guards:** the tunnel has ssh keepalives; each episode first checks the model through its relay; three
+  non-timeout INFRA episodes in a row in one arm stop the run (resume is per item). These change no scored rule.
+- **Loop-guard halts** are counted per arm (episodes whose history holds Hermes's "Stopped <tool>:" message), as Revision 1
+  promised.
+- **Templates:** 65 non-gate items, 34 templates, counted from `families_v5.json`.
+- **Schedule:** `run_harness_main.sh` at 19:10 EST (00:10 UTC 2026-12-11) by a user timer: rebuilds the fixtures, registers the
+  observer watch, runs seeds 1-3; .73's daily model is offline until the run ends (~10 h) and is restored by the runner and by
+  the unit's ExecStopPost.

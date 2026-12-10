@@ -218,6 +218,19 @@ def main():
             con.close()
         print(f"- {a}: {dict(names.most_common(15))}")
 
+    print("\n## Loop-guard halts (episodes whose history holds a Hermes guard 'Stopped <tool>:' message)")
+    halt = re.compile(r"Stopped \w+: (it failed|the same)")
+    for a in ARMS:
+        n = 0
+        for (i, s) in R[a]:
+            db = RUN / "statedb" / f"{a}_s{s}_{i}.state.db"
+            if not db.exists():
+                continue
+            con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+            n += any(halt.search(c or "") for (c,) in con.execute("select content from messages"))
+            con.close()
+        print(f"- {a}: {n} episodes")
+
 
 if __name__ == "__main__":
     main()

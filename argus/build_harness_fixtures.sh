@@ -20,6 +20,11 @@ for spec in hfA:8675:A:8093:hermes-acp hfB:8676:B:8093:hermes-acp htA:8677:A:809
     grep -q "fixtures/$FX/fake-google" "$SK" || { echo "FAIL: $FX SKILL.md not bound to its world"; exit 1; }
     sed -i "s|^\(  base_url: \)http://[^ ]*/v1|\1http://127.0.0.1:$MPORT/v1|; s|^\(  default: \).*|\1Qwen4-35B-A3B|" "$CFG"
     grep -q "base_url: http://127.0.0.1:$MPORT/v1" "$CFG" || { echo "FAIL: $FX not pointed at :$MPORT"; exit 1; }
+    # pin Hermes's context window to the server's real slot size: otherwise it resolves one from probes/catalogs (Qwen 4 is
+    # natively 1M) and the larger FULL prompt could overflow before Hermes compresses (advisor, 2026-12-10)
+    grep -q '^  context_length:' "$CFG" && { echo "FAIL: master config already sets context_length"; exit 1; }
+    sed -i "s|^\(  default: Qwen4-35B-A3B\)$|\1\n  context_length: 65536|" "$CFG"
+    grep -q '^  context_length: 65536$' "$CFG" || { echo "FAIL: $FX context_length not set"; exit 1; }
     grep -q '^platform_toolsets:' "$CFG" && { echo "FAIL: master config already sets platform_toolsets"; exit 1; }
     grep -q -E '^(agent|tools):' "$CFG" && { echo "FAIL: master config already has agent:/tools:"; exit 1; }
     # Hermes 0.22.5 sends agent.reasoning_effort on every request (default "medium", which Qwen 4's template rejects with a

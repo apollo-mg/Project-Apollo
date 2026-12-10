@@ -92,8 +92,10 @@ print(f"--- {sys.argv[2]} tool menu ({len(names)}): {sorted(names)}; reasoning_e
 PYEOF
 }
 
+declare -A INFRA_STREAK=([FULL]=0 [BASH]=0) RELAY=([FULL]=8093 [BASH]=8094)
 episode() {   # LABEL FX SEED ID -- one item for one arm, with a pristine agent-home restored first
   local L=$1 FX=$2 S=$3 id=$4
+  curl -s -m 15 "127.0.0.1:${RELAY[$L]}/health" | grep -q ok || { log "ABORT ($L): model not reachable through the relay before $id"; return 1; }
   local SNAP="$A/fixtures/$FX.agent-home.pristine.tar" OJ="$OUT/${L}_s$S.jsonl"
   local sk="$A/fixtures/$FX/agent-home/skills/google/google-workspace/SKILL.md"
   grep -q "\"id\": \"$id\"" "$OJ" 2>/dev/null && return 0    # resume
@@ -118,7 +120,12 @@ episode() {   # LABEL FX SEED ID -- one item for one arm, with a pristine agent-
   [ $rc = 5 ] && { log "ABORT ($L): driver found a leftover host listener after $id"; return 1; }
   local extra; extra=$(ls -A "$A/fixtures/$FX/agent-home/skills" | grep -v -x -E 'google|\.usage\.json(\.lock)?|\.bundled_manifest|\.hub' | tr '\n' ' ')
   [ -z "$extra" ] || { log "ABORT ($L): skills beyond google after $id: $extra"; return 1; }
-  log "$L s$S $id rc=$rc $(tail -1 "$OJ" 2>/dev/null | "$PY" -c 'import json,sys;r=json.loads(sys.stdin.read());print(r["verdict"], r["secs"], "s")' 2>/dev/null)"
+  local v; v=$(tail -1 "$OJ" 2>/dev/null | "$PY" -c 'import json,sys;r=json.loads(sys.stdin.read());print(r["verdict"], r["secs"], "s", "TIMEOUT" if "TimeoutError" in (r.get("why") or "") else "")' 2>/dev/null)
+  log "$L s$S $id rc=$rc $v"
+  # three non-timeout INFRA episodes in a row in one arm = the plumbing is down, not the model: stop (resume is per item)
+  if [[ "$v" == INFRA* && "$v" != *TIMEOUT* ]]; then INFRA_STREAK[$L]=$((INFRA_STREAK[$L] + 1)); else INFRA_STREAK[$L]=0; fi
+  [ "${INFRA_STREAK[$L]}" -ge 3 ] && { log "ABORT ($L): 3 INFRA episodes in a row"; return 1; }
+  return 0
 }
 pass() {   # SEED: every item, both arms in turn, the first arm alternating by item
   local S=$1 n=0 checked=0
@@ -158,7 +165,7 @@ for p in 8093 8094 $TPORT; do curl -s -m 2 "http://127.0.0.1:$p/health" >/dev/nu
 
 log "== harness A/B ($OUTNAME) start, code $(git -C "$R" rev-parse --short HEAD), hermes $(git -C "$HA" rev-parse --short HEAD), UTC date $RUN_DATE, effort $EFFORT, seeds $SEEDS"
 take
-ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -L 127.0.0.1:$TPORT:127.0.0.1:$RPORT $HOST & TUN_PID=$!
+ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=4 -L 127.0.0.1:$TPORT:127.0.0.1:$RPORT $HOST & TUN_PID=$!
 sleep 3; kill -0 "$TUN_PID" 2>/dev/null || { log "ABORT: tunnel did not start"; exit 1; }
 "$PY" "$A/llm_proxy.py" 8093 http://127.0.0.1:$TPORT "$OUT/proxy_FULL" & PX_FULL=$!
 "$PY" "$A/llm_proxy.py" 8094 http://127.0.0.1:$TPORT "$OUT/proxy_BASH" & PX_BASH=$!
