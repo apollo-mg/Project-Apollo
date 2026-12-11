@@ -42,6 +42,10 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
   open-ended work it thinks ~6x longer: at 16,384 tokens no persona pelican finished; at 65,536 all did, and blind, Mark
   preferred the persona drawing 4-0 (1 tie). Give it 64K of thinking or it delivers nothing.
   (measured 2026-12-09; `data/receipts/qwen4-engines/RESULT_PERSONA_Q4.md`)
+- **Agent harnesses: a bare terminal does as well as Hermes's full tool menu.** On argus's 83 assistant tasks, pass rates
+  matched within +1.0 pp (90 % CI -2.8 to +4.7) at a third of the prompt tokens and two-thirds of the time; it batches
+  commands only when the harness tells it to. Hermes 0.22.5 must be told `agent.reasoning_effort: high` (its default
+  medium makes Qwen 4's template 500). (measured 2026-12-11; `data/receipts/harness-bash/RESULT_HARNESS_BASH.md`)
 - **On .73, put the n-gram table on the Optane M10 and skip MTP.** With the table (shard 2, 11.5 GB, read by mmap) on the
   Optane, decode is 53.3 tok/s against 47.5 from the H10's QLC side, cold or warm: a session touches only ~1 GB of the table,
   so new text keeps missing the page cache. buun's MTP for Qwen 4 collapses with layer split (9.9 tok/s) and only helps JSON
