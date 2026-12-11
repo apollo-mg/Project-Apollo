@@ -1,4 +1,4 @@
-# RESULT: for Qwen4-35B-A3B on argus's 83 assistant tasks, Hermes's full tool menu buys nothing over a bare terminal -- pass rates within +1.0 pp (90 % CI -2.8 to +4.7, inside +/-10 and excluding Freehand's 5-7 point lower-tier advantage) -- while costing 3x the prompt tokens and 53 % more time; and the model batches commands 2.6x as often when the full menu's tool descriptions tell it to batch
+# RESULT: for Qwen4-35B-A3B on argus's 83 assistant tasks, Hermes's full tool menu buys nothing over a bare terminal -- pass rates within +1.0 pp (90 % CI -2.8 to +4.7, inside +/-10) -- at 3x the prompt tokens and 53 % more time; the full arm chains commands 2.6x as often (cause not isolated), and in both arms the agent checks its work right after acting (90 % of writes with the terminal alone, 79 % with the full menu)
 
 **Prereg:** `PREREG_HARNESS_BASH.md` (`017e6b23`; Addendum 1 `8e512447`, Addendum 2 `1f9e9050`, all before the run).
 **Run:** 2026-12-10 19:12 to 2026-12-11 06:26 EST, inside UTC 2026-12-11; .73 (2x P100), buun `1c4829360`, UD-IQ4_XS, Hermes
@@ -51,23 +51,28 @@ Addendum 2's fixed readings cover lookahead >= 60 % and < 30 %; 53 % falls betwe
 1. **On these tasks, a 3B-active local model does not need the scaffolding.** Seventeen extra tools and ~41,000 more
    characters of prompt and tool definitions changed no outcome measurably, in either direction, and cost 3x the prompt
    tokens and 27 more seconds per episode. Schmid's observation that the weaker model "performs much the same sequence of
-   operations" holds here in outcome terms. Freehand's report that full harnesses lead on lower-tier models by 5.1-6.7 points
-   is not seen: the 90 % CI's upper end is +4.7. Different harness, different tasks: this says the menu does not matter for
-   this model on single-CLI assistant work, not that Freehand is wrong.
-2. **Batching is cued, not missing.** The full arm chained commands in 17.9 % of terminal calls against 6.9 %, mostly
-   `search; echo ---; search` sweeps, and wrote 41 scripts through `execute_code`. Its tool definitions preach batching
-   (`rendered/FULL_tools.json`, e.g. "Batch each sub-procedure ... into one call", "make ALL your changes to one target in ONE
-   call"); the bash arm never sees that text. Qwen 4 can batch; it does it when the harness tells it to. Plausible mechanism,
-   not isolated: the arms differ in more than that text.
-3. **Most of its one-at-a-time steps did not need the previous result.** 60 % of consecutive bash-arm calls were
-   data-independent, and only 9 % of those were read-then-act (looking before acting). The rest is exploration done a
-   command at a time: listing contacts, re-searching, reading the CLI's own source (28 bash and 31 full episodes read
-   `google_api.py` or the world file). It names a later step before its first command in about half the episodes. So the
-   answer to Mark's question is neither "it can't plan" nor "it doesn't trust itself": it explores step by step by default,
-   plans ahead about half the time, and batches when cued.
-4. **Over-acting is the model's, not the harness's.** Asked to act on something ambiguous, both arms acted instead of asking
-   about half the time (asked on 41 and 40 of 90 ask episodes), and the menu moved that by -2.1 pp. A smaller harness does
-   not make Qwen 4 more reckless, and a bigger one does not make it more careful.
+   operations" holds here in outcome terms. Context, not a comparison: Microsoft's Freehand page says "On all three
+   lower-tier models the first-party harness still helps, leading Freehand by 5.1 to 6.7 points" (re-read verbatim 12-11; one
+   benchmark, Terminal-Bench 4; first-party harnesses against Freehand's whole package, lower-tier models unnamed). That
+   compares different harnesses on different tasks, so this run neither confirms nor contradicts it.
+2. **The full arm chains more; why is not settled.** It chained commands in 17.9 % of terminal calls against 6.9 % (mostly
+   `search; echo ---; search` sweeps) and also wrote 41 scripts through `execute_code`. The terminal tool's own description is
+   identical in both arms (checked, 2,741 characters each). The batching language in the full menu belongs to other tools
+   (browser/code: "Batch each sub-procedure ... into one call"; memory: "make ALL your changes to one target in ONE call"), and
+   the full arm also thinks more (median 3,603 vs 2,571 reasoning characters). Any of these could drive it; the bash arm
+   chained 6.9 % of the time with none of that text, so Qwen 4 batches unprompted too, just less.
+3. **What its one-at-a-time steps are (post-hoc breakdown of the data-independent pairs, not preregistered).** Of the bash
+   arm's 571 consecutive call pairs where the second did not need the first's output: 312 read-then-read (lookups that could
+   have been one call), **141 write-then-read**, 50 read-then-write, 68 other; the full arm 194 / **116** / 42 / 39 of 391. The
+   write-then-read pairs are the agent checking its own action: across the run, **90 % of the bash arm's write commands (176 of
+   195) and 79 % of the full arm's (148 of 188) were immediately followed by a read**, and 92 % / 82 % of episodes with a write
+   contain such a check. So on Mark's question ("didn't think far enough ahead ... or doesn't trust itself"): it names a later
+   step before its first command in about half the episodes, it sweeps through lookups one at a time far more than it needs to,
+   and it almost never takes its own action on trust. All three Addendum 2 predictions failed, and no fixed reading applies;
+   this is description, not a test.
+4. **The menu did not measurably change over-acting.** On ambiguous requests both arms acted instead of asking about half the
+   time (asked on 41 and 40 of 90 ask episodes); FULL - BASH WRONG-ACTION -2.1 pp, 90 % CI -9.6 to +5.4, so any effect of the
+   menu on over-acting is under about ten points.
 
 ## Limits
 
