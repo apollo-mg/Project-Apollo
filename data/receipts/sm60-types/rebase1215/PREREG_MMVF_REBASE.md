@@ -56,3 +56,12 @@ closing, with the kernel table as context. Anything else -> report as measured.
 
 One model (Flash-Next GSQ-RCO IQ3_XXS, whose BF16 hyper-connections were the October win), one host, decode at short context.
 Other models with short float rows (thin projections, F32 gates) are not measured.
+
+## Addendum 1 (2026-12-15 ~20:30 EST, before any measurement): master does not build for sm_60
+
+`build_194.sh` failed on master `1da5c65a2` itself: `ggml/src/ggml-cuda/fitq.cu` (added in `0aafbd62f`, "native FITQ 1.0
+loader and Blackwell CUDA backend for Qwen4-35B-A3B") calls `__dp4a` 12 times with no architecture guard, and `__dp4a` needs
+sm_61+, so nvcc for sm_60 stops with `identifier "__dp4a" is undefined`. Fix applied to **both** BASE and MERGED
+(`sm60_buildfix.patch`): `__dp4a(` -> `ggml_cuda_dp4a(`, the helper in `common.cuh` (already included through `fitq.cuh`) that
+has a fallback below sm_61. FITQ kernels serve FITQ-format Qwen 4 weights only; this run's model is a GGUF Flash-Next, so no
+measured path changes. The build resumed in the same tree with `build_194_resume.sh`. To report to buun alongside the result.

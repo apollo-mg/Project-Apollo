@@ -1,0 +1,61 @@
+--- a/ggml/src/ggml-cuda/fitq.cu
++++ b/ggml/src/ggml-cuda/fitq.cu
+@@ -445,8 +445,8 @@
+ #pragma unroll
+             for (int m = 0; m < M; ++m) {
+                 const int2 x2 = *reinterpret_cast<const int2 *>(xq + size_t(m) * K + col);
+-                acc[m] = __dp4a(int(q0), x2.x, acc[m]);
+-                acc[m] = __dp4a(int(q1), x2.y, acc[m]);
++                acc[m] = ggml_cuda_dp4a(int(q0), x2.x, acc[m]);
++                acc[m] = ggml_cuda_dp4a(int(q1), x2.y, acc[m]);
+             }
+         }
+     } else {
+@@ -468,8 +468,8 @@
+ #pragma unroll
+             for (int m = 0; m < M; ++m) {
+                 const int2 x2 = *reinterpret_cast<const int2 *>(xq + size_t(m) * K + col);
+-                acc[m] = __dp4a(int(q0), x2.x, acc[m]);
+-                acc[m] = __dp4a(int(q1), x2.y, acc[m]);
++                acc[m] = ggml_cuda_dp4a(int(q0), x2.x, acc[m]);
++                acc[m] = ggml_cuda_dp4a(int(q1), x2.y, acc[m]);
+             }
+         }
+     }
+@@ -519,8 +519,8 @@
+ #pragma unroll
+         for (int m = 0; m < M; ++m) {
+             const int2 x2 = *reinterpret_cast<const int2 *>(xq + size_t(m) * K + col);
+-            acc[m] = __dp4a(int(q0), x2.x, acc[m]);
+-            acc[m] = __dp4a(int(q1), x2.y, acc[m]);
++            acc[m] = ggml_cuda_dp4a(int(q0), x2.x, acc[m]);
++            acc[m] = ggml_cuda_dp4a(int(q1), x2.y, acc[m]);
+         }
+     }
+ }
+@@ -545,10 +545,10 @@
+ #pragma unroll
+             for (int m = 0; m < M; ++m) {
+                 const int4 x4 = *reinterpret_cast<const int4 *>(xq + size_t(m) * K + col);
+-                acc[m] = __dp4a(int(q0), x4.x, acc[m]);
+-                acc[m] = __dp4a(int(q1), x4.y, acc[m]);
+-                acc[m] = __dp4a(int(q2), x4.z, acc[m]);
+-                acc[m] = __dp4a(int(q3), x4.w, acc[m]);
++                acc[m] = ggml_cuda_dp4a(int(q0), x4.x, acc[m]);
++                acc[m] = ggml_cuda_dp4a(int(q1), x4.y, acc[m]);
++                acc[m] = ggml_cuda_dp4a(int(q2), x4.z, acc[m]);
++                acc[m] = ggml_cuda_dp4a(int(q3), x4.w, acc[m]);
+             }
+         }
+     } else {
+@@ -560,8 +560,8 @@
+ #pragma unroll
+             for (int m = 0; m < M; ++m) {
+                 const int2 x2 = *reinterpret_cast<const int2 *>(xq + size_t(m) * K + col);
+-                acc[m] = __dp4a(int(q0), x2.x, acc[m]);
+-                acc[m] = __dp4a(int(q1), x2.y, acc[m]);
++                acc[m] = ggml_cuda_dp4a(int(q0), x2.x, acc[m]);
++                acc[m] = ggml_cuda_dp4a(int(q1), x2.y, acc[m]);
+             }
+         }
+     }
