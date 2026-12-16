@@ -59,3 +59,9 @@ they compare M with P; the three common quantized shapes are identical in A, M a
 
 One model and host at short context; other models with short float rows (F32 gates, thin projections) could still reach the
 PR's extra coverage (rows 1,024-1,536, MUL_MAT_ID, fused gates), and those were not measured end to end.
+
+## Addendum (2026-12-15 21:10 EST): the build break is fixed upstream
+
+buun pushed `8c6a0ab8b` ("cuda: use ggml_cuda_dp4a in fitq.cu to restore sm_60 (P100) builds") after Mark reported it on Discord.
+Its code is identical to `sm60_buildfix.patch` (the same 12 call sites; only a comment differs), and the one other commit since
+`1da5c65a2` (`5bc109f9f`) is a chat-template change, so these results stand for master at `8c6a0ab8b`.

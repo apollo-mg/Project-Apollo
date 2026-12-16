@@ -10,7 +10,7 @@ Greedy text is identical across all six servers. Kernel level (test-backend-ops 
 
 So Astra's read holds and then some: superseded for this model. I'd close it. For scale, master alone now decodes this model at 25.1 tok/s against the 18.78 baseline the PR started from.
 
-One thing found on the way: master does not compile for sm_60. `ggml/src/ggml-cuda/fitq.cu` (from `0aafbd62f`) calls `__dp4a` 12 times without an arch guard, and nvcc stops with `identifier "__dp4a" is undefined`. Swapping to `ggml_cuda_dp4a` from `common.cuh` (already included via `fitq.cuh`) builds and passes the tests above.
+The sm_60 build break in `fitq.cu` (`__dp4a` unguarded, from `0aafbd62f`) that these builds needed a local patch for is fixed in `8c6a0ab8b`, thanks. Its code is identical to the patch the numbers above were built with (the same 12 calls to `ggml_cuda_dp4a`), and the only other commit since is the DeepSeek chat-template change, so the results stand for current master.
 
 Receipt: https://github.com/apollo-mg/Project-Apollo/blob/main/data/receipts/sm60-types/rebase1215/RESULT_MMVF_REBASE.md
 
