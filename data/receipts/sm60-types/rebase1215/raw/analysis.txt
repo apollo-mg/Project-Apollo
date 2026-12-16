@@ -1,0 +1,22 @@
+decode, pass 2, pooled: {'A': (25.094, 12), 'M': (25.097, 12), 'P': (25.1, 12)}
+  A_s1: pass1 25.094  pass2 25.092
+  A_s2: pass1 25.100  pass2 25.100
+  M_s1: pass1 25.097  pass2 25.095
+  M_s2: pass1 25.097  pass2 25.099
+  P_s1: pass1 25.096  pass2 25.095
+  P_s2: pass1 25.102  pass2 25.103
+M/A 1.0001   P/A 1.0002   P/M 1.0001
+greedy identical A_s1 vs M_s1: 6/6
+greedy identical A_s1 vs P_s1: 6/6
+greedy identical A_s1 vs A_s2: 6/6
+greedy identical M_s1 vs M_s2: 6/6
+greedy identical P_s1 vs P_s2: 6/6
+correctness A: ('1235', '1235'); FAIL lines 0
+correctness M: ('1304', '1304'); FAIL lines 0
+correctness P: ('1304', '1304'); FAIL lines 0
+
+kernel us/run (A / M / P, P/A):
+  type_a=q4_K,type_b=f32,m=4096,n=1,k=4096,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_ove     61.4     61.4     61.4  1.00x
+  type_a=q4_K,type_b=f32,m=4096,n=2,k=4096,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_ove     65.5     65.5     65.5  1.00x
+  type_a=q4_K,type_b=f32,m=4096,n=8,k=4096,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1,src_ove    193.6    193.5    193.5  1.00x
+{'R1 M/A>=1.02': False, 'R2 P/A>=1.02': False, 'R3 M/A within 1.5%': True}
