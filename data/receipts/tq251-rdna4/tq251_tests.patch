@@ -1,8 +1,8 @@
 diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
-index 08db915f9..2b0e6a730 100644
+index 08db915f9..e05e2a63a 100644
 --- a/tests/test-backend-ops.cpp
 +++ b/tests/test-backend-ops.cpp
-@@ -8935,6 +8935,17 @@ static const ggml_type other_types[] = {
+@@ -8935,6 +8935,20 @@ static const ggml_type other_types[] = {
  // Test cases for evaluation: should try to cover edge cases while using small input sizes to keep the runtime low
  static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
      std::vector<std::unique_ptr<test_case>> test_cases;
@@ -15,6 +15,9 @@ index 08db915f9..2b0e6a730 100644
 +            test_cases.emplace_back(new test_flash_attn_ext( 64,  64, nh, {9, 1}, 512, 9, true, false, 0.0f, 10.0f, prec));
 +            test_cases.emplace_back(new test_flash_attn_ext( 64,  64, nh, {9, 1}, 512, 8, true, false, 0.0f, 10.0f, prec));
 +            test_cases.emplace_back(new test_flash_attn_ext( 64,  64, nh, {9, 1}, 512, 9, true, false, 0.0f,  0.0f, prec));
++            // decode (one query, the VEC kernel's shape), with and without GQA
++            test_cases.emplace_back(new test_flash_attn_ext( 64,  64, nh, {9, 1}, 512, 1, true, false, 0.0f, 10.0f, prec));
++            test_cases.emplace_back(new test_flash_attn_ext( 64,  64, nh, {1, 1}, 512, 1, true, false, 0.0f, 10.0f, prec));
 +        }
 +    }
  
