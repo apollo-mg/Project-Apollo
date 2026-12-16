@@ -1,0 +1,26 @@
+diff --git a/ggml/src/ggml-cuda/mmvf.cu b/ggml/src/ggml-cuda/mmvf.cu
+index f52159cf9..26618936c 100644
+--- a/ggml/src/ggml-cuda/mmvf.cu
++++ b/ggml/src/ggml-cuda/mmvf.cu
+@@ -2739,6 +2739,13 @@ static void mul_mat_vec_f_cuda_switch_ncols_dst(
+ 
+     const bool has_ids = ids != nullptr;
+ 
++    // EXPERIMENT ONLY (PR #145 rerun, not for upstream): with GGML_MMVF_PASCAL_FIRST set, pre-Volta rows up to 1536 wide
++    // skip every fast path below and go straight to the generic launch, where the warp-per-row path lives.
++    static const bool mmvf_pascal_first = getenv("GGML_MMVF_PASCAL_FIRST") != nullptr;
++    const int mmvf_cc = ggml_cuda_info().devices[ggml_cuda_get_device()].cc;
++    const bool mmvf_skip_fast = mmvf_pascal_first && GGML_CUDA_CC_IS_NVIDIA(mmvf_cc) && mmvf_cc < GGML_CUDA_CC_VOLTA && ncols <= 1536;
++    if (!mmvf_skip_fast) {
++
+     if constexpr ((std::is_same_v<T, nv_bfloat16> || std::is_same_v<T, half>) && std::is_same_v<type_acc, float>) {
+         if constexpr (std::is_same_v<T, nv_bfloat16>) {
+             // Fast vectorized BF16 fused gate+up+SwiGLU GEMV (T=1..8, e.g. shared expert FFN)
+@@ -2873,6 +2880,7 @@ static void mul_mat_vec_f_cuda_switch_ncols_dst(
+             nsamples_x, nsamples_dst, stride_sample_x, stride_sample_y, stride_sample_dst, stream)) {
+         return;
+     }
++    } // !mmvf_skip_fast
+ 
+     if (has_ids && ncols_dst > 1) {
+         // Multi-token MUL_MAT_ID path only - single-token goes through regular path below
