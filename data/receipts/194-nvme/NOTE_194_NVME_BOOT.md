@@ -1,0 +1,25 @@
+# .194 now runs from a PNY CS2243 1TB NVMe (2026-12-16/17)
+
+**Hardware:** PNY CS2243 1TB (Phison E21T, DRAM-less) on a PCIe adapter in CPU1 slot 5 of the X10DGQ, linked at PCIe 3.0 x4
+(8 GT/s, the board's limit). Direct-I/O read of an 8.4 GB model file: 2.1 GB/s (the Samsung 860 SATA it replaces: ~0.55).
+
+**Migration:** file-level copy of the running system with `migrate_194_nvme.sh` (fresh GPT: 1 GiB ESP labelled EFI-NVME +
+ext4 root; rsync of /, a final sync, new fstab, initramfs and GRUB in a chroot). The SATA disk was never written by the script.
+
+**Booting it was the hard part.** BIOS 1.0a (2015) has no NVMe UEFI driver:
+- a boot entry for the NVMe ESP is deleted by the firmware at every POST (AMI "fixed boot order" drops entries it cannot see);
+- `Driver####` options for the EDK2 `NvmExpressDxe.efi` (Clover 5176, sha256 4f13816f...b78dab), with or without
+  LOAD_OPTION_FORCE_RECONNECT, are not acted on: the PNY never appears in the BIOS boot lists;
+- the driver itself works: in the built-in EFI Shell (2.31), `load` + `connect -r` + `map -r` maps the PNY's ESP, and
+  booting `\EFI\ubuntu\shimx64.efi` from it brings up Ubuntu on the NVMe;
+- a `startup.nsh` cannot automate that: `map -r` (and `connect -r`) invalidates the running script's file handle
+  ("Cannot read from file - Media Changed");
+- **what works:** rEFInd 0.14.2 (Ubuntu's `refind_0.14.2-2.1_amd64.deb`, unpacked, not installed) on the SATA ESP with the
+  driver in `drivers_x64/` and `refind.conf` (`default_selection "EFI-NVME"`, 3 s, text only, `use_nvram false`). The firmware
+  keeps its boot entry because the SATA ESP is visible to it. First automatic NVMe boot 2026-12-16 23:41.
+
+**Also fixed:** a 2-minute `systemd-networkd-wait-online` stall at every boot (the unplugged second port `enp4s0f1`), by
+`/etc/netplan/99-optional.yaml` marking it optional.
+
+**Next:** move rEFInd to a USB microSD reader (at `\EFI\BOOT\BOOTX64.EFI`) so the SATA disk is free. Never rerun the
+migration's `sync`: the NVMe is the live system now.
