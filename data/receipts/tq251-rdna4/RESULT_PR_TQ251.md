@@ -20,8 +20,17 @@ Acceptance A1-A4 (`PLAN_PR_TQ251.md`): **all hold.** A4 is checked on the suppor
 existing case runs on is not observable from test-backend-ops, but the selector returns its original pick whenever that pick
 has code, which every case that passed on the baseline had.
 
+## The WMMA fallback, demonstrated (local uncommitted edits, reverted after)
+
+Current routing never yields a WMMA instance without code, so the 29 WMMA-limit cases do not exercise the fallback. With the
+pre-`75a24b8f2` modulo rule restored in `ggml_cuda_fattn_mma_ncols2` (GQA 9 -> ncols2 1): GQA 3/5/9 x 9/16/17 queries x D 64/128
+pass 24/24 (`pr/demo_modulo_with_fallback.txt`); with the selector's check also disabled, D=128 GQA 9 at 9 queries aborts with
+`fattn-mma-f16.cuh:2459 ... flash_attn_ext_f16 has no device code` (rc 134, `pr/demo_modulo_without_fallback.txt`). The source was
+restored to `98110b379` and rebuilt.
+
 ## Not covered here
 
 NVIDIA paths (Turing/Ampere MMA, Volta, Pascal TILE/VEC) and CDNA/MFMA were not run: no such hardware in this session. The
 launcher refactor keeps the original conditions in the same order (Volta modulo rule, GQA thresholds, the ncols1 ladder), and the
-template instantiation set is unchanged, so NVIDIA behaviour should be identical; Tom's CI is the check for that.
+template instantiation set is unchanged, so other backends should behave identically except for shapes with no device code
+there either (D=64 + softcap is declined on NVIDIA too, where it would also have hit NO_DEVICE_CODE); Tom's CI is the check.

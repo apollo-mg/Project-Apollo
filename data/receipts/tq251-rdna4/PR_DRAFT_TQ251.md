@@ -18,7 +18,13 @@ Fixes #251. Shared "has code for this shape" predicates for the FA kernels, used
 | full FLASH_ATTN_EXT suite | 10,559 OK / 5,234 not supported / 0 FAIL (16 aborting cases excluded) | 10,588 OK / 5,250 not supported / 0 FAIL, nothing excluded |
 | the 15,792 pre-existing cases | - | 0 changed outcome; support listing differs only in the 16 softcap cases |
 
-Not run here: NVIDIA (Turing/Ampere/Volta MMA, Pascal TILE/VEC) and CDNA/MFMA. The launcher change keeps the original conditions and instantiations, so NVIDIA should be unchanged, but CI on NVIDIA is the real check.
+**The WMMA fallback, demonstrated.** Today's routing never produces a WMMA instance without code (the selector only takes WMMA with GQA >= 2 and D <= 128, and the AMD ncols ladder only yields 16/32/64), so the WMMA-limit cases above pass with or without the fallback. To show it working, I put the pre-`75a24b8f2` modulo rule back into `ggml_cuda_fattn_mma_ncols2` in a local, uncommitted edit (it sends GQA 9 to ncols2 = 1):
+- with the fallback: GQA 3/5/9 at 9/16/17 queries, D 64/128, 24/24 pass (the selector falls back to TILE)
+- with the fallback check disabled too: D=128, GQA 9, 9 queries aborts with `fattn-mma-f16.cuh:2459: ERROR: HIP kernel flash_attn_ext_f16 has no device code`, the original #251 failure
+
+So the fallback is a guard against a future routing change rather than something current shapes reach.
+
+Not run here: NVIDIA (Turing/Ampere/Volta MMA, Pascal TILE/VEC) and CDNA/MFMA. The launcher change keeps the original conditions in the same order and the same template instances, and the selector returns its original pick whenever that pick has code, so other backends should be unchanged except for shapes that had no device code there either: D=64 + softcap goes from a `NO_DEVICE_CODE` abort to declined on NVIDIA too, since the guards are shared. CI on NVIDIA is the real check.
 
 Plan, logs and support listings: https://github.com/apollo-mg/Project-Apollo/tree/main/data/receipts/tq251-rdna4
 
