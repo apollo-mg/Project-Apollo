@@ -23,3 +23,5 @@ ext4 root; rsync of /, a final sync, new fstab, initramfs and GRUB in a chroot).
 
 **Next:** move rEFInd to a USB microSD reader (at `\EFI\BOOT\BOOTX64.EFI`) so the SATA disk is free. Never rerun the
 migration's `sync`: the NVMe is the live system now.
+
+**SD card (2026-12-17 00:0x):** rEFInd moved onto a 2 GB SD card (FAT, in a USB reader) at `EFI/BOOT/BOOTX64.EFI` (sha256 54a08ab0...), with `refind.conf` and `drivers_x64/NvmExpressDxe.efi` (4f13816f...) beside it. The card already held a June 2026 attempt at the same thing (a UEFI Shell as BOOTX64, a different NvmExpressDxe build at the root, and a startup.nsh using `map -u`), kept renamed (`*.shell-2026-06`, `startup.nsh.2026-06`); that attempt is where the BIOS's "NVME" Driver0000 entry came from. To test: card in .194, Boot Option #1 = UEFI USB, the SATA rEFInd entry as fallback; then the SATA disk can go.
