@@ -1,0 +1,412 @@
+From 98110b3797c5b18b5c7a88d8af911074648c432d Mon Sep 17 00:00:00 2001
+From: Mark Galyan
+Date: Wed, 16 Dec 2026 22:04:59 -0500
+Subject: [PATCH] cuda/hip: fattn selector declines shapes whose kernel has no
+ code (#251)
+
+The FA kernels skip a logit softcap unless D is 128/256/512, and the AMD WMMA MMA instances need
+ncols1*ncols2 >= 16, ncols2 > 1 and DKQ <= 128, but ggml_cuda_get_best_fattn_kernel never checked
+either, so supports_op accepted e.g. D=64 + softcap and the chosen kernel hit NO_DEVICE_CODE (a hard
+abort on gfx1201: WMMA at 9 queries, TILE at 8 and at decode with GQA, VEC at decode without).
+
+- fattn-common.cuh: ggml_cuda_fattn_softcap_has_code / ggml_cuda_fattn_amd_wmma_has_code, used by the
+  MMA, TILE and VEC guards in place of their literals.
+- fattn.cu: the generic MMA launch path's ncols2 / ncols choice moves into host helpers that the
+  launcher's switches and the selector both call; the selector checks its pick against the predicates
+  (for WMMA on the instance the launcher will pick), falls back WMMA -> TILE when only the WMMA instance
+  is missing, and otherwise returns NONE so supports_op declines.
+- tests: the #251 D=64 softcap cases (now declined), the D=128 8/9-query and D=64 no-softcap controls,
+  and WMMA-limit cases (GQA 2/3/5/9 at 8/9/16/17 queries, D=64/128).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ggml/src/ggml-cuda/fattn-common.cuh  |  12 ++
+ ggml/src/ggml-cuda/fattn-mma-f16.cuh |   4 +-
+ ggml/src/ggml-cuda/fattn-tile.cuh    |   2 +-
+ ggml/src/ggml-cuda/fattn-vec.cuh     |   2 +-
+ ggml/src/ggml-cuda/fattn.cu          | 215 ++++++++++++++++++---------
+ tests/test-backend-ops.cpp           |  28 ++++
+ 6 files changed, 192 insertions(+), 71 deletions(-)
+
+diff --git a/ggml/src/ggml-cuda/fattn-common.cuh b/ggml/src/ggml-cuda/fattn-common.cuh
+index 33ab2a82a..13983f048 100644
+--- a/ggml/src/ggml-cuda/fattn-common.cuh
++++ b/ggml/src/ggml-cuda/fattn-common.cuh
+@@ -11,6 +11,18 @@
+ #define HALF_MAX_HALF         __float2half(65504.0f/2) // Use neg. of this instead of -INFINITY to initialize KQ max vals to avoid NaN upon subtraction.
+ #define SOFTMAX_FTZ_THRESHOLD -20.0f                   // Softmax exp. of values smaller than this are flushed to zero to avoid NaNs.
+ 
++// Which kernel instances have device code. The guards in flash_attn_ext_f16 (fattn-mma-f16.cuh), flash_attn_tile
++// (fattn-tile.cuh) and flash_attn_ext_vec (fattn-vec.cuh) emit NO_DEVICE_CODE outside these, and ggml_cuda_get_best_fattn_kernel checks the same
++// predicates so supports_op never accepts a shape whose chosen kernel has no code (#251).
++static constexpr __host__ __device__ bool ggml_cuda_fattn_softcap_has_code(const int D) {
++    return D == 128 || D == 256 || D == 512;
++}
++
++// AMD WMMA flash_attn_ext_f16 instances: at least 16 columns, GQA packing (ncols2 > 1), DKQ <= 128.
++static constexpr __host__ __device__ bool ggml_cuda_fattn_amd_wmma_has_code(const int DKQ, const int ncols1, const int ncols2) {
++    return ncols1*ncols2 >= 16 && ncols2 != 1 && DKQ <= 128;
++}
++
+ // log(2) = 0.6931, by adding this to the KQ maximum used for the softmax the numerical range representable
+ //     by the VKQ accumulators is effectively being shifted up by a factor of 2.
+ // This reduces issues with numerical overflow but also causes larger values to be flushed to zero.
+diff --git a/ggml/src/ggml-cuda/fattn-mma-f16.cuh b/ggml/src/ggml-cuda/fattn-mma-f16.cuh
+index 35f75d075..25059e420 100644
+--- a/ggml/src/ggml-cuda/fattn-mma-f16.cuh
++++ b/ggml/src/ggml-cuda/fattn-mma-f16.cuh
+@@ -2427,7 +2427,7 @@ static __global__ void flash_attn_ext_f16(
+     float2     * GGML_CUDA_RESTRICT dst_meta       = dst_meta_ptr;
+ 
+     // Skip unused kernel variants for faster compilation:
+-    if (use_logit_softcap && !(DKQ == 128 || DKQ == 256 || DKQ == 512)) {
++    if (use_logit_softcap && !ggml_cuda_fattn_softcap_has_code(DKQ)) {
+         NO_DEVICE_CODE;
+         return;
+     }
+@@ -2455,7 +2455,7 @@ static __global__ void flash_attn_ext_f16(
+ #endif // __CUDA_ARCH__ == GGML_CUDA_CC_TURING
+ 
+ #if defined(AMD_WMMA_AVAILABLE)
+-    if (ncols1*ncols2 < 16 || ncols2 == 1 || DKQ > 128) {
++    if (!ggml_cuda_fattn_amd_wmma_has_code(DKQ, ncols1, ncols2)) {
+         NO_DEVICE_CODE;
+         return;
+     }
+diff --git a/ggml/src/ggml-cuda/fattn-tile.cuh b/ggml/src/ggml-cuda/fattn-tile.cuh
+index 1103cff22..e68c83b43 100644
+--- a/ggml/src/ggml-cuda/fattn-tile.cuh
++++ b/ggml/src/ggml-cuda/fattn-tile.cuh
+@@ -842,7 +842,7 @@ static __global__ void flash_attn_tile(
+ 
+     // Skip unused kernel variants for faster compilation:
+ 
+-    if ((use_logit_softcap && !(DV == 128 || DV == 256 || DV == 512))) {
++    if (use_logit_softcap && !ggml_cuda_fattn_softcap_has_code(DV)) {
+         GGML_UNUSED_VARS(Q, K, V, mask, sinks, KV_max, dst, dst_meta, scale,
+             max_bias, m0, m1, n_head_log2, logit_softcap,
+             ne00, ne01, ne02, ne03,
+diff --git a/ggml/src/ggml-cuda/fattn-vec.cuh b/ggml/src/ggml-cuda/fattn-vec.cuh
+index 399b55990..f51ae6aa5 100644
+--- a/ggml/src/ggml-cuda/fattn-vec.cuh
++++ b/ggml/src/ggml-cuda/fattn-vec.cuh
+@@ -54,7 +54,7 @@ static __global__ void flash_attn_ext_vec(
+     float2     * GGML_CUDA_RESTRICT dst_meta = dst_meta_ptr;
+ 
+     // Skip unused kernel variants for faster compilation:
+-    if (use_logit_softcap && !(D == 128 || D == 256 || D == 512)) {
++    if (use_logit_softcap && !ggml_cuda_fattn_softcap_has_code(D)) {
+         GGML_UNUSED_VARS(Q, K, V, mask, sinks, KV_max, dst, dst_meta, scale,
+             max_bias, m0, m1, n_head_log2, logit_softcap,
+             ne00, ne01, ne02, ne03,
+diff --git a/ggml/src/ggml-cuda/fattn.cu b/ggml/src/ggml-cuda/fattn.cu
+index 7c470cc7f..1e7150bbd 100644
+--- a/ggml/src/ggml-cuda/fattn.cu
++++ b/ggml/src/ggml-cuda/fattn.cu
+@@ -2556,46 +2556,10 @@ bool ggml_cuda_flash_attn_ext_mma_f16_shall_use_sparse(ggml_backend_cuda_context
+ #endif // !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+ }
+ 
+-template <int DKQ, int DV, int ncols2>
+-static void ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
+-    const int cc = ggml_cuda_info().devices[ggml_cuda_get_device()].cc;
+-    const ggml_tensor * Q = dst->src[0];
+-
+-#if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+-    if constexpr (ggml_cuda_flash_attn_ext_mma_f16_may_use_sparse(DKQ, DV, 1, ncols2)) {
+-        if (ggml_cuda_flash_attn_ext_mma_f16_shall_use_sparse(ctx, dst)) {
+-            ggml_cuda_flash_attn_ext_mma_f16_case<DKQ, DV, 1, ncols2>(ctx, dst);
+-            return;
+-        }
+-    }
+-#endif // !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+-
+-    if constexpr (ncols2 <= 8) {
+-        if (turing_mma_available(cc) && Q->ne[1] <= 8/ncols2) {
+-            ggml_cuda_flash_attn_ext_mma_f16_case<DKQ, DV, 8/ncols2, ncols2>(ctx, dst);
+-            return;
+-        }
+-    }
+-
+-    if constexpr (ncols2 <= 16) {
+-        if (Q->ne[1] <= 16/ncols2) {
+-            ggml_cuda_flash_attn_ext_mma_f16_case<DKQ, DV, 16/ncols2, ncols2>(ctx, dst);
+-            return;
+-        }
+-    }
+-
+-    if (Q->ne[1] <= 32/ncols2 || (GGML_CUDA_CC_IS_NVIDIA(cc) && ggml_cuda_highest_compiled_arch(cc) == GGML_CUDA_CC_TURING) ||
+-            (GGML_CUDA_CC_IS_AMD(cc) && DKQ > 256)) {
+-        ggml_cuda_flash_attn_ext_mma_f16_case<DKQ, DV, 32/ncols2, ncols2>(ctx, dst);
+-        return;
+-    }
+-
+-    ggml_cuda_flash_attn_ext_mma_f16_case<DKQ, DV, 64/ncols2, ncols2>(ctx, dst);
+-}
+-
+-template <int DKQ, int DV>
+-static void ggml_cuda_flash_attn_ext_mma_f16_switch_ncols2(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
+-    const int cc = ggml_cuda_info().devices[ggml_cuda_get_device()].cc;
++// The (ncols1, ncols2) instance the generic MMA-f16 launch path picks (switch_ncols2/switch_ncols1 below, used for every
++// head size the AMD WMMA path supports). The launcher and ggml_cuda_get_best_fattn_kernel both call these, so selection
++// checks the instance that will actually be launched (#251).
++static bool ggml_cuda_fattn_mma_use_gqa_opt(const ggml_tensor * dst) {
+     const ggml_tensor * KQV  = dst;
+     const ggml_tensor * Q    = dst->src[0];
+     const ggml_tensor * K    = dst->src[1];
+@@ -2622,54 +2586,118 @@ static void ggml_cuda_flash_attn_ext_mma_f16_switch_ncols2(ggml_backend_cuda_con
+             }
+         }
+     }
++    return use_gqa_opt;
++}
+ 
++static int ggml_cuda_fattn_mma_ncols2(const int cc, const int DKQ, const ggml_tensor * dst) {
++    const ggml_tensor * Q = dst->src[0];
++    const ggml_tensor * K = dst->src[1];
+     GGML_ASSERT(Q->ne[2] % K->ne[2] == 0);
+-    const int gqa_ratio = Q->ne[2] / K->ne[2];
++    const int  gqa_ratio   = Q->ne[2] / K->ne[2];
++    const bool use_gqa_opt = ggml_cuda_fattn_mma_use_gqa_opt(dst);
+ 
+     // On Volta the GQA optimizations aren't as impactful vs. minimizing wasted compute:
+     if (cc == GGML_CUDA_CC_VOLTA) {
+         if (use_gqa_opt && gqa_ratio % 8 == 0) {
+-            ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<DKQ, DV, 8>(ctx, dst);
+-            return;
++            return 8;
+         }
+-
+         if (use_gqa_opt && gqa_ratio % 4 == 0) {
+-            ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<DKQ, DV, 4>(ctx, dst);
+-            return;
++            return 4;
+         }
++        if (DKQ <= 256 && use_gqa_opt && gqa_ratio % 2 == 0) {
++            return 2;
++        }
++        return 1;
++    }
+ 
+-        if constexpr (DKQ <= 256) {
+-            if (use_gqa_opt && gqa_ratio % 2 == 0) {
+-                ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<DKQ, DV, 2>(ctx, dst);
+-                return;
+-            }
++    if (use_gqa_opt && gqa_ratio > 4) {
++        return 8;
++    }
++    if (use_gqa_opt && gqa_ratio > 2) {
++        return 4;
++    }
++    if (use_gqa_opt && gqa_ratio > 1) {
++        return 2;
++    }
++    return 1;
++}
+ 
+-            ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<DKQ, DV, 1>(ctx, dst);
++// Total columns ncols1*ncols2 for the non-sparse path.
++static int ggml_cuda_fattn_mma_ncols(const int cc, const int DKQ, const int ncols2, const int64_t ne1) {
++    if (ncols2 <= 8 && turing_mma_available(cc) && ne1 <= 8/ncols2) {
++        return 8;
++    }
++    if (ncols2 <= 16 && ne1 <= 16/ncols2) {
++        return 16;
++    }
++    if (ne1 <= 32/ncols2 || (GGML_CUDA_CC_IS_NVIDIA(cc) && ggml_cuda_highest_compiled_arch(cc) == GGML_CUDA_CC_TURING) ||
++            (GGML_CUDA_CC_IS_AMD(cc) && DKQ > 256)) {
++        return 32;
++    }
++    return 64;
++}
++
++template <int DKQ, int DV, int ncols2>
++static void ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
++    const int cc = ggml_cuda_info().devices[ggml_cuda_get_device()].cc;
++    const ggml_tensor * Q = dst->src[0];
++
++#if !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
++    if constexpr (ggml_cuda_flash_attn_ext_mma_f16_may_use_sparse(DKQ, DV, 1, ncols2)) {
++        if (ggml_cuda_flash_attn_ext_mma_f16_shall_use_sparse(ctx, dst)) {
++            ggml_cuda_flash_attn_ext_mma_f16_case<DKQ, DV, 1, ncols2>(ctx, dst);
+             return;
+-        } else {
+-            GGML_ABORT("fatal error");
+         }
+     }
++#endif // !defined(GGML_USE_HIP) && !defined(GGML_USE_MUSA)
+ 
+-    if (use_gqa_opt && gqa_ratio > 4) {
+-        ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<DKQ, DV, 8>(ctx, dst);
+-        return;
++    const int ncols = ggml_cuda_fattn_mma_ncols(cc, DKQ, ncols2, Q->ne[1]);
++
++    if constexpr (ncols2 <= 8) {
++        if (ncols == 8) {
++            ggml_cuda_flash_attn_ext_mma_f16_case<DKQ, DV, 8/ncols2, ncols2>(ctx, dst);
++            return;
++        }
+     }
+ 
+-    if (use_gqa_opt && gqa_ratio > 2) {
+-        ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<DKQ, DV, 4>(ctx, dst);
+-        return;
++    if constexpr (ncols2 <= 16) {
++        if (ncols == 16) {
++            ggml_cuda_flash_attn_ext_mma_f16_case<DKQ, DV, 16/ncols2, ncols2>(ctx, dst);
++            return;
++        }
+     }
+ 
+-    if (use_gqa_opt && gqa_ratio > 1) {
+-        ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<DKQ, DV, 2>(ctx, dst);
++    if (ncols == 32) {
++        ggml_cuda_flash_attn_ext_mma_f16_case<DKQ, DV, 32/ncols2, ncols2>(ctx, dst);
+         return;
+     }
+ 
+-    if constexpr (DKQ <= 256) {
+-        ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<DKQ, DV, 1>(ctx, dst);
+-    } else {
+-        GGML_ABORT("fatal error");
++    ggml_cuda_flash_attn_ext_mma_f16_case<DKQ, DV, 64/ncols2, ncols2>(ctx, dst);
++}
++
++template <int DKQ, int DV>
++static void ggml_cuda_flash_attn_ext_mma_f16_switch_ncols2(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
++    const int cc = ggml_cuda_info().devices[ggml_cuda_get_device()].cc;
++
++    // ggml_cuda_fattn_mma_ncols2 holds the choice (Volta's modulo rule, otherwise the GQA ratio thresholds) so that
++    // ggml_cuda_get_best_fattn_kernel sees the same instance.
++    switch (ggml_cuda_fattn_mma_ncols2(cc, DKQ, dst)) {
++        case 8:
++            ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<DKQ, DV, 8>(ctx, dst);
++            return;
++        case 4:
++            ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<DKQ, DV, 4>(ctx, dst);
++            return;
++        case 2:
++            ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<DKQ, DV, 2>(ctx, dst);
++            return;
++        default:
++            if constexpr (DKQ <= 256) {
++                ggml_cuda_flash_attn_ext_mma_f16_switch_ncols1<DKQ, DV, 1>(ctx, dst);
++            } else {
++                GGML_ABORT("fatal error");
++            }
++            return;
+     }
+ }
+ 
+@@ -3175,7 +3203,7 @@ static bool ggml_cuda_fattn_turbo56_pair_supported(ggml_type k, ggml_type v) {
+ #endif // GGML_CUDA_FA_ALL_QUANTS
+ }
+ 
+-static best_fattn_kernel ggml_cuda_get_best_fattn_kernel(const int device, const ggml_tensor * dst) {
++static best_fattn_kernel ggml_cuda_pick_fattn_kernel(const int device, const ggml_tensor * dst) {
+ #ifndef FLASH_ATTN_AVAILABLE
+     GGML_UNUSED(device); GGML_UNUSED(dst);
+     return BEST_FATTN_KERNEL_NONE;
+@@ -3454,6 +3482,59 @@ static best_fattn_kernel ggml_cuda_get_best_fattn_kernel(const int device, const
+     return BEST_FATTN_KERNEL_TILE;
+ }
+ 
++// Whether the kernel family picked above has device code for this op: the same predicates as the kernel guards, and
++// for MMA on AMD WMMA the (ncols1, ncols2) instance the launcher will pick (#251).
++static bool ggml_cuda_fattn_kernel_has_code(const best_fattn_kernel kernel, const int cc, const ggml_tensor * dst) {
++    const ggml_tensor * Q = dst->src[0];
++    const ggml_tensor * K = dst->src[1];
++    const ggml_tensor * V = dst->src[2];
++
++    float logit_softcap = 0.0f;
++    memcpy(&logit_softcap, (const float *) dst->op_params + 2, sizeof(float));
++    const bool use_logit_softcap = logit_softcap != 0.0f;
++
++    switch (kernel) {
++        case BEST_FATTN_KERNEL_MMA_F16: {
++            if (use_logit_softcap && !ggml_cuda_fattn_softcap_has_code(K->ne[0])) {
++                return false;
++            }
++            if (amd_wmma_available(cc)) {
++                const int ncols2 = ggml_cuda_fattn_mma_ncols2(cc, K->ne[0], dst);
++                const int ncols  = ggml_cuda_fattn_mma_ncols(cc, K->ne[0], ncols2, Q->ne[1]);
++                return ggml_cuda_fattn_amd_wmma_has_code(K->ne[0], ncols/ncols2, ncols2);
++            }
++            return true;
++        }
++        case BEST_FATTN_KERNEL_TILE:
++            return !use_logit_softcap || ggml_cuda_fattn_softcap_has_code(V->ne[0]);
++        case BEST_FATTN_KERNEL_VEC:
++            return !use_logit_softcap || ggml_cuda_fattn_softcap_has_code(K->ne[0]);
++        default:
++            return true;
++    }
++}
++
++static best_fattn_kernel ggml_cuda_get_best_fattn_kernel(const int device, const ggml_tensor * dst) {
++    const best_fattn_kernel kernel = ggml_cuda_pick_fattn_kernel(device, dst);
++    if (kernel == BEST_FATTN_KERNEL_NONE) {
++        return kernel;
++    }
++
++    const int cc = ggml_cuda_info().devices[device].cc;
++    if (ggml_cuda_fattn_kernel_has_code(kernel, cc, dst)) {
++        return kernel;
++    }
++
++    // An AMD WMMA shape without an instance falls back to the tile kernel, which the selection above already uses for
++    // these head sizes at smaller batches. Anything else, e.g. a logit softcap at a head size no kernel compiles, is
++    // declined, so supports_op routes the op elsewhere instead of launching a kernel with no code.
++    if (kernel == BEST_FATTN_KERNEL_MMA_F16 && amd_wmma_available(cc) &&
++            ggml_cuda_fattn_kernel_has_code(BEST_FATTN_KERNEL_TILE, cc, dst)) {
++        return BEST_FATTN_KERNEL_TILE;
++    }
++    return BEST_FATTN_KERNEL_NONE;
++}
++
+ size_t ggml_cuda_flash_attn_ext_get_alloc_size(int device, const ggml_tensor * dst) {
+     GGML_ASSERT(dst->op == GGML_OP_FLASH_ATTN_EXT);
+     GGML_UNUSED(device);
+diff --git a/tests/test-backend-ops.cpp b/tests/test-backend-ops.cpp
+index 08db915f9..91fb9444e 100644
+--- a/tests/test-backend-ops.cpp
++++ b/tests/test-backend-ops.cpp
+@@ -10821,6 +10821,34 @@ static std::vector<std::unique_ptr<test_case>> make_test_cases_eval() {
+         }
+     }
+ 
++    // #251: shapes the CUDA/HIP selector must not send to a kernel with no code. A logit softcap has kernel instances only
++    // at D = 128/256/512, so D=64 + softcap must be declined by supports_op at every batch size (MMA/WMMA at 9 queries,
++    // TILE at 8 and at decode with GQA, VEC at decode without). Controls: D=128 at 8/9 queries with GQA 9:1 (TILE/WMMA
++    // switch) and D=64 without softcap stay supported.
++    for (int64_t nh : {1, 4}) {
++        for (ggml_prec prec : {GGML_PREC_F32, GGML_PREC_DEFAULT}) {
++            test_cases.emplace_back(new test_flash_attn_ext(128, 128, nh, {9, 1}, 512, 8, true, false, 0.0f,  0.0f, prec));
++            test_cases.emplace_back(new test_flash_attn_ext(128, 128, nh, {9, 1}, 512, 9, true, false, 0.0f,  0.0f, prec));
++            test_cases.emplace_back(new test_flash_attn_ext( 64,  64, nh, {9, 1}, 512, 9, true, false, 0.0f, 10.0f, prec));
++            test_cases.emplace_back(new test_flash_attn_ext( 64,  64, nh, {9, 1}, 512, 8, true, false, 0.0f, 10.0f, prec));
++            test_cases.emplace_back(new test_flash_attn_ext( 64,  64, nh, {9, 1}, 512, 9, true, false, 0.0f,  0.0f, prec));
++            test_cases.emplace_back(new test_flash_attn_ext( 64,  64, nh, {9, 1}, 512, 1, true, false, 0.0f, 10.0f, prec));
++            test_cases.emplace_back(new test_flash_attn_ext( 64,  64, nh, {1, 1}, 512, 1, true, false, 0.0f, 10.0f, prec));
++        }
++    }
++    // #251: the AMD WMMA instance limits (ncols1*ncols2 >= 16, ncols2 > 1, DKQ <= 128) at the GQA ratios that give
++    // ncols2 = 2/4/8, across the 8/9 and 16/17-query edges of the TILE/WMMA switch
++    for (int hs : {64, 128}) {
++        for (int nr2 : {2, 3, 5, 9}) {
++            for (int nb : {8, 9, 16, 17}) {
++                if (nr2 == 9 && (nb == 9 || (hs == 128 && nb == 8))) {
++                    continue; // already in the #251 block above
++                }
++                test_cases.emplace_back(new test_flash_attn_ext(hs, hs, 4, {nr2, 1}, 512, nb, true, false, 0.0f, 0.0f, GGML_PREC_F32));
++            }
++        }
++    }
++
+     // mixed turbo6_0 / turbo5_0 KV pairs, including the pairs that take the fused GQA-packed MMA path
+     for (int kv : { 512, 1024, }) {
+         for (int nb : { 1, 2, 4, }) {
+-- 
+2.56.1
+
