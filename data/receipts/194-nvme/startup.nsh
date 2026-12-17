@@ -19,7 +19,8 @@ for %a in fs0 fs1 fs2 fs3
     endif
   endif
 endfor
-connect -r
+# No global "connect -r": it reconnects the SATA controller this script is read from, and the shell then
+# stops with "Cannot read from file - Media Changed". "load" already connects the new driver; refresh the map.
 map -r
 for %b in fs0 fs1 fs2 fs3 fs4 fs5
   if exist %b:\EFI\ubuntu\nvme-root.marker then
