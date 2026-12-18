@@ -1,10 +1,15 @@
 # run_windows.ps1 -- the Windows leg (W1) of PREREG_WINLINUX_9070.md.
 # Staged by stage_ntfs.sh into <drive>:\apollo-wininf\ together with the models, the text and the release zips.
 # Run from an ordinary (non-admin) PowerShell window, with browsers and chat apps closed:
-#   powershell -ExecutionPolicy Bypass -File <drive>:\apollo-wininf\run_windows.ps1
+#   powershell -ExecutionPolicy Bypass -File <drive>:\apollo-wininf\run_windows.ps1 [-RocmBin <folder with hipblas.dll>]
 # (-ExecutionPolicy Bypass applies to this one process only; it changes no system setting.)
 # Unattended: about 30-40 minutes. Writes everything under results\W1\ as it goes.
 
+param(
+  # Folder holding hipblas.dll / rocblas.dll from a ROCm 10.0 install (llama.cpp discussion #27047).
+  # Empty = run as shipped: the HIP arms are then expected to fail to load.
+  [string]$RocmBin = ''
+)
 $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
 $Leg = 'W1'
@@ -57,6 +62,17 @@ $env_lines += "system32_amdhip64: $(($sys_hip | ForEach-Object { $_.Name + ' ' +
 $env_lines += "ram_gb: $([math]::Round($os.TotalVisibleMemorySize / 1MB, 1))"
 WriteText 'env.txt' (($env_lines -join "`n") + "`n")
 
+# ---------- prerequisites (read-only checks) ----------
+$sys32 = "$env:SystemRoot\System32"
+$vc = @('MSVCP140.dll', 'VCRUNTIME140.dll', 'VCRUNTIME140_1.dll') | Where-Object { -not (Test-Path (Join-Path $sys32 $_)) }
+if ($vc) {
+  Ev "ABORT missing Visual C++ runtime: $($vc -join ', '). Install the Microsoft Visual C++ Redistributable (x64, 2015-2022) and rerun."
+  throw "missing VC++ runtime"
+}
+Ev "VC++ runtime present; vulkan-1.dll in System32: $(Test-Path (Join-Path $sys32 'vulkan-1.dll'))"
+$onPath = @($env:PATH -split ';' | Where-Object { $_ -and (Test-Path (Join-Path $_ 'hipblas.dll')) })
+Ev "hipblas.dll on PATH before the run: $(if ($onPath) { $onPath -join '; ' } else { 'none' })"
+
 # ---------- file identity: every staged file against MANIFEST.sha256 ----------
 foreach ($line in Get-Content (Join-Path $Root 'MANIFEST.sha256')) {
   if ($line -notmatch '^([0-9a-f]{64})\s+(.+)$') { continue }
@@ -88,12 +104,6 @@ foreach ($b in 'vk', 'hip') {
   WriteText "dlls_$b.txt" ((($dlls | ForEach-Object { $_.Name + ' ' + $_.VersionInfo.FileVersion }) -join "`n") + "`n")
 }
 
-# ---------- GPU memory sampler (1 Hz): catches WDDM spill into shared memory ----------
-$tpCsv = Join-Path $Out 'gpumem_1hz.csv'
-$tpArgs = '"\GPU Adapter Memory(*)\Dedicated Usage" "\GPU Adapter Memory(*)\Shared Usage" -si 1 -f CSV -y -o "' + $tpCsv + '"'
-$tp = Start-Process -FilePath 'typeperf.exe' -ArgumentList $tpArgs -WindowStyle Hidden -PassThru
-WriteText 'typeperf.pid' "$($tp.Id)`n"
-
 function DevCheck([string]$b, [string]$tag) {
   $exe = FindExe $b 'llama-bench.exe'
   $o = Join-Path $Out "devices_$tag.txt"; $e = Join-Path $Out "devices_$tag.err.txt"
@@ -115,6 +125,25 @@ function AssertRows([string]$jsonl, [string]$b) {
   Ev "  $($rows.Count) rows, $($bad.Count) failing the device assert"
   return ($rows.Count -gt 0 -and $bad.Count -eq 0)
 }
+
+# ---------- HIP as shipped, then with the ROCm libraries (this process only; no system change) ----------
+if ($Avail['hip']) {
+  $d0 = DevCheck 'hip' 'hip_as_shipped'
+  Ev "HIP as shipped (no ROCm on PATH added): $(if ($d0) { 'device ' + $d0 } else { 'no device: backend did not load' })"
+}
+if ($RocmBin) {
+  if (-not (Test-Path (Join-Path $RocmBin 'hipblas.dll'))) { Ev "ABORT -RocmBin has no hipblas.dll: $RocmBin"; throw "bad RocmBin" }
+  $env:PATH = "$RocmBin;$env:PATH"
+  $vers = Get-ChildItem $RocmBin -Include 'hipblas*.dll', 'rocblas*.dll', 'amdhip64*.dll' -Recurse -ErrorAction SilentlyContinue |
+          ForEach-Object { $_.Name + ' ' + $_.VersionInfo.FileVersion }
+  Ev "RocmBin added to this process's PATH: $RocmBin | $($vers -join ', ')"
+}
+
+# ---------- GPU memory sampler (1 Hz): catches WDDM spill into shared memory ----------
+$tpCsv = Join-Path $Out 'gpumem_1hz.csv'
+$tpArgs = '"\GPU Adapter Memory(*)\Dedicated Usage" "\GPU Adapter Memory(*)\Shared Usage" -si 1 -f CSV -y -o "' + $tpCsv + '"'
+$tp = Start-Process -FilePath 'typeperf.exe' -ArgumentList $tpArgs -WindowStyle Hidden -PassThru
+WriteText 'typeperf.pid' "$($tp.Id)`n"
 
 try {
   # ---------- bench passes: VK, HIP, VK, HIP per model ----------

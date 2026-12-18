@@ -15,6 +15,10 @@ powercfg /h off
 This turns off hibernation and Fast Startup with it. Without it, Linux sees the NTFS drives as hibernated and
 cannot write the test files to them. Then shut Windows down fully (Start > Power > Shut down).
 
+Also check that the Microsoft Visual C++ Redistributable (x64, 2015-2022) is installed (Settings > Apps, search
+"Visual C++"). Every llama.cpp Windows binary needs it and none of the zips include it. If it is missing, install
+it from Microsoft's site. The script checks for it and stops with this message if it is absent.
+
 ## Order on the day
 
 1. Linux: close Chrome and Discord. Claude runs leg L1 (~30-40 min).

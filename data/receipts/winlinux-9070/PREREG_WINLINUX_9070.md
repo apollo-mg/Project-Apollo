@@ -136,3 +136,32 @@ separate exploratory leg; it bundles a different llama.cpp version and is never 
 `fetch_release.sh` (download + verify + extract; runs only after Mark approves the downloads),
 `stage_ntfs.sh` (copies models, text, Windows archives and the script to the Games drive, writes `MANIFEST.sha256`),
 `run_linux.sh <L1|L2>`, `run_windows.ps1`, `analyze_winlinux.py`, `HANDOFF_WINDOWS.md`. Raw results under `raw/`.
+
+## Addendum 1 (2026-12-18, after download and a Linux smoke test, before any leg)
+
+Evidence in `raw/precheck/`. No leg has run; nothing below is a measurement of the Windows side.
+
+1. **Downloads.** All four archives match their pinned digests. Both Windows zips contain `llama-bench.exe`,
+   `llama-perplexity.exe` and `llama-cli.exe`, so the win-cpu zip is not needed.
+2. **The Windows HIP backend needs a ROCm install the zip does not ship.** `ggml-hip.dll` imports `hipblas.dll` at
+   load time (PE import table, not delay-load; `pe_imports.py`), and the zip bundles only `amdhip64_7.dll`,
+   `rocm_kpack.dll` and `amd_comgr.dll`. This is intentional: release.yml copies those three and notes that the
+   rocBLAS/hipBLAS libraries "resolve fine via PATH", and llama.cpp discussion #27047 (2026-08-14) tells Windows users
+   to install ROCm separately. The Linux tarball is the same in kind: its `libggml-hip.so` resolves
+   `libamdhip64.so.7`, `librocblas.so.5` and `libhipblas.so.3` from the system ROCm 10.2 in `/opt/rocm`.
+   **So on both systems the ROCm build runs on a user-installed ROCm.** The Windows script now (a) records whether
+   the HIP backend loads as shipped, then (b) if given `-RocmBin <folder>`, puts that folder on its own process PATH
+   (no system change) for the HIP arms. Which ROCm the Windows side gets is Mark's decision, recorded here when made.
+   P1 was written before this inspection and stands as written; it is judged on the configuration actually run.
+3. **Every Windows binary needs the Visual C++ runtime** (`MSVCP140.dll`, `VCRUNTIME140.dll`, `VCRUNTIME140_1.dll`),
+   which no zip bundles. The script checks System32 first and aborts with an instruction if any is missing.
+4. **Smoke test (Linux, `-r 1`, `--chunks 2`):** every flag accepted (`-fa 1` for llama-bench, `-fa on` for
+   llama-perplexity); rows report `backends` Vulkan / ROCm and `gpu_info` "AMD Radeon RX 9070 XT (RADV GFX1201)" /
+   "AMD Radeon RX 9070 XT". Not data.
+5. **Perplexity calibration (Linux only, 40 chunks):** M2 (gpt-oss) Vulkan 211.603 vs ROCm 211.641, 0.02% apart.
+   M1 (Gemma 4 12B IT) Vulkan 464.47 vs ROCm 479.57, 3.2% apart; a CPU run of the first 5 chunks gives 424.8
+   against Vulkan 406.4 and ROCm 445.8, so the two GPU paths sit about 4-5% either side of the CPU. An
+   instruction-tuned Gemma on raw wikitext is in a high-perplexity regime where an ordinary numeric-path change
+   moves PPL by percents. **Revised P5 rule:** cross-OS same-backend PPL agrees if |dPPL|/PPL <= max(0.5%, that
+   model's Linux Vulkan-vs-ROCm gap, mean of L1 and L2). The original 0.5% verdict is reported beside it.
+   The GPU-vs-CPU spread on Gemma 4 is exploratory and not followed up here.

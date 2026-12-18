@@ -37,7 +37,7 @@ done
 HW=$(ls -d "$CARD"/hwmon/hwmon* | head -1)
 {
   echo "leg: $LEG"; echo "utc_start: $(date -u +%FT%TZ)"; echo "kernel: $(uname -r)"
-  pacman -Q mesa vulkan-radeon hip-runtime-amd linux-firmware 2>/dev/null
+  pacman -Q mesa vulkan-radeon hip-runtime-amd rocblas hipblas linux-firmware 2>/dev/null
   echo "power1_cap_w: $(( $(cat "$HW/power1_cap") / 1000000 ))  default: $(( $(cat "$HW/power1_cap_default" 2>/dev/null || echo 0) / 1000000 ))  max: $(( $(cat "$HW/power1_cap_max" 2>/dev/null || echo 0) / 1000000 ))"
   echo "pp_od_clk_voltage:"; sed 's/^/  /' "$CARD/pp_od_clk_voltage" 2>/dev/null
   echo "tuning daemons: lactd=$(systemctl is-active lactd 2>/dev/null) corectrl_running=$(pgrep -x corectrl >/dev/null && echo yes || echo no)"

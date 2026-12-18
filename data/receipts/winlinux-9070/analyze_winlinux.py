@@ -193,16 +193,22 @@ def main():
                     res['cells'].append(cell)
             p = {l: ppl(l, m, b) for l in legs}
             res['ppl'].append({'model': m, 'backend': b, **p})
-    # PPL comparisons
+    # PPL comparisons. Tolerance (Addendum 1): max(0.5%, that model's Linux VK-vs-HIP gap), because on Gemma 4
+    # an ordinary numeric-path change moves raw-text PPL by several percent. The original 0.5% rule is reported too.
     for m in MODELS:
         pv = {(r['backend'], l): r.get(l) for r in res['ppl'] if r['model'] == m for l in legs}
+        gaps = [abs(pv[('vk', l)] - pv[('hip', l)]) / pv[('hip', l)] for l in ('L1', 'L2')
+                if pv.get(('vk', l)) and pv.get(('hip', l))]
+        tol = max(0.005, statistics.mean(gaps)) if gaps else 0.005
         for b in BACKENDS:
             lx = [pv.get((b, l)) for l in ('L1', 'L2') if pv.get((b, l))]
             w = pv.get((b, 'W1'))
             if lx and w:
                 lm = sum(lx) / len(lx)
+                d = abs(w - lm) / lm
                 res.setdefault('ppl_cross_os', []).append({'model': m, 'backend': b, 'rel_diff': (w - lm) / lm,
-                                                           'agree_0.5pct': abs(w - lm) / lm <= 0.005})
+                                                           'tolerance': tol, 'agree': d <= tol,
+                                                           'agree_original_0.5pct': d <= 0.005})
         for l in legs:
             a, c = pv.get(('vk', l)), pv.get(('hip', l))
             if a and c:
