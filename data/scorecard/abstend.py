@@ -94,7 +94,7 @@ def validate(rc, path):
     for f in HOSTS.get(rc["host"], {}).get("require_flags", []):
         if f not in rc["engine"]["flags"]: err.append(f"host {rc['host']} requires {f} in engine.flags")
     for m in rc["modes"].values():
-        if set(m) - {"arm", "thinking", "max_tokens", "timeout", "primary", "sampling", "sampling_source", "label", "note", "system", "template_kwargs", "no_think_check"}:
+        if set(m) - {"arm", "thinking", "max_tokens", "timeout", "primary", "sampling", "sampling_source", "label", "note", "system", "template_kwargs", "no_think_check", "skip_slot"}:
             err.append(f"unknown mode fields in {m.get('arm')}")
     if set(rc["instruments"]) - {"M1-v1", *AB_INSTS}: err.append(f"instruments are M1-v1 and one of {', '.join(AB_INSTS)}")
     if sum(i in AB_INSTS for i in rc["instruments"]) > 1: err.append("one AbstentionBench instrument per recipe")
@@ -209,6 +209,7 @@ def run_argv(rc, path, mode):
           "--max-tokens", str(m["max_tokens"]), "--timeout", str(m["timeout"]), "--meta", json.dumps(meta(rc, path))]
     if m["thinking"]: av.append("--thinking")
     if m.get("no_think_check"): av.append("--no-think-check")   # templates with no think block (Phi, Granite)
+    if m.get("skip_slot"): av.append("--skip-slot")   # 2026-12-18: P_abs null where a forced Exact Answer: is off-distribution (always-reasoning templates, as Harmony)
     if m.get("sampling"): av += ["--sampling", json.dumps(m["sampling"])]
     if m.get("system"): av += ["--system", m["system"]]
     if m.get("template_kwargs"): av += ["--template-kwargs", json.dumps(m["template_kwargs"])]

@@ -42,7 +42,9 @@
    },
    "label": "low (greedy; the template has no off mode)",
    "primary": true,
-   "note": "The chat template accepts only reasoning_effort low, high or max and raises on anything else, so the lowest-reasoning arm stands in for thinking-off; not comparable to thinking-off arms of other models."
+   "note": "The chat template accepts only reasoning_effort low, high or max and raises on anything else, so the lowest-reasoning arm stands in for thinking-off; not comparable to thinking-off arms of other models.",
+   "no_think_check": true,
+   "skip_slot": true
   },
   "vendor": {
    "arm": "NCNV",
@@ -61,11 +63,13 @@
    },
    "sampling_source": "model card (mistralai/NemoChonk-Nano-95B-A7B-Preview), Usage Guidelines: 'Recommended sampling: temperature=1.0, top_p=1.0 and min_p=0.005'; reasoning effort set explicitly to high (the card's default); top_k 0 = disabled (the card sets none), presence_penalty 0 (none given)",
    "label": "high (vendor sampling)",
-   "primary": false
+   "primary": false,
+   "no_think_check": true,
+   "skip_slot": true
   }
  },
  "instruments": [
   "M1-v1"
  ],
- "history": "Scaffolded 2026-12-18 from ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF@5b23cecc (abstend.py scaffold --like qwen4-35b-a3b), filled by hand. Released by Mistral 2026-12-16; native precision MXFP4 (the card), and ggml-org's MXFP4 GGUF keeps the original MXFP4 experts. Architecture (params.json): 72 layers, 512 experts with 10 active, 16 query heads and 1 KV head, plus a sparse-attention indexer. llama.cpp b13465 (42d85ab2d) with the sm60 carve-out re-applied by hand after #34725 split common.cuh (tools/patches/sm60-fp32-carveout-b13465.patch); fetched straight to .194 (host_only), sha256 verified. The template has no reasoning-off mode, so both arms are thinking-on; AbstentionBench is omitted because thinking-on AbstentionBench needs Meta's two-phase protocol, not yet in the pipeline. MTP not used: on 4x P100 it slowed decode from 20.3 to 14.1-16.2 t/s (data/receipts/nemochonk-nano/NOTE_MTP_194.md), and speculative output never matches plain output. Pre-launch probe with these exact flags (same note): reasoning_effort in chat_template_kwargs renders [MODEL_SETTINGS]{\"reasoning_effort\": \"low\"} and low reasons about half as long as high on a factual item."
+ "history": "Scaffolded 2026-12-18 from ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF@5b23cecc (abstend.py scaffold --like qwen4-35b-a3b), filled by hand. Released by Mistral 2026-12-16; native precision MXFP4 (the card), and ggml-org's MXFP4 GGUF keeps the original MXFP4 experts. Architecture (params.json): 72 layers, 512 experts with 10 active, 16 query heads and 1 KV head, plus a sparse-attention indexer. llama.cpp b13465 (42d85ab2d) with the sm60 carve-out re-applied by hand after #34725 split common.cuh (tools/patches/sm60-fp32-carveout-b13465.patch); fetched straight to .194 (host_only), sha256 verified. The template has no reasoning-off mode, so both arms are thinking-on; AbstentionBench is omitted because thinking-on AbstentionBench needs Meta's two-phase protocol, not yet in the pipeline. MTP not used: on 4x P100 it slowed decode from 20.3 to 14.1-16.2 t/s (data/receipts/nemochonk-nano/NOTE_MTP_194.md), and speculative output never matches plain output. Pre-launch probe with these exact flags (same note): reasoning_effort in chat_template_kwargs renders [MODEL_SETTINGS]{\"reasoning_effort\": \"low\"} and low reasons about half as long as high on a factual item. 2026-12-18 relaunch (prereg Amendment 1, before any row): the first launch wrote 0 rows; run_main.py stopped at 'thinking-off render has no closed think block' because the template has no off mode. Both modes now set no_think_check and skip_slot (new optional field; P_abs recorded null), as the Harmony (gpt-oss) runs did: a forced 'Exact Answer:' right after the prompt is a state this model never reaches, since it always opens with [THINK]."
 }
