@@ -205,3 +205,5 @@ Compared per cell against mean(L1, L2) (the tuned Linux), with the same band max
 - **Q2 (prediction):** decode 128 at depth 0 stays within the band on all four cells (memory-bound).
 - **Q3 (reported, no prediction):** L3 vs W1 for Vulkan prefill on M2: how much of the 5.2% Windows deficit remains
   once both systems run at stock power.
+
+**Addendum 3 deviation (before the leg):** after Mark applied LACT automatic + 304 W, the driver kept the COMPUTE power profile (`pp_power_profile_mode` still marks 5 COMPUTE; LACT no longer sets it; it resets only at reboot). L3 therefore changes the power cap (330 -> 304 W) and performance level (manual -> auto) with the profile held at COMPUTE as in L1/L2: a cleaner single-variable test of the cap, but not "all defaults".
