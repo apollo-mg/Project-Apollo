@@ -1,0 +1,126 @@
+# PREREG: Windows vs Linux local inference on one RX 9070 XT (end of 2026)
+
+Written 2026-12-18, before any binary was downloaded or any run made.
+
+**Question.** On the same desktop and the same RX 9070 XT (gfx1201, 16 GB), with the same llama.cpp release,
+the same model files and the same flags, how do Windows and Linux compare, as shipped, for local LLM inference?
+Does each stack run at all, how fast is it, and does it compute the same thing?
+
+**Motivation.** It is often said that Windows holds local inference back. **No specific external claim or figure is
+being tested here:** none was quoted, so none is paraphrased. This is an independent measurement.
+
+**Prior art checked:** `ledger_precheck.py "windows"` and `"vulkan"` -> no cross-OS measurement exists in the ledger.
+`rdna4-moe-cache/RESULT_HIP_VULKAN.md` (08-12) built HIP and Vulkan on this card under Linux only (ROCm 7.2.4, RADV)
+and left HIP-vs-Vulkan throughput untested (its P5). This adds the first Windows leg and the first measured
+HIP-vs-Vulkan throughput on the 9070.
+
+## What is compared, and what it really compares
+
+| Arm | Binary (llama.cpp **b13368** = release v1.2.0, commit 7b923e60a) | GPU runtime / driver |
+|---|---|---|
+| L-VK | `llama-b13368-bin-ubuntu-vulkan-x64.tar.gz` | Mesa RADV 26.3.2 (CachyOS) |
+| L-HIP | `llama-b13368-bin-ubuntu-rocm-10.0-x64.tar.gz` | ROCm 10.0 from the tarball, or system hip-runtime 10.2 (recorded with `ldd`) |
+| W-VK | `llama-b13368-bin-win-vulkan-x64.zip` | AMD's Windows (Adrenalin) Vulkan driver |
+| W-HIP | `llama-b13368-bin-win-rocm-10.0-x64.zip` | ROCm 10.0 (TheRock) from the zip and/or the Adrenalin driver's HIP runtime (recorded) |
+
+Pinned sha256 digests (from the GitHub release API) are in `fetch_release.sh`. Both ROCm builds target gfx1201
+(release.yml at 7b923e60a, `gpu_targets` lists gfx1200 and gfx1201).
+
+**The Vulkan arms compare driver stacks, not kernels.** Linux uses Mesa's RADV; Windows uses AMD's proprietary
+driver. A Vulkan difference is attributed to "the Windows platform stack as shipped", never to the Windows kernel
+alone. The ggml_vulkan device line (driver name, matrix-core/coopmat support) is recorded from every log, because
+that line alone can explain a prompt-processing gap.
+
+## Models (fully GPU-resident, `-ngl 99`)
+
+| Id | File | Bytes | sha256 |
+|---|---|---|---|
+| M1 dense | `gemma-4-12b-it-Q4_K_M.gguf` | 7,121,861,440 | `0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42` |
+| M2 MoE | `gpt-oss-20b-UD-Q6_K_XL.gguf` | 12,041,000,128 | `f2ead52a7842a556ea10d5edd91a88e5af974856d2485ecaad3aade679832935` |
+
+Text for the perplexity check: wikitext-2 `wiki.test.raw`, sha256 `173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08`.
+Every file is hashed again on the far side before use (Windows: `Get-FileHash`), and a mismatch aborts the leg.
+
+## Procedure
+
+**Order: Linux (L1) -> Windows (W1) -> Linux (L2)**, on the same day where possible. L1 runs just before the reboot
+into Windows; L2 just after the reboot back. The two Linux legs bound drift over the session.
+
+Within each leg, for each model: four bench passes interleaved **VK, HIP, VK, HIP**, each a fresh process:
+
+```
+llama-bench -m <model> -dev <Vulkan0|ROCm0> -ngl 99 -fa 1 -p 512 -n 128 -d 0,8192 -r 5 -o jsonl
+```
+
+Then one perplexity run per model x backend:
+
+```
+llama-perplexity -m <model> -dev <dev> -ngl 99 -fa 1 -c 512 --chunks 40 -f wiki.test.raw
+```
+
+(Flag spellings are checked against the downloaded binaries' `--help` before any run; a renamed flag is recorded
+as a deviation, not silently changed.)
+
+**Asserts, each aborting the arm (a failed arm is recorded as a capability result, not retried with extra installs):**
+1. **No silent CPU fallback.** Both builds use `GGML_BACKEND_DL=ON`: if the GPU backend library fails to load, the
+   tools continue on the CPU. Before each arm, `--list-devices` must show the intended device naming the RX 9070 XT;
+   the bench is given that device explicitly; afterwards every JSONL row must report a `gpu_info` naming the 9070 and
+   a `backends` field naming the intended backend.
+2. **File identity.** Model, text and binary archive hashes match the values above before the leg starts.
+3. **No VRAM spill (Windows).** WDDM does not fail when VRAM runs out; it pages into shared system memory and runs
+   slowly. `typeperf` logs `GPU Adapter Memory` Dedicated and Shared Usage every second. An arm whose Shared Usage
+   rises more than 512 MiB above its pre-arm baseline is flagged SPILLED, and every cell that arm feeds is reported
+   as SPILLED instead of compared.
+   Linux logs `mem_info_gtt_used` for the same reason.
+
+**Recorded, not changed** (settings are Mark's to make): Linux kernel, Mesa, hip-runtime version, the
+libamdhip64 the HIP build actually resolves, `power1_cap` (330 W at writing), live sclk/mclk/power/temperature
+at 1 Hz, free VRAM and the GPU-holding processes at the start. Windows: OS build, GPU driver version, active power
+plan, hardware-accelerated GPU scheduling (registry, read-only), where `amdhip64*.dll` comes from, free VRAM from
+`--list-devices`. Mark records the Adrenalin version and confirms Performance Tuning is at defaults. The
+Windows side has no clock log: that is a known gap, bounded by the L1/L2 bracket and the pass-to-pass spread.
+
+**Background load.** Browsers and chat apps are closed on both sides before each leg. On Linux the Claude app
+stays open (it runs the leg); on Windows the script runs from a plain PowerShell window. Both are recorded.
+
+**Load time is excluded.** Linux reads the models from NVMe (ext4); Windows reads the hash-identical copies from
+the "Games 2TB" HDD (NTFS). Load time is not compared; llama-bench times only the GPU work.
+
+## Metrics and decision rules
+
+Per leg and cell (model x backend x test), the cell value is the **median of all 10 per-repetition tokens/s
+samples** (2 passes x 5 repetitions, `samples_ts`).
+
+- **Primary cells (8):** {M1, M2} x {VK, HIP} x {pp512, tg128} at depth 0.
+- **Secondary (8):** the same at depth 8192.
+- **Linux drift:** D = |L2 - L1| / mean(L1, L2). A cell with **D > 5% is VOID** (Linux did not reproduce itself).
+- **Ratio:** R = W1 / mean(L1, L2).
+- **Verdict per cell:** "Windows faster" or "Windows slower" if |R - 1| > max(3%, 2D); otherwise "no difference
+  resolved".
+- **Correctness:** cross-OS, same-backend perplexity agrees if |dPPL| / PPL <= 0.5%. The same-OS cross-backend gap
+  (VK vs HIP) is reported beside it as the scale of an ordinary numeric-path change. L1 vs L2 perplexity (same
+  binary, same OS) is expected to be identical and is the path-noise floor.
+- **Capability:** for each OS x backend x model, whether it ran on the GPU at all, and free VRAM at start.
+
+## Predictions
+
+- **P1 (capability):** all four OS x backend arms run both models on the GPU, with no CPU fallback and no spill.
+- **P2 (HIP decode):** W-HIP tg128 at depth 0 is within -10% to +3% of L-HIP on both models (same compiler and
+  kernels; any loss is launch/submission overhead).
+- **P3 (HIP prefill):** W-HIP pp512 at depth 0 is within +/-5% of L-HIP on both models.
+- **P4 (Vulkan):** at least one of the four primary Vulkan cells shows a resolved difference (different drivers);
+  direction not predicted.
+- **P5 (correctness):** all four cross-OS same-backend perplexity pairs agree within 0.5%.
+- **P6 (instrument):** Linux drift D <= 3% on every primary cell.
+
+## Exploratory, not part of the verdicts
+
+Which backend is faster on each OS. Depth-8192 cells. If an arm fails, the cause (missing DLL, driver too old,
+flag rejected) as found in its log. A Windows-native stack (LM Studio, Lemonade, Ollama) may be added later as a
+separate exploratory leg; it bundles a different llama.cpp version and is never pooled with these arms.
+
+## Files
+
+`fetch_release.sh` (download + verify + extract; runs only after Mark approves the downloads),
+`stage_ntfs.sh` (copies models, text, Windows archives and the script to the Games drive, writes `MANIFEST.sha256`),
+`run_linux.sh <L1|L2>`, `run_windows.ps1`, `analyze_winlinux.py`, `HANDOFF_WINDOWS.md`. Raw results under `raw/`.
