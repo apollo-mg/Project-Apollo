@@ -34,3 +34,5 @@ NVIDIA paths (Turing/Ampere MMA, Volta, Pascal TILE/VEC) and CDNA/MFMA were not 
 launcher refactor keeps the original conditions in the same order (Volta modulo rule, GQA thresholds, the ncols1 ladder), and the
 template instantiation set is unchanged, so other backends should behave identically except for shapes with no device code
 there either (D=64 + softcap is declined on NVIDIA too, where it would also have hit NO_DEVICE_CODE); Tom's CI is the check.
+
+**Merged (2026-12-18 01:43 UTC):** TheTom merged TheTom/llama-cpp-turboquant#436 into `feature/turboquant-kv-cache` (merge commit b4e2f1e60d).
