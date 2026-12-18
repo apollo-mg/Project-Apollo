@@ -38,7 +38,9 @@ HW=$(ls -d "$CARD"/hwmon/hwmon* | head -1)
 {
   echo "leg: $LEG"; echo "utc_start: $(date -u +%FT%TZ)"; echo "kernel: $(uname -r)"
   pacman -Q mesa vulkan-radeon hip-runtime-amd linux-firmware 2>/dev/null
-  echo "power1_cap_w: $(( $(cat "$HW/power1_cap") / 1000000 ))"
+  echo "power1_cap_w: $(( $(cat "$HW/power1_cap") / 1000000 ))  default: $(( $(cat "$HW/power1_cap_default" 2>/dev/null || echo 0) / 1000000 ))  max: $(( $(cat "$HW/power1_cap_max" 2>/dev/null || echo 0) / 1000000 ))"
+  echo "pp_od_clk_voltage:"; sed 's/^/  /' "$CARD/pp_od_clk_voltage" 2>/dev/null
+  echo "tuning daemons: lactd=$(systemctl is-active lactd 2>/dev/null) corectrl_running=$(pgrep -x corectrl >/dev/null && echo yes || echo no)"
   echo "power_profile: $(grep '\*' "$CARD/pp_power_profile_mode" 2>/dev/null | head -1)"
   echo "perf_level: $(cat "$CARD/power_dpm_force_performance_level" 2>/dev/null)"
   echo "vram_total_mib: $(( $(cat "$CARD/mem_info_vram_total") / 1048576 ))"
@@ -137,7 +139,7 @@ for m in M1 M2; do
     dev=$(devcheck $b "$tag") || { ev "ARM FAIL $tag device check"; continue; }
     P=$(bin $b llama-perplexity); [ -n "$P" ] || { ev "ARM FAIL $tag no llama-perplexity"; continue; }
     ev "arm start $tag dev=$dev"
-    "$P" -m "${MODEL[$m]}" -dev "$dev" -ngl 99 -fa 1 -c 512 --chunks 40 -f "$TEXT" > "$OUT/ppl_$tag.log" 2>&1
+    "$P" -m "${MODEL[$m]}" -dev "$dev" -ngl 99 -fa on -c 512 --chunks 40 -f "$TEXT" > "$OUT/ppl_$tag.log" 2>&1
     rc=$?; sync -f "$OUT/ppl_$tag.log"
     ev "arm end $tag rc=$rc $(grep -o 'Final estimate: PPL = [0-9.]*' "$OUT/ppl_$tag.log" | tail -1)"
   done

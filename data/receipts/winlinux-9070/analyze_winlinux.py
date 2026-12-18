@@ -4,7 +4,8 @@
 Cell value per leg = median of all per-repetition tokens/s samples (samples_ts) across the bench passes.
 Primary cells: {M1,M2} x {vk,hip} x {pp512,tg128} at depth 0. Secondary: the same at depth 8192.
 Drift D = |L2-L1|/mean(L1,L2); VOID if D > 5%. R = W1/mean(L1,L2); resolved if |R-1| > max(3%, 2D).
-Windows spill: typeperf Shared Usage of the busiest adapter rising > 512 MiB above its pre-arm value -> SPILLED.
+Spill: Windows typeperf Shared Usage (busiest adapter) or Linux GTT used, > 512 MiB above the level before the leg's
+first arm, during any arm -> every cell that arm feeds is SPILLED.
 """
 import csv, json, re, statistics, sys
 from datetime import datetime, timedelta, timezone
@@ -69,15 +70,15 @@ def bench_rows(leg, model, backend):
     return rows
 
 
-def windows_spill(leg='W1'):
-    """{tag: max shared-usage rise in MiB during the arm} from typeperf's CSV."""
+def _series_windows(leg):
+    """[(utc, shared MiB)] for the busiest adapter, from typeperf's local-time CSV."""
     p = RAW / leg / 'gpumem_1hz.csv'
     if not p.exists():
-        return {}
+        return []
     with p.open(encoding='utf-8', errors='replace', newline='') as f:
         rd = list(csv.reader(f))
     if len(rd) < 3:
-        return {}
+        return []
     hdr = rd[0]
     ded = [i for i, h in enumerate(hdr) if h.endswith('\\Dedicated Usage')]
     sha = [i for i, h in enumerate(hdr) if h.endswith('\\Shared Usage')]
@@ -87,7 +88,6 @@ def windows_spill(leg='W1'):
             return float(x)
         except ValueError:
             return 0.0
-    # the busiest adapter: largest peak dedicated usage; its shared column has the same instance name
     best = max(ded, key=lambda i: max(num(r[i]) for r in rd[1:] if len(r) > i))
     inst = hdr[best].rsplit('\\', 1)[0]
     shcol = next(i for i in sha if hdr[i].rsplit('\\', 1)[0] == inst)
@@ -96,8 +96,8 @@ def windows_spill(leg='W1'):
         if line.startswith('utc_offset_minutes:'):
             offset = float(line.split(':', 1)[1].split()[0])
     if offset is None:
-        return {}
-    t_samples = []  # (utc datetime, shared MiB); typeperf writes local "MM/DD/YYYY HH:MM:SS.fff"
+        return []
+    out = []
     for r in rd[1:]:
         if len(r) <= shcol:
             continue
@@ -105,15 +105,40 @@ def windows_spill(leg='W1'):
             loc = datetime.strptime(r[0], '%m/%d/%Y %H:%M:%S.%f')
         except ValueError:
             continue
-        t_samples.append(((loc - timedelta(minutes=offset)).replace(tzinfo=timezone.utc), num(r[shcol]) / 1048576.0))
+        out.append(((loc - timedelta(minutes=offset)).replace(tzinfo=timezone.utc), num(r[shcol]) / 1048576.0))
+    return out
+
+
+def _series_linux(leg):
+    """[(utc, GTT used MiB)] from the 1 Hz sysfs sampler."""
+    p = RAW / leg / 'gpu_1hz.csv'
+    if not p.exists():
+        return []
+    out = []
+    with p.open(encoding='utf-8', errors='replace', newline='') as f:
+        for r in csv.DictReader(f):
+            t = parse_ts(r.get('utc', ''))
+            try:
+                out.append((t, float(r['gtt_used_mib'])))
+            except (KeyError, TypeError, ValueError):
+                pass
+    return [x for x in out if x[0] is not None]
+
+
+def spill(leg):
+    """{tag: MiB above the pre-leg baseline at the arm's peak}. Baseline = median level before the FIRST arm
+    starts, so an arm that begins while memory is already spilled is still caught (a per-arm baseline would not)."""
+    series = _series_windows(leg) if leg.startswith('W') else _series_linux(leg)
+    arms = arm_windows(leg)
+    if not series or not arms:
+        return {}
+    first = min(a for a, _ in arms.values() if a is not None)
+    pre = [v for t, v in series if t < first]
+    base = statistics.median(pre) if pre else series[0][1]
     out = {}
-    for tag, (a, b) in arm_windows(leg).items():
-        if a is None or b is None:
-            continue
-        pre = [v for t, v in t_samples if t <= a]
-        during = [v for t, v in t_samples if a <= t <= b + timedelta(seconds=2)]
+    for tag, (a, b) in arms.items():
+        during = [v for t, v in series if a <= t <= b + timedelta(seconds=2)]
         if during:
-            base = pre[-1] if pre else during[0]
             out[tag] = round(max(during) - base, 1)
     return out
 
@@ -138,12 +163,12 @@ def ppl(leg, model, backend):
 
 def main():
     legs = [l for l in LEGS if (RAW / l).exists()]
-    spill = windows_spill() if 'W1' in legs else {}
-    res = {'legs': legs, 'failed_arms': {l: failed_arms(l) for l in legs}, 'windows_spill_mib': spill, 'cells': [], 'ppl': []}
+    spills = {l: spill(l) for l in legs}  # Windows: shared usage; Linux: GTT used
+    res = {'legs': legs, 'failed_arms': {l: failed_arms(l) for l in legs}, 'spill_mib': spills, 'cells': [], 'ppl': []}
     for m in MODELS:
         for b in BACKENDS:
             rows = {l: bench_rows(l, m, b) for l in legs}
-            spilled = [t for t, v in spill.items() if t.startswith(f'{m}_{b}_p') and v > SPILL_MIB]
+            spilled = [f'{l}:{t}' for l in legs for t, v in spills[l].items() if t.startswith(f'{m}_{b}_p') and v > SPILL_MIB]
             for depth in DEPTHS:
                 for name, n_prompt, n_gen in TESTS:
                     v = {l: median_ts(rows[l], n_prompt, n_gen, depth) for l in legs}
@@ -159,7 +184,7 @@ def main():
                             if cell['drift'] > 0.05:
                                 cell['verdict'] = 'VOID (Linux drift > 5%)'
                             elif spilled:
-                                cell['verdict'] = 'SPILLED on Windows: ' + ','.join(spilled)
+                                cell['verdict'] = 'SPILLED: ' + ','.join(spilled)
                             elif abs(cell['ratio'] - 1) > band:
                                 cell['verdict'] = 'Windows faster' if cell['ratio'] > 1 else 'Windows slower'
                             else:
@@ -194,7 +219,7 @@ def main():
     (RAW / 'analysis.md').write_text('\n'.join(lines) + '\n')
     print('\n'.join(lines))
     print('failed arms:', res['failed_arms'])
-    print('windows spill (MiB rise per arm):', spill)
+    print('spill (MiB above pre-leg baseline, per arm):', spills)
     print('ppl:', json.dumps(res['ppl']))
     print('ppl cross-OS:', json.dumps(res.get('ppl_cross_os', [])))
 

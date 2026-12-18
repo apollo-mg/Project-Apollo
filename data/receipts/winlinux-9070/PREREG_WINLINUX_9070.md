@@ -1,6 +1,8 @@
 # PREREG: Windows vs Linux local inference on one RX 9070 XT (end of 2026)
 
-Written 2026-12-18, before any binary was downloaded or any run made.
+Written 2026-12-18, before any binary was downloaded or any run made. Revised the same day, still before any data,
+after a review: pre-leg spill baseline, Linux GTT check, per-backend failure on Windows, `-fa on` for perplexity,
+Linux tuning record, smoke test (below).
 
 **Question.** On the same desktop and the same RX 9070 XT (gfx1201, 16 GB), with the same llama.cpp release,
 the same model files and the same flags, how do Windows and Linux compare, as shipped, for local LLM inference?
@@ -55,11 +57,19 @@ llama-bench -m <model> -dev <Vulkan0|ROCm0> -ngl 99 -fa 1 -p 512 -n 128 -d 0,819
 Then one perplexity run per model x backend:
 
 ```
-llama-perplexity -m <model> -dev <dev> -ngl 99 -fa 1 -c 512 --chunks 40 -f wiki.test.raw
+llama-perplexity -m <model> -dev <dev> -ngl 99 -fa on -c 512 --chunks 40 -f wiki.test.raw
 ```
 
-(Flag spellings are checked against the downloaded binaries' `--help` before any run; a renamed flag is recorded
-as a deviation, not silently changed.)
+(llama-bench has its own parser and takes `-fa 1`; perplexity uses the common parser, which takes `on|off|auto`.)
+
+**Smoke test before L1.** After download, each Linux binary runs once with exactly these arguments at tiny sizes
+(`-r 1`, `--chunks 2`, `-dev` included). The Windows binaries are the same commit, so a flag the smoke test rejects
+is fixed in both scripts and recorded as a pre-data deviation, never discovered on the Windows boot.
+
+**Tool gate before staging.** release.yml builds only `ggml-hip` in the win-rocm job and merges the tools in from
+the win-cpu zip. If the published win-rocm zip lacks `llama-bench.exe` or `llama-perplexity.exe`, the W-HIP arm uses
+the win-cpu zip's tools with the win-rocm zip's backend DLLs, recorded as a pre-data deviation. On Windows a backend
+with no tools is recorded as failed and the other backend still runs.
 
 **Asserts, each aborting the arm (a failed arm is recorded as a capability result, not retried with extra installs):**
 1. **No silent CPU fallback.** Both builds use `GGML_BACKEND_DL=ON`: if the GPU backend library fails to load, the
@@ -69,12 +79,14 @@ as a deviation, not silently changed.)
 2. **File identity.** Model, text and binary archive hashes match the values above before the leg starts.
 3. **No VRAM spill (Windows).** WDDM does not fail when VRAM runs out; it pages into shared system memory and runs
    slowly. `typeperf` logs `GPU Adapter Memory` Dedicated and Shared Usage every second. An arm whose Shared Usage
-   rises more than 512 MiB above its pre-arm baseline is flagged SPILLED, and every cell that arm feeds is reported
+   rises more than 512 MiB above the level before the leg's first arm is flagged SPILLED (a per-arm baseline would
+   miss an arm that starts already spilled), and every cell that arm feeds is reported
    as SPILLED instead of compared.
-   Linux logs `mem_info_gtt_used` for the same reason.
+   Linux logs `mem_info_gtt_used` and the same rule applies to GTT.
 
 **Recorded, not changed** (settings are Mark's to make): Linux kernel, Mesa, hip-runtime version, the
-libamdhip64 the HIP build actually resolves, `power1_cap` (330 W at writing), live sclk/mclk/power/temperature
+libamdhip64 the HIP build actually resolves, `power1_cap` (330 W at writing) with its default and maximum,
+`pp_od_clk_voltage`, whether a LACT or CoreCtrl tuning daemon is active, live sclk/mclk/power/temperature
 at 1 Hz, free VRAM and the GPU-holding processes at the start. Windows: OS build, GPU driver version, active power
 plan, hardware-accelerated GPU scheduling (registry, read-only), where `amdhip64*.dll` comes from, free VRAM from
 `--list-devices`. Mark records the Adrenalin version and confirms Performance Tuning is at defaults. The

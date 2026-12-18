@@ -77,9 +77,11 @@ function FindExe([string]$b, [string]$name) {
   $f = Get-ChildItem -Path $Bin[$b] -Recurse -Filter $name -ErrorAction SilentlyContinue | Select-Object -First 1
   if ($f) { return $f.FullName } else { return $null }
 }
+$Avail = @{}
 foreach ($b in 'vk', 'hip') {
   $exe = FindExe $b 'llama-bench.exe'
-  if (-not $exe) { Ev "ABORT no llama-bench.exe in the $b zip"; throw "no llama-bench in $b" }
+  $Avail[$b] = [bool]$exe
+  if (-not $exe) { Ev "BACKEND UNAVAILABLE $b : no llama-bench.exe in its zip (its arms will be recorded as failed)"; continue }
   RunTool $exe '--version' (Join-Path $Out "version_$b.txt") (Join-Path $Out "version_$b.err.txt") | Out-Null
   RunTool $exe '--help' (Join-Path $Out "help_bench_$b.txt") (Join-Path $Out "help_bench_$b.err.txt") | Out-Null
   $dlls = Get-ChildItem -Path $Bin[$b] -Recurse -Include 'amdhip64*.dll', 'ggml-*.dll' -ErrorAction SilentlyContinue
@@ -121,13 +123,15 @@ try {
       foreach ($b in 'vk', 'hip') {
         $tag = "${m}_${b}_p$pass"
         try {
+          if (-not $Avail[$b]) { Ev "ARM FAIL $tag backend unavailable"; continue }
           $dev = DevCheck $b $tag
           if (-not $dev) { Ev "ARM FAIL $tag device check (see devices_$tag.txt)"; continue }
           Ev "arm start $tag dev=$dev"
           $exe = FindExe $b 'llama-bench.exe'
           $a = '-m "' + $Models[$m] + '" -dev ' + $dev + ' -ngl 99 -fa 1 -p 512 -n 128 -d 0,8192 -r 5 -o jsonl'
           $rc = RunTool $exe $a (Join-Path $Out "bench_$tag.jsonl") (Join-Path $Out "bench_$tag.log")
-          if ($rc -ne 0) { Ev "ARM FAIL $tag rc=$rc"; continue }
+          if ($null -eq $rc) { Ev "  rc=unknown (PowerShell returned no exit code); judging by the rows" }
+          elseif ($rc -ne 0) { Ev "ARM FAIL $tag rc=$rc"; continue }
           if (AssertRows (Join-Path $Out "bench_$tag.jsonl") $b) { Ev "arm end $tag ok" } else { Ev "ARM FAIL $tag device assert" }
         } catch { Ev "ARM FAIL $tag exception $($_.Exception.Message)" }
       }
@@ -138,12 +142,13 @@ try {
     foreach ($b in 'vk', 'hip') {
       $tag = "${m}_${b}_ppl"
       try {
+        if (-not $Avail[$b]) { Ev "ARM FAIL $tag backend unavailable"; continue }
         $dev = DevCheck $b $tag
         if (-not $dev) { Ev "ARM FAIL $tag device check"; continue }
         $exe = FindExe $b 'llama-perplexity.exe'
         if (-not $exe) { Ev "ARM FAIL $tag no llama-perplexity.exe"; continue }
         Ev "arm start $tag dev=$dev"
-        $a = '-m "' + $Models[$m] + '" -dev ' + $dev + ' -ngl 99 -fa 1 -c 512 --chunks 40 -f "' + $Text + '"'
+        $a = '-m "' + $Models[$m] + '" -dev ' + $dev + ' -ngl 99 -fa on -c 512 --chunks 40 -f "' + $Text + '"'
         $rc = RunTool $exe $a (Join-Path $Out "ppl_$tag.out.txt") (Join-Path $Out "ppl_$tag.log")
         $ppl = Select-String -Path (Join-Path $Out "ppl_$tag.log"), (Join-Path $Out "ppl_$tag.out.txt") -Pattern 'Final estimate: PPL = [0-9.]+' |
                Select-Object -Last 1

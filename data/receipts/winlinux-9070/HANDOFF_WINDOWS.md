@@ -44,6 +44,9 @@ If it aborts outright (a hash mismatch), nothing was measured: note the message 
 
 ## Rules for a Claude Code session on Windows
 
+- Before Mark runs the script, check that it parses (this does not edit it):
+  `$e=$null; [System.Management.Automation.Language.Parser]::ParseFile('G:\apollo-wininf\run_windows.ps1',[ref]$null,[ref]$e) | Out-Null; $e`
+  Empty output means it parses. Any error: stop and tell Mark; do not fix it on Windows.
 - Read `run_windows.ps1`, the results and the logs; explain failures. Do not edit the script or rerun a leg:
   `results\W1` must come from one unattended run.
 - Write only under `apollo-wininf\`. No installs, no settings changes, no git pushes, no posts.
