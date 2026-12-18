@@ -79,8 +79,9 @@ Gemma 4's numerics, not yet tested.
 1. **Linux was tuned, Windows (as far as known) was not.** LACT (`/etc/lact/config.yaml`) sets `power_cap: 330.0`
    (default 304 W, max 374 W), power profile COMPUTE, performance level manual. Live logs: busy sclk median 3119 MHz,
    power median 328 W (pinned at the cap during prefill), junction max 80 C. Windows has no clock log, and Adrenalin's
-   tuning state was not recorded (the prereg asked Mark to confirm defaults; not yet done; the Windows install was
-   two days old). LACT here sets no clock or voltage offsets (`/etc/lact/config.yaml`, unchanged since 2026-10-01:
+   tuning was **stock**: Mark confirmed Adrenalin was at bone-stock values (2026-12-18, after the run). Mark set the
+   LACT cap on purpose, to mimic the extra power headroom he had used on this card under Windows, as an experiment he
+   never compared. LACT here sets no clock or voltage offsets (`/etc/lact/config.yaml`, unchanged since 2026-10-01:
    power cap, profile, performance level, fan curve, all power states enabled). The cap favours Linux in power-limited
    work (prompt processing), so the Windows Vulkan prompt deficit is an upper bound on the OS effect; it cannot
    explain Windows' HIP **decode** lead (see the opposite-sign argument above).

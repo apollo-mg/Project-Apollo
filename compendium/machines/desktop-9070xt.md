@@ -8,8 +8,9 @@ holds what was measured on the box. Line rules: `compendium/README.md`.
 
 - **The 9070 XT runs under LACT: 330 W power cap (default 304 W, max 374 W), COMPUTE power profile, manual
   performance level, no clock or voltage offsets.** `/etc/lact/config.yaml`, unchanged since 2026-10-01, so every 9070
-  receipt since then ran this way. Prefill sits at the cap (busy median 328 W, sclk median 3119 MHz). Record it in any
-  comparison against a stock system; do not change it (Mark's setting). (measured 2026-12-18;
+  receipt since then ran this way. Prefill sits at the cap (busy median 328 W, sclk median 3119 MHz). Mark set it to mimic
+  the extra power he used on this card under Windows. Record it in any comparison against a stock system (Windows
+  Adrenalin was confirmed stock on 2026-12-18); do not change it (Mark's setting). (measured 2026-12-18;
   `data/receipts/winlinux-9070/RESULT_WINLINUX_9070.md`)
 
 ## Windows vs Linux
