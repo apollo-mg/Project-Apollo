@@ -122,8 +122,8 @@ profile, so the cap (330 -> 304 W) and performance level (manual -> auto) are wh
   four cells (L3/tuned 0.973, 0.976, 0.976, 0.979) and 1.1-2.4% at 8K, every prefill cell lower, but each inside the
   3% band. **Mark's 26 W is worth about 2.5% of prompt speed on this card.**
 - **Q2 (decode flat on all four): holds.** L3/tuned 0.994-0.998 at depth 0; decode does not care about the cap.
-- **Q3: the cap explains about half of Windows' Vulkan prefill deficit at short context and none of it at long
-  context.** M2 Vulkan prompt, Windows vs stock-power Linux: 0.972 at depth 0 (vs 0.948 against tuned Linux), but
+- **Q3 (point estimates, each inside the band): the cap may account for about half of Windows' Vulkan prefill
+  deficit at short context and none of it at long context.** M2 Vulkan prompt, Windows vs stock-power Linux: 0.972 at depth 0 (vs 0.948 against tuned Linux), but
   **0.855 at 8K** (vs 0.845): the deep-context gap belongs to the AMD Windows Vulkan driver. Windows' ROCm decode lead
   is unchanged against stock Linux (M1 1.053, M2 1.098), as the opposite-sign argument predicted.
 - LACT restored or not is Mark's call; this leg changes no published cross-OS verdict.
