@@ -110,3 +110,20 @@ default profile): Mark's setting.
 - The `ROCM_KPACK_DEBUG=1` probe logged no kpack lines; whether rocBLAS kernels were loaded at all for the M1 probe
   is not known. The HIP arms ran, which is the result that matters.
 - Hash re-check of the 20 GB staged set on Windows took 3 minutes from the HDD; every file matched.
+
+## Addendum 3 result: Linux at the 304 W default (leg L3, post hoc)
+
+L3 ran 2026-12-18 19:55-20:00 UTC with LACT at automatic and the 304 W default cap; the driver kept the COMPUTE
+profile, so the cap (330 -> 304 W) and performance level (manual -> auto) are what changed. Live: busy sclk median
+3020 MHz (tuned 3119), power median 300 W (tuned 328). All 16 bench arms passed the device asserts.
+`analyze_l3.py`, `raw/analysis_L3.json`.
+
+- **Q1 (prefill falls beyond the band on >= 3 of 4 cells): FAILS, 0 of 4.** Prefill fell 2.1-2.7% at depth 0 on all
+  four cells (L3/tuned 0.973, 0.976, 0.976, 0.979) and 1.1-2.4% at 8K, every prefill cell lower, but each inside the
+  3% band. **Mark's 26 W is worth about 2.5% of prompt speed on this card.**
+- **Q2 (decode flat on all four): holds.** L3/tuned 0.994-0.998 at depth 0; decode does not care about the cap.
+- **Q3: the cap explains about half of Windows' Vulkan prefill deficit at short context and none of it at long
+  context.** M2 Vulkan prompt, Windows vs stock-power Linux: 0.972 at depth 0 (vs 0.948 against tuned Linux), but
+  **0.855 at 8K** (vs 0.845): the deep-context gap belongs to the AMD Windows Vulkan driver. Windows' ROCm decode lead
+  is unchanged against stock Linux (M1 1.053, M2 1.098), as the opposite-sign argument predicted.
+- LACT restored or not is Mark's call; this leg changes no published cross-OS verdict.
