@@ -168,7 +168,7 @@ def main():
     for m in MODELS:
         for b in BACKENDS:
             rows = {l: bench_rows(l, m, b) for l in legs}
-            spilled = [f'{l}:{t}' for l in legs for t, v in spills[l].items() if t.startswith(f'{m}_{b}_p') and v > SPILL_MIB]
+            spilled = [f'{l}:{t}' for l in legs for t, v in spills[l].items() if re.fullmatch(f'{m}_{b}_p[0-9]+', t) and v > SPILL_MIB]  # bench passes only; *_ppl arms feed no speed cell
             for depth in DEPTHS:
                 for name, n_prompt, n_gen in TESTS:
                     v = {l: median_ts(rows[l], n_prompt, n_gen, depth) for l in legs}
