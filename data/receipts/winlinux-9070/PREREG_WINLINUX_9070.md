@@ -165,3 +165,27 @@ Evidence in `raw/precheck/`. No leg has run; nothing below is a measurement of t
    moves PPL by percents. **Revised P5 rule:** cross-OS same-backend PPL agrees if |dPPL|/PPL <= max(0.5%, that
    model's Linux Vulkan-vs-ROCm gap, mean of L1 and L2). The original 0.5% verdict is reported beside it.
    The GPU-vs-CPU spread on Gemma 4 is exploratory and not followed up here.
+
+## Addendum 2 (2026-12-18, Mark's decision on the Windows ROCm libraries, before any leg)
+
+**Decision (Mark):** give the Windows HIP arm AMD's own ROCm 10.0 libraries, unpacked from AMD's official wheels
+on Linux and staged beside the binaries, with nothing installed on Windows. The script still records the
+as-shipped result first (HIP backend without them), then adds the folder to its own process PATH.
+
+- Wheels from `https://stable.repo.amd.com/rocm/core/whl-next/` (the index the llama.cpp release CI installs from,
+  `rocm[libraries]==10.0.0`). AMD's index publishes no hashes, so ours were recorded at download:
+  `rocm_sdk_libraries-10.0.0-py3-none-win_amd64.whl` 116,831,755 B `bfc7a1bd3b6050fb4d36d8ac2eea80d3afd70c5604a29142463d6cb890fc73bf`;
+  `rocm_sdk_device_gfx1201-10.0.0-py3-none-win_amd64.whl` 312,303,802 B `c6e4c5a0da941230bed975765e644597570081c9a41654d5a052c277167f4576`;
+  `rocm_sdk_core-10.0.0-py3-none-win_amd64.whl` 758,050,981 B `066195cb0f7df02e6009facb17652dd992d13fae44d87652e5ab928d5b4f0851`.
+  Every unpacked file matches its wheel's RECORD (467 + 626 files, 0 mismatches).
+- **The core wheel is not staged:** its `amdhip64_7.dll`, `rocm_kpack.dll` and `amd_comgr.dll` are byte-identical to
+  the three the llama.cpp zip already bundles (which load first, from the exe folder).
+- **DLL closure (PE import tables):** `hipblas.dll` -> `rocsolver.dll`, `rocblas.dll` -> `libhipblaslt.dll` ->
+  `origami.dll`, all in the libraries folder; everything else is the bundled HIP runtime or Windows/VC++ system DLLs.
+  Nothing unresolved.
+- **Kernel pack:** `rocblas.dll`, `rocsolver.dll` and `libhipblaslt.dll` look for `../.kpack/blas_lib_@GFXARCH@.kpack`
+  relative to their own folder, which the device wheel supplies; AMD's layout is kept unchanged. A one-off probe with
+  `ROCM_KPACK_DEBUG=1` (diagnostic, not data) logs the lookups on Windows.
+- **Version asymmetry, recorded not removed:** Windows HIP uses ROCm 10.0 libraries (the version the release was
+  built against); Linux HIP uses the distro's ROCm 10.2 (`/opt/rocm`), which is what a CachyOS user has. If a HIP
+  gap appears, running the Linux leg against AMD's Linux 10.0 wheels is the follow-up that separates version from OS.

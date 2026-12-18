@@ -23,7 +23,8 @@ it from Microsoft's site. The script checks for it and stops with this message i
 
 1. Linux: close Chrome and Discord. Claude runs leg L1 (~30-40 min).
 2. Linux: the files are already staged on the "Games 2TB" drive in `apollo-wininf\` (models, text, release zips,
-   `run_windows.ps1`, `MANIFEST.sha256`).
+   AMD's ROCm 10.0 libraries in `rocm\`, `run_windows.ps1`, `MANIFEST.sha256`). Nothing needs installing on Windows
+   for ROCm: the script points itself at `rocm\` (after first recording that HIP does not load without it).
 3. Reboot, F11, pick the Windows disk.
 4. Windows: open Adrenalin, note its version, and check Performance > Tuning is at defaults (a photo or screenshot
    is enough). Close browsers, chat apps and game launchers. Let Windows Update finish if it is busy.

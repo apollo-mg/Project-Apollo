@@ -1,7 +1,8 @@
 # run_windows.ps1 -- the Windows leg (W1) of PREREG_WINLINUX_9070.md.
 # Staged by stage_ntfs.sh into <drive>:\apollo-wininf\ together with the models, the text and the release zips.
 # Run from an ordinary (non-admin) PowerShell window, with browsers and chat apps closed:
-#   powershell -ExecutionPolicy Bypass -File <drive>:\apollo-wininf\run_windows.ps1 [-RocmBin <folder with hipblas.dll>]
+#   powershell -ExecutionPolicy Bypass -File <drive>:\apollo-wininf\run_windows.ps1
+# (uses the staged rocm\ folder for the HIP arms by default; -RocmBin <folder> overrides it)
 # (-ExecutionPolicy Bypass applies to this one process only; it changes no system setting.)
 # Unattended: about 30-40 minutes. Writes everything under results\W1\ as it goes.
 
@@ -131,12 +132,27 @@ if ($Avail['hip']) {
   $d0 = DevCheck 'hip' 'hip_as_shipped'
   Ev "HIP as shipped (no ROCm on PATH added): $(if ($d0) { 'device ' + $d0 } else { 'no device: backend did not load' })"
 }
+$defaultRocm = Join-Path $Root 'rocm\_rocm_sdk_libraries\bin'
+if (-not $RocmBin -and (Test-Path (Join-Path $defaultRocm 'hipblas.dll'))) { $RocmBin = $defaultRocm }
 if ($RocmBin) {
   if (-not (Test-Path (Join-Path $RocmBin 'hipblas.dll'))) { Ev "ABORT -RocmBin has no hipblas.dll: $RocmBin"; throw "bad RocmBin" }
   $env:PATH = "$RocmBin;$env:PATH"
   $vers = Get-ChildItem $RocmBin -Include 'hipblas*.dll', 'rocblas*.dll', 'amdhip64*.dll' -Recurse -ErrorAction SilentlyContinue |
           ForEach-Object { $_.Name + ' ' + $_.VersionInfo.FileVersion }
   Ev "RocmBin added to this process's PATH: $RocmBin | $($vers -join ', ')"
+  # Diagnostic only (not data): one short HIP run with AMD's kernel-pack loader logging, so a failure to find
+  # ../.kpack/blas_lib_gfx1201.kpack is visible in hip_kpack_probe.log.
+  if ($Avail['hip']) {
+    $d1 = DevCheck 'hip' 'hip_with_rocm'
+    Ev "HIP with ROCm libraries: $(if ($d1) { 'device ' + $d1 } else { 'no device: backend did not load' })"
+    if ($d1) {
+      $env:ROCM_KPACK_DEBUG = '1'
+      $a = '-m "' + $Models['M1'] + '" -dev ' + $d1 + ' -ngl 99 -fa 1 -p 512 -n 0 -r 1 -o jsonl'
+      $rc = RunTool (FindExe 'hip' 'llama-bench.exe') $a (Join-Path $Out 'hip_kpack_probe.jsonl') (Join-Path $Out 'hip_kpack_probe.log')
+      Remove-Item Env:ROCM_KPACK_DEBUG
+      Ev "kpack probe rc=$rc ($((Select-String -Path (Join-Path $Out 'hip_kpack_probe.log') -Pattern 'kpack:' -ErrorAction SilentlyContinue | Measure-Object).Count) kpack log lines)"
+    }
+  }
 }
 
 # ---------- GPU memory sampler (1 Hz): catches WDDM spill into shared memory ----------
