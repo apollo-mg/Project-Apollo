@@ -3,7 +3,7 @@
 # Writes everything under raw/<LEG>/ as it goes (one file per arm, synced after each).
 set -uo pipefail
 LEG=${1:?usage: run_linux.sh L1|L2}
-case "$LEG" in L1|L2) ;; *) echo "leg must be L1 or L2" >&2; exit 2 ;; esac
+case "$LEG" in L1|L2|L3) ;; *) echo "leg must be L1, L2 or L3 (L3: post hoc, Addendum 3)" >&2; exit 2 ;; esac
 HERE=$(cd "$(dirname "$0")" && pwd)
 BASE=${WININF_BASE:-/mnt/TG_2TB/AI/wininf-b13368}
 OUT="$HERE/raw/$LEG"
@@ -48,6 +48,14 @@ HW=$(ls -d "$CARD"/hwmon/hwmon* | head -1)
   echo "gpu_holding_processes:"
   for p in /proc/[0-9]*; do ls -l "$p/fd" 2>/dev/null | grep -q -E 'renderD|kfd' && echo "  $(cat "$p/comm" 2>/dev/null)"; done | sort | uniq -c
 } > "$OUT/env.txt" 2>&1
+
+# ---------- L3 guard (Addendum 3): only at LACT defaults ----------
+if [ "$LEG" = L3 ]; then
+  cap=$(( $(cat "$HW/power1_cap") / 1000000 )); dflt=$(( $(cat "$HW/power1_cap_default") / 1000000 )); lvl=$(cat "$CARD/power_dpm_force_performance_level")
+  if [ "$cap" != "$dflt" ] || [ "$lvl" != auto ]; then
+    echo "L3 needs LACT defaults: cap ${cap} W (default ${dflt} W), level ${lvl} (want auto)" | tee "$OUT/L3_GUARD_FAILED"; exit 3
+  fi
+fi
 
 # ---------- sampler (1 Hz), PID recorded at launch ----------
 sampler() {

@@ -189,3 +189,19 @@ as-shipped result first (HIP backend without them), then adds the folder to its 
 - **Version asymmetry, recorded not removed:** Windows HIP uses ROCm 10.0 libraries (the version the release was
   built against); Linux HIP uses the distro's ROCm 10.2 (`/opt/rocm`), which is what a CachyOS user has. If a HIP
   gap appears, running the Linux leg against AMD's Linux 10.0 wheels is the follow-up that separates version from OS.
+
+## Addendum 3 (2026-12-18, post hoc, exploratory; written before the leg)
+
+**Leg L3: Linux with LACT at defaults**, at Mark's request after the result: performance level automatic, power cap at
+the 304 W default, the driver's default profile. Same script, binaries, models and flags as L1/L2; the settings
+actually in force are read from sysfs into `raw/L3/env.txt`, and the leg does not start unless the cap reads 304 W
+and the level reads `auto`. Not part of the cross-OS verdicts. It answers Mark's own question from when he set LACT
+up (does the extra power do anything for inference?) and bounds how much of Windows' Vulkan prefill deficit the cap
+could explain.
+
+Compared per cell against mean(L1, L2) (the tuned Linux), with the same band max(3%, 2D).
+- **Q1 (prediction):** prompt 512 at depth 0 falls by more than the band on at least three of the four
+  model x backend cells; L1/L2 prefill sat at the 330 W cap (median 328 W).
+- **Q2 (prediction):** decode 128 at depth 0 stays within the band on all four cells (memory-bound).
+- **Q3 (reported, no prediction):** L3 vs W1 for Vulkan prefill on M2: how much of the 5.2% Windows deficit remains
+  once both systems run at stock power.
