@@ -1,0 +1,29 @@
+# The desktop: RX 9070 XT (gfx1201, 16 GB), CachyOS, with a Windows 11 disk
+
+The control-plane desktop. Linux (CachyOS) is the daily system; a separate Windows 11 disk (the Samsung 860 QVO
+freed from .194) is booted only through F11. What is served where is in `STATUS.md`; rules in `AGENTS.md`. This page
+holds what was measured on the box. Line rules: `compendium/README.md`.
+
+## Tuning: the Linux side is not stock
+
+- **The 9070 XT runs under LACT: 330 W power cap (default 304 W, max 374 W), COMPUTE power profile, manual
+  performance level, no clock or voltage offsets.** `/etc/lact/config.yaml`, unchanged since 2026-10-01, so every 9070
+  receipt since then ran this way. Prefill sits at the cap (busy median 328 W, sclk median 3119 MHz). Record it in any
+  comparison against a stock system; do not change it (Mark's setting). (measured 2026-12-18;
+  `data/receipts/winlinux-9070/RESULT_WINLINUX_9070.md`)
+
+## Windows vs Linux
+
+- **No OS wins across the board, and the backend matters more.** llama.cpp b13368 release binaries, same files:
+  ROCm decode on Windows (zip's 10.0 runtime) beat Linux (distro 10.2) by 4.7% (Gemma 4 12B Q4_K_M) and 9.6%
+  (gpt-oss-20b), prefill level; Vulkan on Windows (AMD driver) trailed Linux (RADV) on gpt-oss by 5.2% prefill and
+  3.5% decode. Decode moved opposite ways by backend, so the gaps sit in the driver/runtime stacks; OS and ROCm
+  version are not separated. (measured 2026-12-18; `data/receipts/winlinux-9070/RESULT_WINLINUX_9070.md`)
+- **llama.cpp's Windows ROCm zip does not load by itself:** `ggml-hip.dll` imports `hipblas.dll`, which the zip
+  omits by design (llama.cpp discussion #27047). AMD's `rocm_sdk_libraries` + `rocm_sdk_device_gfx1201` wheels
+  (10.0), unpacked into one folder and put on the process PATH, made every arm run; nothing installed. Every Windows
+  binary also needs the VC++ 2015-2022 x64 runtime. (measured 2026-12-18;
+  `data/receipts/winlinux-9070/PREREG_WINLINUX_9070.md` Addenda 1-2, `RESULT_WINLINUX_9070.md`)
+- **Windows reads the hardware clock as local time, so its timestamps ran five hours fast** after a Linux session
+  (Linux keeps the clock in UTC). Correct Windows-side timestamps before comparing them with Linux logs. (measured
+  2026-12-18; `data/receipts/winlinux-9070/RESULT_WINLINUX_9070.md`)

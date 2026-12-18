@@ -20,9 +20,10 @@ before you run on it, a model before you serve or score it, the measurement page
 |---|---|
 | `measurement.md` | lessons that changed a published number or came back more than once |
 | `machines/194.md` | the four-P100 test host |
+| `machines/desktop-9070xt.md` | the RX 9070 XT desktop (CachyOS + a Windows 11 disk) |
 | `models/qwen3.8-27b.md` | the 27B that anchors the scorecard and serves the daily |
 
-Wanted next: `machines/73.md`, `machines/desktop-9070xt.md`, `engines/` (llama.cpp upstream, buun, the sm_60 builds),
+Wanted next: `machines/73.md`, `engines/` (llama.cpp upstream, buun, the sm_60 builds),
 more model pages as models earn them.
 
 ## Line rules

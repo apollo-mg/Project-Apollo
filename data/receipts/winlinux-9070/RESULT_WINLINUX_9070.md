@@ -11,8 +11,14 @@ binaries on both systems; Gemma 4 12B IT Q4_K_M (M1, dense) and gpt-oss-20b UD-Q
   level on the dense one at depth 0.
 - **As shipped, Windows ROCm does not run at all:** the HIP backend fails to load without AMD's hipBLAS/rocBLAS,
   which the zip does not include (by design; Addendum 1). With AMD's ROCm 10.0 libraries beside it, it ran every arm.
-- **Two confounds favour Linux and are not removed** (below): Linux ran with LACT tuning (330 W cap vs the 304 W
-  default, COMPUTE profile), and Linux HIP used the distro's ROCm 10.2 libraries vs 10.0 on Windows.
+- **Two confounds, not removed, pointing different ways** (below): Linux ran with LACT tuning (330 W cap vs the
+  304 W default, COMPUTE profile), which favours Linux where power binds (prefill); and Linux HIP ran on the
+  distro's ROCm 10.2 runtime and libraries vs the zip's 10.0 runtime on Windows, direction unknown and **the
+  likeliest cause of Windows' HIP decode lead**. So the HIP decode cells compare *Windows + ROCm 10.0* against
+  *Linux + ROCm 10.2*; OS and runtime are not separated, by the same rule the prereg applies to Vulkan drivers.
+- **The OS itself is unlikely to be the story:** decode moved in opposite directions by backend (gpt-oss: Vulkan
+  Linux 200 vs Windows 193 t/s; ROCm Linux 155 vs Windows 170). Anything backend-agnostic, such as the OS scheduler
+  or power headroom, cannot produce both signs; the differences live in the driver and runtime stacks.
 
 ## The instrument held
 
@@ -20,6 +26,9 @@ binaries on both systems; Gemma 4 12B IT Q4_K_M (M1, dense) and gpt-oss-20b UD-Q
   ~13:58-14:06, L2 14:08-14:13: the whole bracket is 40 minutes.
 - All 48 bench arms (16 per leg) passed the device asserts: every JSONL row names the RX 9070 XT and the intended
   backend; no CPU fallback. All 12 perplexity arms ran.
+- Same configuration on every leg: every non-timing llama-bench field (build commit, threads, batch/ubatch, KV
+  types, flash attention, mmap, layers, split mode, ...) is identical across L1, W1 and L2 for every arm; the only
+  difference is the driver suffix in `gpu_info` ("(RADV GFX1201)" on Linux Vulkan).
 - **No spill on either side.** Largest bench-arm rise above the pre-leg baseline: Linux Vulkan 495 MiB GTT, Windows
   Vulkan 490 MiB shared, i.e. the same host-visible buffers the Vulkan backend allocates on both systems; HIP arms
   33 MiB (Linux) and 141-173 MiB (Windows). All below the 512 MiB rule, which turned out to sit close to Vulkan's
@@ -58,29 +67,37 @@ out-decodes it on Linux (M2 200 vs 155 t/s); on Windows ROCm narrows the M2 deco
   original 0.5% rule both M1 pairs fail.
 - **P6 (drift <= 3%): holds** (max 0.6%).
 
-**The M1 ROCm perplexity points at the library, not the OS.** Linux HIP is the odd one out on Gemma 4: 479.57,
-against Windows HIP 462.55, Windows Vulkan 461.01 and Linux Vulkan 464.47. gpt-oss on HIP is bit-identical across
-systems, so the HIP kernels themselves agree; what differs between the two HIP arms is the BLAS library underneath
-(Linux: distro ROCm 10.2 rocBLAS/hipBLAS; Windows: AMD's 10.0 wheels). Hypothesis, not yet tested.
+**On Gemma 4, Linux HIP sits apart from the other three GPU paths** (479.57, against Windows HIP 462.55, Windows
+Vulkan 461.01, Linux Vulkan 464.47), but agreement among GPU paths does not make them right: in the 5-chunk CPU
+reference (Addendum 1) Linux Vulkan sat about as far below the CPU as Linux HIP sat above it. gpt-oss on HIP is
+bit-identical across systems, so the HIP kernels agree where they are the whole story; what differs between the
+two HIP arms is the ROCm runtime and BLAS libraries (Linux 10.2, Windows 10.0). Hypothesis that the version moves
+Gemma 4's numerics, not yet tested.
 
 ## Confounds (recorded, not removed: settings are Mark's)
 
 1. **Linux was tuned, Windows (as far as known) was not.** LACT (`/etc/lact/config.yaml`) sets `power_cap: 330.0`
    (default 304 W, max 374 W), power profile COMPUTE, performance level manual. Live logs: busy sclk median 3119 MHz,
    power median 328 W (pinned at the cap during prefill), junction max 80 C. Windows has no clock log, and Adrenalin's
-   tuning state was not photographed. This favours Linux in power-limited work (prompt processing), so the Windows
-   Vulkan prompt deficit is an upper bound on the OS effect; it does not explain Windows' HIP **decode** lead, which is
-   memory-bound and ran with less power headroom.
-2. **ROCm library version:** Linux HIP resolved `/opt/rocm` 10.2 (hip-runtime-amd 10.2-1, rocblas 10.2-3,
-   hipblas 10.2-1.1); Windows used the zip's HIP runtime 10.0.3581 plus AMD's 10.0 rocBLAS 5.6 / hipBLAS 3.6.
+   tuning state was not recorded (the prereg asked Mark to confirm defaults; not yet done; the Windows install was
+   two days old). LACT here sets no clock or voltage offsets (`/etc/lact/config.yaml`, unchanged since 2026-10-01:
+   power cap, profile, performance level, fan curve, all power states enabled). The cap favours Linux in power-limited
+   work (prompt processing), so the Windows Vulkan prompt deficit is an upper bound on the OS effect; it cannot
+   explain Windows' HIP **decode** lead (see the opposite-sign argument above).
+2. **ROCm runtime and library version, direction unknown:** Linux HIP resolved `/opt/rocm` 10.2 (hip-runtime-amd
+   10.2-1, rocblas 10.2-3, hipblas 10.2-1.1); Windows used the zip's HIP runtime `amdhip64_7.dll` 10.0.3581 plus AMD's
+   10.0 rocBLAS 5.6 / hipBLAS 3.6. Decode is launch- and memory-bound, so the runtime is the leading candidate for the
+   HIP decode gap.
 3. **Different Vulkan drivers by construction:** RADV (Mesa 26.3.2) vs AMD proprietary (Adrenalin driver
    32.0.32031.5009, 2026-12-12). Same reported capabilities (KHR_coopmat_m1, int dot, bf16, fp8; RADV reports fp16 as
    `dot2`).
 4. **Windows ran on the Balanced power plan**, hardware GPU scheduling at its default.
 
-**Follow-ups that would separate these, each a 5-minute Linux-only leg:** (a) Linux with LACT at defaults (304 W,
-default profile); (b) Linux HIP against AMD's Linux ROCm 10.0 wheels (`LD_LIBRARY_PATH`), which tests both the decode
-lead and the Gemma perplexity outlier.
+**Follow-ups that would separate these, each a 5-minute Linux-only leg (exploratory, post hoc):** (a) Linux HIP
+through the Arch 10.1 runtime already on disk (`tools/rocm101arch.sh`): does the runtime version move decode? No
+download. (b) Linux HIP against AMD's Linux ROCm 10.0 wheels (`LD_LIBRARY_PATH`): matches Windows' versions exactly,
+testing both the decode gap and the Gemma 4 perplexity. Needs a download. (c) Linux with LACT at defaults (304 W,
+default profile): Mark's setting.
 
 ## Deviations and notes
 
