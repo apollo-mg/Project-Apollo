@@ -1,0 +1,71 @@
+{
+ "schema": "abstend-recipe/1",
+ "model_id": "nemochonk-nano-95b-a7b",
+ "model": {
+  "display": "NemoChonk-Nano-95B-A7B-Preview (Mistral 5 Nano Preview)",
+  "developer": "Mistral AI",
+  "arch": "MoE",
+  "total_b": 95,
+  "active_b": 7,
+  "lineage": null
+ },
+ "file": {
+  "repo": "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+  "revision": "5b23cecc099385045e5a93341377e3996b42a536",
+  "name": "NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf",
+  "sha256": "52fdf74c8b99e85edf99ba063331668c2001119cc6b1c3d505ac723499928115",
+  "store": "host:194:~/AI/Models/nemochonk",
+  "quant": "MXFP4",
+  "host_only": true
+ },
+ "host": "194",
+ "engine": {
+  "name": "llama.cpp",
+  "commit": "42d85ab2d",
+  "build": "static sm_60 gcc-13 +sm60-fp32-carveout-b13465",
+  "bin": "~/nemochonk/bin/llama-server",
+  "env": {
+   "CUDA_VISIBLE_DEVICES": "0,1,2,3",
+   "GGML_CUDA_ALLREDUCE": "internal"
+  },
+  "flags": "-ngl 99 -sm layer -c 20480 -ctk f16 -ctv f16 -np 1 -fit off",
+  "weights": "disk"
+ },
+ "modes": {
+  "greedy": {
+   "arm": "NCNG",
+   "thinking": true,
+   "max_tokens": 8192,
+   "timeout": 1800,
+   "template_kwargs": {
+    "reasoning_effort": "low"
+   },
+   "label": "low (greedy; the template has no off mode)",
+   "primary": true,
+   "note": "The chat template accepts only reasoning_effort low, high or max and raises on anything else, so the lowest-reasoning arm stands in for thinking-off; not comparable to thinking-off arms of other models."
+  },
+  "vendor": {
+   "arm": "NCNV",
+   "thinking": true,
+   "max_tokens": 16384,
+   "timeout": 3600,
+   "template_kwargs": {
+    "reasoning_effort": "high"
+   },
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "min_p": 0.005,
+    "presence_penalty": 0
+   },
+   "sampling_source": "model card (mistralai/NemoChonk-Nano-95B-A7B-Preview), Usage Guidelines: 'Recommended sampling: temperature=1.0, top_p=1.0 and min_p=0.005'; reasoning effort set explicitly to high (the card's default); top_k 0 = disabled (the card sets none), presence_penalty 0 (none given)",
+   "label": "high (vendor sampling)",
+   "primary": false
+  }
+ },
+ "instruments": [
+  "M1-v1"
+ ],
+ "history": "Scaffolded 2026-12-18 from ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF@5b23cecc (abstend.py scaffold --like qwen4-35b-a3b), filled by hand. Released by Mistral 2026-12-16; native precision MXFP4 (the card), and ggml-org's MXFP4 GGUF keeps the original MXFP4 experts. Architecture (params.json): 72 layers, 512 experts with 10 active, 16 query heads and 1 KV head, plus a sparse-attention indexer. llama.cpp b13465 (42d85ab2d) with the sm60 carve-out re-applied by hand after #34725 split common.cuh (tools/patches/sm60-fp32-carveout-b13465.patch); fetched straight to .194 (host_only), sha256 verified. The template has no reasoning-off mode, so both arms are thinking-on; AbstentionBench is omitted because thinking-on AbstentionBench needs Meta's two-phase protocol, not yet in the pipeline. MTP not used: on 4x P100 it slowed decode from 20.3 to 14.1-16.2 t/s (data/receipts/nemochonk-nano/NOTE_MTP_194.md), and speculative output never matches plain output. Pre-launch probe with these exact flags (same note): reasoning_effort in chat_template_kwargs renders [MODEL_SETTINGS]{\"reasoning_effort\": \"low\"} and low reasons about half as long as high on a factual item."
+}
