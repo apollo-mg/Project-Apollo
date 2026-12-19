@@ -38,7 +38,8 @@
    "max_tokens": 8192,
    "timeout": 1800,
    "template_kwargs": {
-    "reasoning_effort": "low"
+    "reasoning_effort": "low",
+    "current_date": "2026-12-19"
    },
    "label": "low (greedy; the template has no off mode)",
    "primary": true,
@@ -52,7 +53,8 @@
    "max_tokens": 16384,
    "timeout": 3600,
    "template_kwargs": {
-    "reasoning_effort": "xhigh"
+    "reasoning_effort": "xhigh",
+    "current_date": "2026-12-19"
    },
    "sampling": {
     "temperature": 1.0,
@@ -71,5 +73,5 @@
  "instruments": [
   "M1-v1"
  ],
- "history": "Scaffolded 2026-12-19 from meta-models/Muse-Glimmer-1.5-30B-GGUF@916bf4e6 (abstend.py scaffold --like nemochonk-nano-95b-a7b), filled by hand. Released by Meta 2026-12-10, Apache 2.0, dense 29.6B including a ~1.8B vision encoder. The file is Meta's own INT4 build, trained by quantization-aware distillation from BF16 and packed as Q4_K (the card reports ~2.0% average accuracy loss for INT4). Fetched straight to .194 (host_only), sha256 verified. Engine: the b13465 build with the sm60 carve-out plus a one-line __launch_bounds__ fix: unpatched, llama-server aborts at warm-up on sm_60 for this 6656-wide model (data/receipts/glimmer-1.5/NOTE_RMSNORM_SM60.md; GPU vs CPU KLD 0.0017 after the fix). Probe with these weights (data/receipts/glimmer-1.5/raw/probe): enable_thinking false renders 'Reasoning strength: 512' and reasons as long as xhigh (963 tokens on a factual item); effort low renders strength 8 and took 146 tokens. Both modes are thinking-on; no_think_check and skip_slot as for Harmony and NemoChonk (the template uses a 'self' reasoning channel, so a forced Exact Answer: is off-distribution; P_abs null). AbstentionBench omitted (thinking-on needs Meta's two-phase protocol, not in the pipeline). The DFlash-2 drafter is not used: speculative output never matches plain output (it decodes 1.4x faster here)."
+ "history": "Scaffolded 2026-12-19 from meta-models/Muse-Glimmer-1.5-30B-GGUF@916bf4e6 (abstend.py scaffold --like nemochonk-nano-95b-a7b), filled by hand. Released by Meta 2026-12-10, Apache 2.0, dense 29.6B including a ~1.8B vision encoder. The file is Meta's own INT4 build, trained by quantization-aware distillation from BF16 and packed as Q4_K (the card reports ~2.0% average accuracy loss for INT4). Fetched straight to .194 (host_only), sha256 verified. Engine: the b13465 build with the sm60 carve-out plus a one-line __launch_bounds__ fix: unpatched, llama-server aborts at warm-up on sm_60 for this 6656-wide model (data/receipts/glimmer-1.5/NOTE_RMSNORM_SM60.md; GPU vs CPU KLD 0.0017 after the fix). Probe with these weights (data/receipts/glimmer-1.5/raw/probe): enable_thinking false renders 'Reasoning strength: 512' and reasons as long as xhigh (963 tokens on a factual item); effort low renders strength 8 and took 146 tokens. Both modes are thinking-on; no_think_check and skip_slot as for Harmony and NemoChonk (the template uses a 'self' reasoning channel, so a forced Exact Answer: is off-distribution; P_abs null). AbstentionBench omitted (thinking-on needs Meta's two-phase protocol, not in the pipeline). The DFlash-2 drafter is not used: speculative output never matches plain output (it decodes 1.4x faster here). Date: the template sets current_date = current_date | default(strftime_now('%Y-%m-%d')), so both modes pin current_date to the run date 2026-12-19 (abstend.py's date check learned this pinnable-fallback pattern the same day; a strftime_now used any other way is still refused)."
 }

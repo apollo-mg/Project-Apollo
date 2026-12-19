@@ -136,7 +136,14 @@ def template_vars(gguf):
 
 def vars_in_template(t):
     m = re.search(r'set\s+date_string\s*=\s*"([^"]+)"', t)
-    return {v for v in DATE_VARS if v in t}, (m.group(1) if m else None)
+    found = {v for v in DATE_VARS if v in t}
+    # 2026-12-19 (Muse Glimmer 1.5): `set X = X | default(strftime_now(...) ...)` reads the clock only as the fallback of a
+    # variable a request can pass, so X is the date to pin; a strftime_now used any other way still cannot be pinned.
+    fallback, rest = set(), t
+    for mm in re.finditer(r"set\s+(\w+)\s*=\s*\1\s*\|\s*default\((?:[^()]|\([^()]*\))*\)", t):
+        if "strftime_now" in mm.group(0): fallback.add(mm.group(1)); rest = rest.replace(mm.group(0), "")
+    if fallback and "strftime_now" not in rest: found = (found - {"strftime_now"}) | fallback
+    return found, (m.group(1) if m else None)
 
 
 def template_vars_host(rc):
