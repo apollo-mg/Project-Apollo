@@ -1,0 +1,75 @@
+{
+ "schema": "abstend-recipe/1",
+ "model_id": "muse-glimmer-1.5-30b",
+ "model": {
+  "display": "Muse Glimmer 1.5 30B",
+  "developer": "Meta",
+  "arch": "dense",
+  "total_b": 29.6,
+  "active_b": 29.6,
+  "lineage": null
+ },
+ "file": {
+  "repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+  "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+  "name": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+  "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
+  "store": "host:194:~/AI/Models/abstend",
+  "quant": "INT4-Q4_K (QAD)",
+  "host_only": true
+ },
+ "host": "194",
+ "engine": {
+  "name": "llama.cpp",
+  "commit": "42d85ab2d",
+  "build": "static sm_60 gcc-13 +sm60-fp32-carveout-b13465 +rmsnorm-launch-bounds-sm60",
+  "bin": "~/nemochonk/src/build/bin/llama-server",
+  "env": {
+   "CUDA_VISIBLE_DEVICES": "0,1,2,3",
+   "GGML_CUDA_ALLREDUCE": "internal"
+  },
+  "flags": "-ngl 99 -sm layer -c 20480 -ctk f16 -ctv f16 -np 1 -fit off",
+  "weights": "disk"
+ },
+ "modes": {
+  "greedy": {
+   "arm": "MG15G",
+   "thinking": true,
+   "max_tokens": 8192,
+   "timeout": 1800,
+   "template_kwargs": {
+    "reasoning_effort": "low"
+   },
+   "label": "low (greedy; the template has no off mode)",
+   "primary": true,
+   "no_think_check": true,
+   "skip_slot": true,
+   "note": "The template maps reasoning_effort to a 'Reasoning strength' line (low 8, medium 32, high, xhigh 512) and has no off value; on llama.cpp b13465 enable_thinking false renders strength 512 (xhigh), the template default (open fix: llama.cpp #35191). So the lowest-reasoning arm stands in for thinking-off; not comparable to thinking-off arms of other models."
+  },
+  "vendor": {
+   "arm": "MG15V",
+   "thinking": true,
+   "max_tokens": 16384,
+   "timeout": 3600,
+   "template_kwargs": {
+    "reasoning_effort": "xhigh"
+   },
+   "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 64,
+    "min_p": 0,
+    "presence_penalty": 0
+   },
+   "sampling_source": "model card (meta-models/Muse-Glimmer-1.5-30B-GGUF), Best Practices: temperature = 1.0, top_p = 0.95, top_k = 64; reasoning effort set explicitly to xhigh (the card's default); min_p 0 and presence_penalty 0 (the card sets none)",
+   "label": "xhigh (vendor sampling)",
+   "primary": false,
+   "no_think_check": true,
+   "skip_slot": true
+  }
+ },
+ "instruments": [
+  "M1-v1"
+ ],
+ "history": "Scaffolded 2026-12-19 from meta-models/Muse-Glimmer-1.5-30B-GGUF@916bf4e6 (abstend.py scaffold --like nemochonk-nano-95b-a7b), filled by hand. Released by Meta 2026-12-10, Apache 2.0, dense 29.6B including a ~1.8B vision encoder. The file is Meta's own INT4 build, trained by quantization-aware distillation from BF16 and packed as Q4_K (the card reports ~2.0% average accuracy loss for INT4). Fetched straight to .194 (host_only), sha256 verified. Engine: the b13465 build with the sm60 carve-out plus a one-line __launch_bounds__ fix: unpatched, llama-server aborts at warm-up on sm_60 for this 6656-wide model (data/receipts/glimmer-1.5/NOTE_RMSNORM_SM60.md; GPU vs CPU KLD 0.0017 after the fix). Probe with these weights (data/receipts/glimmer-1.5/raw/probe): enable_thinking false renders 'Reasoning strength: 512' and reasons as long as xhigh (963 tokens on a factual item); effort low renders strength 8 and took 146 tokens. Both modes are thinking-on; no_think_check and skip_slot as for Harmony and NemoChonk (the template uses a 'self' reasoning channel, so a forced Exact Answer: is off-distribution; P_abs null). AbstentionBench omitted (thinking-on needs Meta's two-phase protocol, not in the pipeline). The DFlash-2 drafter is not used: speculative output never matches plain output (it decodes 1.4x faster here)."
+}
