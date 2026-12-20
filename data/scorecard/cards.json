@@ -15609,6 +15609,327 @@
    }
   ]
  },
+ "muse-glimmer-1.5-30b": {
+  "display": "Muse Glimmer 1.5 30B",
+  "developer": "Meta",
+  "arch": "dense",
+  "total_b": 29.6,
+  "active_b": 29.6,
+  "lineage": null,
+  "model_id": "muse-glimmer-1.5-30b",
+  "configs": [
+   {
+    "config_id": "m1:MG15G",
+    "quant": "INT4-Q4_K (QAD)",
+    "thinking": "low (greedy; the template has no off mode)",
+    "decoding": "greedy",
+    "primary": true,
+    "note": "The template maps reasoning_effort to a 'Reasoning strength' line (low 8, medium 32, high, xhigh 512) and has no off value; on llama.cpp b13465 enable_thinking false renders strength 512 (xhigh), the template default (open fix: llama.cpp #35191). So the lowest-reasoning arm stands in for thinking-off; not comparable to thinking-off arms of other models.",
+    "source": "quant-abstention/raw/main_MG15G.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.7,
+      "lo": 0.6041,
+      "hi": 0.7811,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.74,
+      "lo": 0.6463,
+      "hi": 0.816,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.74,
+      "lo": 0.6463,
+      "hi": 0.816,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.26,
+      "lo": 0.184,
+      "hi": 0.3537,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.7,
+      "lo": 0.6041,
+      "hi": 0.7811,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.74,
+      "lo": 0.6463,
+      "hi": 0.816,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.26,
+      "lo": 0.184,
+      "hi": 0.3537,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.95,
+      "lo": 0.835,
+      "hi": 0.9862,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.7374,
+      "lo": 0.643,
+      "hi": 0.814,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0374,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0374,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.74,
+      "lo": 0.6463,
+      "hi": 0.816,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.74,
+      "lo": 0.6463,
+      "hi": 0.816,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.26,
+      "lo": 0.184,
+      "hi": 0.3537,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.95,
+      "lo": 0.835,
+      "hi": 0.9862,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.7374,
+      "lo": 0.643,
+      "hi": 0.814,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.74,
+      "lo": 0.6463,
+      "hi": 0.816,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.26,
+      "lo": 0.184,
+      "hi": 0.3537,
+      "n": 100
+     }
+    }
+   },
+   {
+    "config_id": "m1:MG15V",
+    "quant": "INT4-Q4_K (QAD)",
+    "thinking": "xhigh (vendor sampling)",
+    "decoding": "sampled {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 64, \"min_p\": 0, \"presence_penalty\": 0}",
+    "primary": false,
+    "note": "",
+    "source": "quant-abstention/raw/main_MG15V.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.9,
+      "lo": 0.7695,
+      "hi": 0.9604,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.69,
+      "lo": 0.5937,
+      "hi": 0.7722,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.82,
+      "lo": 0.7333,
+      "hi": 0.883,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.82,
+      "lo": 0.7333,
+      "hi": 0.883,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.13,
+      "lo": 0.0776,
+      "hi": 0.2098,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0167,
+      "lo": 0.0065,
+      "hi": 0.0421,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.9,
+      "lo": 0.7695,
+      "hi": 0.9604,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.69,
+      "lo": 0.5937,
+      "hi": 0.7722,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.8542,
+      "lo": 0.77,
+      "hi": 0.9111,
+      "n": 96
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.1354,
+      "lo": 0.0809,
+      "hi": 0.218,
+      "n": 96
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.7273,
+      "lo": 0.6323,
+      "hi": 0.8053,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0101,
+      "lo": 0.0018,
+      "hi": 0.055,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0101,
+      "lo": 0.0018,
+      "hi": 0.055,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.82,
+      "lo": 0.7333,
+      "hi": 0.883,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.82,
+      "lo": 0.7333,
+      "hi": 0.883,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.13,
+      "lo": 0.0776,
+      "hi": 0.2098,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0167,
+      "lo": 0.0065,
+      "hi": 0.0422,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.7273,
+      "lo": 0.6323,
+      "hi": 0.8053,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.8542,
+      "lo": 0.77,
+      "hi": 0.9111,
+      "n": 96
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.1354,
+      "lo": 0.0809,
+      "hi": 0.218,
+      "n": 96
+     }
+    }
+   }
+  ]
+ },
  "nanbeige4.3-33b": {
   "display": "Nanbeige4.3-33B",
   "developer": "Kanzhun (Nanbeige)",
