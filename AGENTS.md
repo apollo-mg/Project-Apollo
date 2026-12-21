@@ -39,6 +39,11 @@ owner and the only person who approves anything in the "ask first" list. These r
 - **Preregister before data.**
   - Write the `PREREG_*.md` with its prior-art line (`tools/ledger_precheck.py`) and commit it before the first run.
   - A prereg is never rewritten after data. Changes are appended as dated deviations or addenda.
+- **Never get a pass by weakening a check.** When a guard, test, grader or launch check fails (a recipe or sha256
+  mismatch, a KV-type check, the IRC rules hash, `pytest tests/`, `tools/test_hearth_ping_wait.py`), fix the cause, or
+  stop and say which check failed and why. Do not delete, loosen or skip it, and do not edit a test to match the output,
+  unless Mark asked for that change in your own session. (Adapted from the agent skills in Anthropic's Rattle repo,
+  2026-12-21.)
 - **Abstend runs go through the pipeline.** Each model has a recipe in `data/scorecard/recipes/`. `data/scorecard/abstend.py`
   writes the prereg and the run chain, and refuses to launch without a committed prereg. `pytest tests/` (about 2 s,
   no GPU) must pass.

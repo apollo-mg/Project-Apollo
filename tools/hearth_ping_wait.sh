@@ -16,13 +16,13 @@ off="$mount.ping.offsets"
 [ -d "$mount/channels" ] || { echo "no mount at $mount" >&2; exit 2; }
 # Rules tamper check (IRC_RULES.md, adopted 2026-12-21): the canonical file must match the sha256 in Apollo's committed
 # CHANGELOG.md (newest entry first). Any process running as Mark could edit the file; a mismatch stops the watcher (5).
+# A missing file is a mismatch too: until 12-21 it skipped the check, and deleting the file also empties the import that
+# loads the rules into every Claude session (found by tools/test_hearth_ping_wait.py).
 rules=${HEARTH_RULES:-$HOME/.config/hearth/IRC_RULES.md}; repo=$(cd "$(dirname "$0")/.." && pwd)
-if [ -f "$rules" ]; then
-  want=$(git -C "$repo" show HEAD:CHANGELOG.md 2>/dev/null | grep -o -E "IRC_RULES\.md sha256 [0-9a-f]{64}" | head -1 | awk '{print $3}')
-  got=$(sha256sum "$rules" | cut -d' ' -f1)
-  if [ -z "$want" ] || [ "$got" != "$want" ]; then
-    echo "IRC RULES MISMATCH: $rules is sha256 $got; Apollo CHANGELOG.md says ${want:-nothing}. Stop and tell Mark."; exit 5; fi
-fi
+want=$(git -C "$repo" show HEAD:CHANGELOG.md 2>/dev/null | grep -o -E "IRC_RULES\.md sha256 [0-9a-f]{64}" | head -1 | awk '{print $3}')
+got=$(sha256sum "$rules" 2>/dev/null | cut -d' ' -f1)
+if [ -z "$want" ] || [ "$got" != "$want" ]; then
+  echo "IRC RULES MISMATCH: $rules is ${got:+sha256 }${got:-missing}; Apollo CHANGELOG.md says ${want:-nothing}. Stop and tell Mark."; exit 5; fi
 declare -A seen
 if [ -f "$off" ]; then while read -r n f; do seen["$f"]=$n; done < "$off"
 else for f in "$mount"/channels/*.log "$mount"/users/*.log; do [ -f "$f" ] && seen["$f"]=$(wc -l < "$f"); done; fi
