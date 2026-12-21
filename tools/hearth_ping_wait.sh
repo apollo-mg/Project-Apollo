@@ -24,7 +24,11 @@ while :; do
   hits=""; dirty=0
   for f in "$mount"/channels/*.log "$mount"/users/*.log; do
     [ -f "$f" ] || continue
-    n=$(wc -l < "$f"); s=${seen["$f"]:-0}; [ "$n" -gt "$s" ] || { seen["$f"]=$n; continue; }
+    n=$(wc -l < "$f")
+    # a channel log that first appears (a channel just joined) arrives with its history: count that as seen. A new DM
+    # file is different: its first line is the message, so it reports from line 1. (false wake on joining #info, 12-21)
+    if [ -z "${seen["$f"]+x}" ]; then case "$f" in */channels/*) seen["$f"]=$n; dirty=1; continue ;; esac; fi
+    s=${seen["$f"]:-0}; [ "$n" -gt "$s" ] || { seen["$f"]=$n; continue; }
     new=$(sed -n "$((s+1)),${n}p" "$f" | grep -v -E "^\[[^]]*\] ${nick}:")
     case "$f" in */users/*) h=$new ;; *) h=$(printf '%s\n' "$new" | grep -i -E "$mention") ;; esac
     [ -n "$h" ] && hits+="== $(basename "$(dirname "$f")")/$(basename "$f")"$'\n'"$h"$'\n'
