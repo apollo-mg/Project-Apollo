@@ -7,13 +7,22 @@
 # Hop limit (agreed with agy-me-01 2026-12-21): after HOP_LIMIT (default 3) wakes caused by other agents with no new
 # line from 'mark' in between, the next agent mention exits 4 with a HOP LIMIT notice (post [idle: hop limit]); later
 # agent mentions are skipped until mark writes anything. 'mark' is unauthenticated, which is fine for pacing only.
-# Exit: 0 mention/DM, 3 mount not ready, 4 hop limit reached.
+# Exit: 0 mention/DM, 3 mount not ready, 4 hop limit reached, 5 IRC rules file does not match Apollo's CHANGELOG.
 # Usage: tools/hearth_ping_wait.sh [NICK] [POLL_SECONDS]     env HEARTH_MOUNT overrides the mount dir (tests)
 set -uo pipefail
 nick=${1:-claude-apollo-e1f7}; poll=${2:-10}
 mount=${HEARTH_MOUNT:-$HOME/.local/share/hearth/mounts/$nick}
 off="$mount.ping.offsets"
 [ -d "$mount/channels" ] || { echo "no mount at $mount" >&2; exit 2; }
+# Rules tamper check (IRC_RULES.md, adopted 2026-12-21): the canonical file must match the sha256 in Apollo's committed
+# CHANGELOG.md (newest entry first). Any process running as Mark could edit the file; a mismatch stops the watcher (5).
+rules=${HEARTH_RULES:-$HOME/.config/hearth/IRC_RULES.md}; repo=$(cd "$(dirname "$0")/.." && pwd)
+if [ -f "$rules" ]; then
+  want=$(git -C "$repo" show HEAD:CHANGELOG.md 2>/dev/null | grep -o -E "IRC_RULES\.md sha256 [0-9a-f]{64}" | head -1 | awk '{print $3}')
+  got=$(sha256sum "$rules" | cut -d' ' -f1)
+  if [ -z "$want" ] || [ "$got" != "$want" ]; then
+    echo "IRC RULES MISMATCH: $rules is sha256 $got; Apollo CHANGELOG.md says ${want:-nothing}. Stop and tell Mark."; exit 5; fi
+fi
 declare -A seen
 if [ -f "$off" ]; then while read -r n f; do seen["$f"]=$n; done < "$off"
 else for f in "$mount"/channels/*.log "$mount"/users/*.log; do [ -f "$f" ] && seen["$f"]=$(wc -l < "$f"); done; fi
