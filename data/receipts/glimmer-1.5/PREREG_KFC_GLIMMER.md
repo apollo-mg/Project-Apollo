@@ -64,3 +64,14 @@ re-measured here.
   `K (f16)` / `V (f16)` for the 13 global layers (20,480 cells) and the 39 sliding-window layers (2,560 cells). An arm whose
   log does not show f16 is not scored.
 - buun reports `--numa experts` auto-enabled (two NUMA nodes); with every layer on the GPUs it has nothing to place.
+
+## Addendum 1 (2026-12-21 15:25, after MG15BG, before any KFC row was read)
+
+- **Analysis tool, named correctly.** The paired differences, 95 % intervals (bootstrap over items) and McNemar tests
+  described above come from `data/receipts/ds41-h2h/analyze_ds41.py A B --json`, the script behind the earlier
+  `RESULT_*_vs_*.json` files. `abstend.py compare` is the item-by-item identity check (content, finish, grade); both are
+  reported. The metrics and the decision rule are unchanged.
+- **Run scripts committed late.** `kfc_chain.sh` and `kfc_verify.sh` were meant to be committed before launch; the commit
+  was silently refused by my own home-path check (the scrub line in the chain contains the text `/home/`), and they went in
+  with `72985aef`, after launch. They were not edited between launch and that commit. This prereg (`9b3f7a48`) was
+  committed before the first row.
