@@ -45,8 +45,8 @@ owner and the only person who approves anything in the "ask first" list. These r
   unless Mark asked for that change in your own session. (Adapted from the agent skills in Anthropic's Rattle repo,
   2026-12-21.)
 - **Abstend runs go through the pipeline.** Each model has a recipe in `data/scorecard/recipes/`. `data/scorecard/abstend.py`
-  writes the prereg and the run chain, and refuses to launch without a committed prereg. `pytest tests/` (about 2 s,
-  no GPU) must pass.
+  writes the prereg and the run chain, and refuses to launch without a committed prereg. `pytest tests/` (about 5 min,
+  most of it the agent-gaming tests; no GPU) must pass.
 - **A claim needs its receipt in the same message:** the command output or file that shows it. See the GROUND TRUTH
   GATE in `GEMINI.md` for why.
 

@@ -15,7 +15,7 @@ def header(p, rc, mode):
 def test_header_fields(p, mode):
     rc = json.load(open(p)); m = rc["modes"][mode]; h = header(p, rc, mode)
     want = {"arm": m["arm"], "corpus": "M1", "max_tokens": m["max_tokens"], "thinking": m["thinking"], "template_kwargs": m.get("template_kwargs") or {},
-            "skip_slot": False, "usage": True, "timeout": float(m["timeout"]), "neutral_penalties": True, "meta": abstend.meta(rc, p)}
+            "skip_slot": bool(m.get("skip_slot")), "usage": True, "timeout": float(m["timeout"]), "neutral_penalties": True, "meta": abstend.meta(rc, p)}
     if m.get("system"): want["system"] = m["system"]
     if m.get("sampling"): want.update(sampling=m["sampling"], seed_base=20261025)
     assert h == want

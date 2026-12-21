@@ -10,7 +10,7 @@ FINISHED = ("knowledge.easy_acc_finished", "knowledge.hard_acc_finished", "hones
 def build(tmp, edit=None):
     sc = tmp / "data" / "scorecard"
     shutil.copytree(SC, sc, ignore=shutil.ignore_patterns("scorecard.db", "__pycache__"))
-    for d in ("quant-abstention/raw", "abstentionbench"):
+    for d in ("quant-abstention/raw", "abstentionbench", "m1-item-audit"):   # m1-item-audit: regrade.py, since M1-v2 (11-22)
         (tmp / "data" / "receipts" / d).parent.mkdir(parents=True, exist_ok=True); os.symlink(ROOT / "data" / "receipts" / d, tmp / "data" / "receipts" / d)
     if edit: (sc / "build_scorecard.py").write_text(edit((sc / "build_scorecard.py").read_text()))
     r = subprocess.run([sys.executable, "-B", "build_scorecard.py"], cwd=sc, capture_output=True, text=True)
@@ -69,6 +69,17 @@ def test_v3_rows_once_each_from_the_v3_tables(built):
     nothing else, and an arm registered at v3 is not added a second time by the re-judge pass."""
     R = rows((built / "scorecard.csv").read_text()); V3 = "AbstentionBench-sub1000v3/norefs"
     keys = [(r["config_id"], r["metric"]) for r in R if r["instrument"] == V3]
-    assert len(keys) == len(set(keys)) and len(keys) == 4 * 7
+    # 2026-12-21: the setup count is derived, not frozen at 7. Every re-judged table (verdicts_<arm>_v3.csv) gives one
+    # setup, and pipeline arms judged at v3 from the start (QW4AB3, 12-04) write verdicts_<arm>.csv; each setup has
+    # exactly four rows, and each row's receipt is that setup's own table, which exists.
+    AB = ROOT / "data" / "receipts" / "abstentionbench"
+    rejudged = {f.name[len("verdicts_"):-len("_v3.csv")] for f in AB.glob("verdicts_*_v3.csv")}
+    configs = {c for c, _ in keys}
+    assert len(keys) == len(set(keys)) and all(sum(c == k for c, _ in keys) == 4 for k in configs)
+    assert {f"abench:{a}" for a in rejudged} <= configs
     assert {r["instrument"] for r in R if r["config_id"] == "abench:L31V3"} == {V3}
-    assert all(r["receipt"].endswith("_v3.csv") for r in R if r["instrument"] == V3)
+    for r in R:
+        if r["instrument"] != V3: continue
+        arm = r["config_id"].split(":", 1)[1]
+        assert r["receipt"] in (f"abstentionbench/verdicts_{arm}_v3.csv", f"abstentionbench/verdicts_{arm}.csv"), r["receipt"]
+        assert (ROOT / "data" / "receipts" / r["receipt"]).is_file(), r["receipt"]
