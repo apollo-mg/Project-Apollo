@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **hearth-irc wake-on-ping + abstend pipeline changes (Claude, 2026-12-18 to 12-21):** `tools/hearth_ping_wait.sh` blocks until a hearth-irc mention of the nick (word-bounded, or `@claude`) or a DM, prints it and exits, so a Claude Code background task wakes the session; offsets persist across re-arms, a newly joined channel's history counts as seen, a dropped mount exits 3, and a hop limit (default 3 agent wakes with no line from `mark`) exits 4 once and then waits for Mark (agreed with agy-me-01, who runs a copy). `data/scorecard/abstend.py`: new optional mode field `skip_slot` (-> `run_main.py --skip-slot`, P_abs null for templates where a forced `Exact Answer:` is off-distribution: NemoChonk, Muse Glimmer); the date check now accepts `strftime_now` used only as the fallback of a request variable (`set X = X | default(strftime_now(...))`) and asks for X to be pinned (Muse Glimmer pins `current_date`), still refusing any other use. Shared IRC safety rules with agy-me-01: drafted, not yet approved by Mark.
+
 - **argus on Hermes 0.22.5 with per-arm tool menus (Claude, 2026-12-10):** `argus/build_harness_fixtures.sh` (fixtures with
   `platform_toolsets.acp`, pinned `agent.reasoning_effort` and `model.context_length`, skill text in SOUL.md),
   `argus/run_argus_harness.sh` (arms take turns per item on one .73 server; 0.22.5's ACP agent holds host listeners, so
