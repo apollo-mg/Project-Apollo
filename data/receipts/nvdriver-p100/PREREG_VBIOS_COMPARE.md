@@ -29,3 +29,20 @@ the images.
 
 Four boards of one model and one VBIOS version. vbios-lab does not derive GP100's memory strap selection (its README),
 so HBM configuration is out of scope. A sysfs read can fail with the driver bound; then the card is reported unread.
+
+## Addendum 1 (2026-12-21, before any dump or read on either host): add .73's two cards and a fuse classification
+
+Mark's go (12-21): "sounds worth doing". `dump_vbios_194.sh` becomes `dump_vbios.sh`, which finds the NVIDIA cards
+itself (vendor 0x10de, display class) so it runs unchanged on .73; dumps are named `<host>-<bdf>.rom`.
+
+- **New, `fuse_classify.py`** (as root, stock driver loaded, read-only BAR0 as `fuse_compare.py` did on .194): reads the
+  eight fuse words that separated .194's cards and classifies each card by a rule **frozen here from
+  `raw/fuse_filtered_194.txt`** (checked by script: same eight offsets, both patterns): FIRST (83:00.0's values) ->
+  predicted to come up under `gp100-all`; SECOND (02/03/82's values) -> predicted to fail the ACR load; anything else
+  -> NEW, no prediction. The rule is not edited to fit a new card.
+- **P4:** each .73 card is recorded as FIRST, SECOND or NEW, with its prediction, before anyone runs `gp100-all` on .73.
+  This is the out-of-sample test of a pattern found on four cards and checked against the same four.
+- **P5 (VBIOS):** .73's images compare to .194's 83:00.0 as P2 predicts for .194's own cards: identical BIT 'P'
+  tables, init scripts and falcon ucode table, unless the cards carry a different VBIOS version (then reported as such).
+- **On .73:** stop the wake proxy on the desktop first so no request lands mid-read, run the two scripts, start it again.
+  .73 stays on the stock driver throughout.
