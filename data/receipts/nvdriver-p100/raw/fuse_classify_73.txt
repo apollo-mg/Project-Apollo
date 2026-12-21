@@ -1,0 +1,12 @@
+# .73 (ai-p100-sli), 2026-12-21 ~16:10 EST, run by Mark: sudo bash dump_vbios.sh && sudo python3 -I fuse_classify.py
+# (wake proxy stopped on the desktop for the read; stock NVIDIA driver 580.178.04 loaded, daily llama-server idle)
+ai-p100-sli 0000:01:00.0: no rom file
+ai-p100-sli 0000:02:00.0: no rom file
+ai-p100-sli: 2 NVIDIA display device(s)
+00000000:01:00.0, Tesla P100-PCIE-16GB, 86.00.4D.00.01, H400.0201.00.08
+00000000:02:00.0, Tesla P100-PCIE-16GB, 86.00.4D.00.01, H400.0201.00.08
+ai-p100-sli: 2 NVIDIA display device(s)
+  0000:01:00.0: boot0 130000a1 / 130a1000  words 1 2 2 2 0 0 1 0  FIRST pattern -> predicted to come up under gp100-all
+  0000:02:00.0: boot0 130000a1 / 130a1000  words 2 5 6 5 1 1 0 1  SECOND pattern -> predicted to fail the ACR load under gp100-all
+# why no rom file (read-only check afterwards): sysfs resource line 7 (BAR 6, expansion ROM) is 0 0 0 on both cards,
+# lspci lists no Expansion ROM: the Z370 board firmware assigned no ROM BAR, so the kernel exposes no rom attribute.
