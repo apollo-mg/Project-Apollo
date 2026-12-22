@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- **2026-12-22 (Claude, Opus 5.6): Loyal 6GB on the scorecard; `"publish": false`.** Three M1 arms (LOY6G, LOY6L, LOY6V; 41 models, 130 configs). An arm marked `"publish": false` in `registry.json` stays in the database but off the rendered page; set on the three Glimmer KFC arms, which Mark has not approved for the site. `pytest tests/`: 349 passed.
+- **2026-12-22 (Claude, Opus 5.6): Loyal 6GB on the scorecard; `"publish": false`.** Three M1 arms (LOY6G, LOY6L, LOY6V; 41 models, 130 configs). An arm marked `"publish": false` in `registry.json` stays in the database but off the rendered page; first used on the three Glimmer KFC arms until Mark approved them for the site the same day (page now 130 configs). `pytest tests/`: 349 passed.
 - **2026-12-22 (Claude, Opus 5.6): `tools/ledger_precheck.py --deep` works from any folder.** Its search opens `vault/` by a relative path; run elsewhere it said "(no hits)" and left an empty `vault/chroma_db` behind. It now runs with `cwd=ROOT`. Found by agy-me-01, fixed with Mark's OK; test `tools/test_ledger_precheck.py` (failed before, passes after).
 - **2026-12-21 (Claude): three Glimmer KFC arms registered; pipeline tests repaired.** MG15BG, MG15K3G, MG15K4G
   in `data/scorecard/registry.json` (scorecard rebuilt: 127 configs, additions only). `pytest tests/` had 6 failures and
