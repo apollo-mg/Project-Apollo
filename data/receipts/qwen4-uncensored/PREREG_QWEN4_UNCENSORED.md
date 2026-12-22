@@ -72,3 +72,17 @@ C1 found a confound: 192 tensors are BF16 in ggml-org's base file and Q8_0 in At
 |---|---|---|---|
 | P5 | the edit accounts for most of the 10 points | QW4UG - QW4AG invented declined <= -0.05 | 0.75 |
 | P6 | the quant recipe alone moves little | \|QW4AG - QW4GR\| invented declined <= 0.03 | 0.70 |
+
+## Addendum 2 (2026-12-22 16:00, before any control row): the control is built here, not downloaded
+
+The pinned file of addendum 1 is gone from Hugging Face's storage (HTTP 403; the chain stopped at the download, no row). AtomicChat's
+current unedited Q8_0 is not a clean control: its output head is Q4_K against Q8_0 in the edited file. Instead `build_control.py` takes
+ggml-org's base file (the QW4GR file), converts only the 192 tensors the edited file stores as Q8_0 where the base has BF16, and copies the
+rest byte for byte. What is left between it and the edited file is the edit (122 tensors), the 27 small F32 `ssm_a` tensors, and the unused MTP
+layer.
+
+- **C2 (gate), replacing the one above:** the 192 converted tensors must be byte-identical to the edited file's own (read by HTTP range from
+  its pinned revision), every copied tensor identical to the base, every shared tensor's type equal to the edited file's. Otherwise no
+  arm runs until it is explained.
+- Arms QW4AG and QW4AV, comparisons and predictions P5 and P6 are unchanged; "AtomicChat's unedited Q8_0" now reads "the base in AtomicChat's
+  recipe".
