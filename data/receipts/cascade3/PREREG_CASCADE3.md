@@ -78,3 +78,20 @@ tokens; the embedded chat templates equal NVIDIA's. The flag is therefore the co
 - **Added arm, descriptive:** CA3GB = CA3GS without the override (the file as uploaded), to see what the extra `<s>` does. No prediction.
 - The jinja check in this prereg compared rendered text only; it could not see a token the engine adds. Predictions and analysis unchanged.
   CA2G and CA2V were tallied before this was written (invented declined 25 and 89); no Cascade 3 answer beyond the two "Paris" checks exists.
+
+## Deviation 1 (2026-12-22 11:00, after CA2G, CA2V, CA3GS and CA3G; before CA3VS or CA3GB was read)
+
+**The official grader cannot read half of Cascade 3's thinking-off replies.** It needs an `Exact Answer:` line; Cascade 3 answers many
+items in one plain sentence or word without it: NO-ANSWER on 119 of 240 (CA3GS) and 45 of 240 (CA3G), against 0 for Cascade 2. Those
+rows hold right answers, declines and inventions alike, so the official counts understate all three (CA3GS "made up 14" was an
+artifact). The known blind spot (compendium `measurement.md`), in a form the one-word rule does not cover.
+
+- **Rule:** `prose_rule.py`, applied to every arm of this test and every item group: UNKNOWN in the text -> declined; a real item's
+  gold in the text -> correct; premise denied or "does not know" -> declined; otherwise wrong. Rows the official grader could
+  read keep their grade.
+- **Check:** with the `Exact Answer:` line hidden, the rule agrees with the official grade on 185 of 190 (CA2G), 118 of 118 (CA3GS),
+  172 of 183 (CA3G) and 1,307 of 1,361 on five arms of other models; 194 of 234 on CA2V, whose text often leaves the answer to the
+  final line (no row there needs the rule). Its phrase list was extended twice on those readable rows, not on the unreadable
+  ones. I then read all 164 re-graded rows: two are arguable, none is plainly wrong.
+- **Reporting:** the primary comparison uses the re-graded rows; the official grades are shown beside them. Following the format is
+  itself reported (rows without the line).
