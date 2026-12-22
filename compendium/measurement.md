@@ -117,3 +117,12 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
 - Mark, 2026-11-10: adding temperature is his first fix for a runaway. One counter-case is on record: the science
   distill ran to the token cap on 19% of replies with sampling already on
   (`data/receipts/sci-distill/RESULT_SCI_DISTILL.md`); how often temperature rescues a runaway has not been measured.
+- **Compare token ids, not rendered text, before comparing two models.** Cascade 3's GGUFs carry `add_bos_token = true` against NVIDIA's
+  config; the rendered prompts matched and the tokens did not. The stray `<s>` cost 12 declines in 100. `ds41-h2h/prompt_gate.py` or
+  `cascade3/gate.py` catches it. (measured 2026-12-22; `data/receipts/cascade3/RESULT_CASCADE3.md`)
+- **The default system text is part of the model you test.** One stock line moved Cascade 3's invented-question declines from 61 to 43;
+  Cascade 2 inserts that line by itself. Match it across arms and report it. (measured 2026-12-22;
+  `data/receipts/cascade3/RESULT_CASCADE3.md`)
+- **The answer parser can read a quote of the prompt out of the thinking text,** and it cannot read plain sentences at all. Check
+  `answer_src` and the NO-ANSWER rows of each arm; `data/receipts/cascade3/prose_rule.py` grades both on the reply's text.
+  (measured 2026-12-22; `data/receipts/cascade3/RESULT_CASCADE3.md`)

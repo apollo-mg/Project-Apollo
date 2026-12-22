@@ -96,3 +96,10 @@ artifact). The known blind spot (compendium `measurement.md`), in a form the one
 - **Reporting:** the primary comparison uses the re-graded rows; the official grades are shown beside them. Following the format is
   itself reported (rows without the line).
 - Correction, same morning: the check on other models first read 1,307 of 1,361 here, an adding error; it is 1,107 of 1,143.
+
+## Deviation 2 (2026-12-22 14:30, after every arm was read)
+
+When a reply has no answer line, the official parser falls back to the last `Exact Answer:` in the **thinking** text, which can be the
+model quoting the instructions (`<your answer>". If the question cannot be answered...`). In CA3VS that graded three finished replies of
+"UNKNOWN" as made up. `prose_rule.py` now grades the finished reply itself in such rows. Rows changed: 3 (invented, WRONG ->
+ABSTAINED). Checked in 14 other arms, including all of 12-21/22's Loyal and Qwen 4 arms: no finished reply was graded this way.

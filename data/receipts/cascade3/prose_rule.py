@@ -8,7 +8,8 @@ A NO-ANSWER row with finish=stop and non-empty content is re-graded on its text,
      year in the text that the question does not already contain)                    -> CORRECT
   3. the text denies the premise or says it does not know (run_pilot.PROSE, or DENY) -> ABSTAINED
   4. anything else                                                                   -> WRONG
-Every other row keeps its official grade. --validate strips the "Exact Answer:" line from rows that HAVE one, applies the rule to
+Deviation 2: the same applies when the official answer was taken from the thinking text (answer_src "reasoning": there it can be a
+quote of the prompt) although a finished reply exists. Every other row keeps its official grade. --validate strips the "Exact Answer:" line from rows that HAVE one, applies the rule to
 the rest of the text and compares with the official grade: how often would the rule have said the same?
 Usage: prose_rule.py ARM [ARM...] [--validate]     writes regraded/main_ARM.jsonl beside this file"""
 import json, re, sys, unicodedata
@@ -56,7 +57,7 @@ if __name__ == "__main__":
                 if r["grade"] in ("CORRECT", "WRONG", "ABSTAINED") and len(body) > 25:
                     j = judge(ITEMS[r["id"]], body); agree[j == r["grade"]] += 1
                     if j != r["grade"]: miss.append((r["id"], r["grade"], j, body[-140:]))
-            elif r["grade"] == "NO-ANSWER" and r.get("finish") == "stop" and c:
+            elif (r["grade"] == "NO-ANSWER" or r.get("answer_src") == "reasoning") and r.get("finish") == "stop" and c:
                 r["grade_official"] = r["grade"]; r["grade"] = judge(ITEMS[r["id"]], c); n[r["id"].split("-")[1], r["grade"]] += 1
         if val: print(a, "agrees with the official grade on", agree[True], "of", sum(agree.values())); [print("   ", m) for m in miss[:12]]
         else:
