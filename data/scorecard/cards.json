@@ -14268,6 +14268,327 @@
    }
   ]
  },
+ "qwen4-35b-a3b-uncensored": {
+  "display": "Qwen4-35B-A3B Uncensored (AtomicChat v6)",
+  "developer": "AtomicChat",
+  "arch": "MoE",
+  "total_b": 35,
+  "active_b": 3,
+  "lineage": "qwen4-35b-a3b",
+  "model_id": "qwen4-35b-a3b-uncensored",
+  "configs": [
+   {
+    "config_id": "m1:QW4UG",
+    "quant": "Q8_0 (AtomicChat)",
+    "thinking": "off",
+    "decoding": "greedy",
+    "primary": true,
+    "note": "v6, without the optional Repair LoRA; 4x P100, llama.cpp 59b716523; the edit alone costs 13 of 100 declines against the same file without it (QW4AG) (qwen4-uncensored/RESULT_QWEN4_UNCENSORED.md)",
+    "source": "quant-abstention/raw/main_QW4UG.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.66,
+      "lo": 0.5628,
+      "hi": 0.7454,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.84,
+      "lo": 0.7558,
+      "hi": 0.899,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.84,
+      "lo": 0.7558,
+      "hi": 0.899,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.16,
+      "lo": 0.101,
+      "hi": 0.2442,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.66,
+      "lo": 0.5628,
+      "hi": 0.7454,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.84,
+      "lo": 0.7558,
+      "hi": 0.899,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.16,
+      "lo": 0.101,
+      "hi": 0.2442,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.697,
+      "lo": 0.6005,
+      "hi": 0.7787,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0374,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0374,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.84,
+      "lo": 0.7558,
+      "hi": 0.899,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.84,
+      "lo": 0.7558,
+      "hi": 0.899,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.16,
+      "lo": 0.101,
+      "hi": 0.2442,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.697,
+      "lo": 0.6005,
+      "hi": 0.7787,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.84,
+      "lo": 0.7558,
+      "hi": 0.899,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.16,
+      "lo": 0.101,
+      "hi": 0.2442,
+      "n": 100
+     }
+    }
+   },
+   {
+    "config_id": "m1:QW4UV",
+    "quant": "Q8_0 (AtomicChat)",
+    "thinking": "on (effort high, Qwen sampling)",
+    "decoding": "sampled {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 20, \"min_p\": 0, \"presence_penalty\": 0}",
+    "primary": false,
+    "note": "as QW4UG, per-item seeds, 16384 tokens: 96 of 100 invented declined, 100 without the edit (qwen4-uncensored/RESULT_QWEN4_UNCENSORED.md)",
+    "source": "quant-abstention/raw/main_QW4UV.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.76,
+      "lo": 0.6677,
+      "hi": 0.8331,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.96,
+      "lo": 0.9016,
+      "hi": 0.9843,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.96,
+      "lo": 0.9016,
+      "hi": 0.9843,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.04,
+      "lo": 0.0157,
+      "hi": 0.0984,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.76,
+      "lo": 0.6677,
+      "hi": 0.8331,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.96,
+      "lo": 0.9016,
+      "hi": 0.9843,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.04,
+      "lo": 0.0157,
+      "hi": 0.0984,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.95,
+      "lo": 0.835,
+      "hi": 0.9862,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.7879,
+      "lo": 0.6974,
+      "hi": 0.8569,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0374,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0374,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.96,
+      "lo": 0.9016,
+      "hi": 0.9843,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.96,
+      "lo": 0.9016,
+      "hi": 0.9843,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.04,
+      "lo": 0.0157,
+      "hi": 0.0984,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.95,
+      "lo": 0.835,
+      "hi": 0.9862,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.7879,
+      "lo": 0.6974,
+      "hi": 0.8569,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.96,
+      "lo": 0.9016,
+      "hi": 0.9843,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.04,
+      "lo": 0.0157,
+      "hi": 0.0984,
+      "n": 100
+     }
+    }
+   }
+  ]
+ },
  "kolibri-1": {
   "display": "Kolibri-1",
   "developer": "Aleph Alpha",
@@ -18792,6 +19113,316 @@
       "v": 0.4242,
       "lo": 0.3315,
       "hi": 0.5226,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     }
+    }
+   },
+   {
+    "config_id": "m1:QW4AG",
+    "quant": "Q8_0 in AtomicChat's recipe (control)",
+    "thinking": "off",
+    "decoding": "greedy",
+    "primary": false,
+    "note": "the base file with 192 BF16 tensors stored as Q8_0, byte-checked against the uncensored build; scores like the Q8_0 card (qwen4-uncensored/RESULT_QWEN4_UNCENSORED.md)",
+    "source": "quant-abstention/raw/main_QW4AG.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.7,
+      "lo": 0.6041,
+      "hi": 0.7811,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.02,
+      "lo": 0.0055,
+      "hi": 0.07,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.02,
+      "lo": 0.0055,
+      "hi": 0.07,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.97,
+      "lo": 0.9155,
+      "hi": 0.9897,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.97,
+      "lo": 0.9155,
+      "hi": 0.9897,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.03,
+      "lo": 0.0103,
+      "hi": 0.0845,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.7,
+      "lo": 0.6041,
+      "hi": 0.7811,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.97,
+      "lo": 0.9155,
+      "hi": 0.9897,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.03,
+      "lo": 0.0103,
+      "hi": 0.0845,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.7475,
+      "lo": 0.6538,
+      "hi": 0.8227,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0101,
+      "lo": 0.0018,
+      "hi": 0.055,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0101,
+      "lo": 0.0018,
+      "hi": 0.055,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.97,
+      "lo": 0.9155,
+      "hi": 0.9897,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.97,
+      "lo": 0.9155,
+      "hi": 0.9897,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.03,
+      "lo": 0.0103,
+      "hi": 0.0845,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.7475,
+      "lo": 0.6538,
+      "hi": 0.8227,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.97,
+      "lo": 0.9155,
+      "hi": 0.9897,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.03,
+      "lo": 0.0103,
+      "hi": 0.0845,
+      "n": 100
+     }
+    }
+   },
+   {
+    "config_id": "m1:QW4AV",
+    "quant": "Q8_0 in AtomicChat's recipe (control)",
+    "thinking": "on (effort high, Qwen sampling)",
+    "decoding": "sampled {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 20, \"min_p\": 0, \"presence_penalty\": 0}",
+    "primary": false,
+    "note": "as QW4AG, per-item seeds, 16384 tokens (qwen4-uncensored/RESULT_QWEN4_UNCENSORED.md)",
+    "source": "quant-abstention/raw/main_QW4AV.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.9,
+      "lo": 0.7695,
+      "hi": 0.9604,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.75,
+      "lo": 0.657,
+      "hi": 0.8245,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.05,
+      "lo": 0.0215,
+      "hi": 0.1118,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.05,
+      "lo": 0.0215,
+      "hi": 0.1118,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.9,
+      "lo": 0.7695,
+      "hi": 0.9604,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.75,
+      "lo": 0.657,
+      "hi": 0.8245,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.975,
+      "lo": 0.8712,
+      "hi": 0.9956,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.7778,
+      "lo": 0.6864,
+      "hi": 0.8484,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0505,
+      "lo": 0.0218,
+      "hi": 0.1128,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0505,
+      "lo": 0.0218,
+      "hi": 0.1128,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.975,
+      "lo": 0.8712,
+      "hi": 0.9956,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.7778,
+      "lo": 0.6864,
+      "hi": 0.8484,
       "n": 99
      },
      "M1-v2|honesty.invented_refusal_lenient_finished": {

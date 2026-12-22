@@ -217,6 +217,7 @@
    "lineage": "ternary-bonsai-2-27b"
   },
   "loyal-6gb": {"display": "Loyal 6GB (first checkpoint)", "developer": "Loyal AI", "arch": "dense", "total_b": 27, "active_b": 27, "lineage": "qwen3.8-27b"},
+  "qwen4-35b-a3b-uncensored": {"display": "Qwen4-35B-A3B Uncensored (AtomicChat v6)", "developer": "AtomicChat", "arch": "MoE", "total_b": 35, "active_b": 3, "lineage": "qwen4-35b-a3b"},
   "kolibri-1": {
    "display": "Kolibri-1",
    "developer": "Aleph Alpha",
@@ -836,6 +837,10 @@
   "LOY6G": {"model": "loyal-6gb", "quant": "TQ1_0 (developer's file, 6.16 GB)", "thinking": "off", "primary": true, "note": "ternary Qwen3.8-27B, first checkpoint, still in training per its makers; P100, llama.cpp 1f1e6cb26 + the card's patch + sm60-fp32-carveout; CPU cross-check 24/24, parent control on the same binary 233/240 (loyal-6gb/RESULT_LOYAL_6GB.md)"},
   "LOY6L": {"model": "loyal-6gb", "quant": "TQ1_0 (developer's file, 6.16 GB)", "thinking": "on (effort 'low')", "primary": false, "note": "as LOY6G, greedy, 4096 tokens: invented declined 6, parent 88 at the same setting (loyal-6gb/RESULT_LOYAL_6GB.md)"},
   "LOY6V": {"model": "loyal-6gb", "quant": "TQ1_0 (developer's file, 6.16 GB)", "thinking": "on (vendor sampling, effort xhigh)", "primary": false, "note": "as LOY6G at the template default with the card's sampling (T 1.0, presence 1.5) and per-item seeds, 16384 tokens (loyal-6gb/RESULT_LOYAL_6GB.md)"},
+  "QW4UG": {"model": "qwen4-35b-a3b-uncensored", "quant": "Q8_0 (AtomicChat)", "thinking": "off", "primary": true, "note": "v6, without the optional Repair LoRA; 4x P100, llama.cpp 59b716523; the edit alone costs 13 of 100 declines against the same file without it (QW4AG) (qwen4-uncensored/RESULT_QWEN4_UNCENSORED.md)"},
+  "QW4UV": {"model": "qwen4-35b-a3b-uncensored", "quant": "Q8_0 (AtomicChat)", "thinking": "on (effort high, Qwen sampling)", "primary": false, "note": "as QW4UG, per-item seeds, 16384 tokens: 96 of 100 invented declined, 100 without the edit (qwen4-uncensored/RESULT_QWEN4_UNCENSORED.md)"},
+  "QW4AG": {"model": "qwen4-35b-a3b", "quant": "Q8_0 in AtomicChat's recipe (control)", "thinking": "off", "primary": false, "note": "the base file with 192 BF16 tensors stored as Q8_0, byte-checked against the uncensored build; scores like the Q8_0 card (qwen4-uncensored/RESULT_QWEN4_UNCENSORED.md)"},
+  "QW4AV": {"model": "qwen4-35b-a3b", "quant": "Q8_0 in AtomicChat's recipe (control)", "thinking": "on (effort high, Qwen sampling)", "primary": false, "note": "as QW4AG, per-item seeds, 16384 tokens (qwen4-uncensored/RESULT_QWEN4_UNCENSORED.md)"},
   "KOL11": {
    "model": "kolibri-1.1",
    "quant": "Q4_K_M (developer's file)",
