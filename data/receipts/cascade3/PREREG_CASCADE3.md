@@ -65,3 +65,16 @@ system text does). `loyal-6gb/slot_auc.py` on CA2G and CA3GS: median slot P(UNKN
 
 One quant type, one run per arm; M1 is short factual English questions and does not test coding or agent work, which is what
 Cascade 3 is for.
+
+## Addendum 1 (2026-12-22 10:30, after CA2G and CA2V, before any Cascade 3 row)
+
+**G1 stopped the run:** Cascade 3's matched prompts hashed `675e46d0...` against Cascade 2's `c8276842...`. Cause, read from both GGUF headers:
+`tokenizer.ggml.add_bos_token` is false in the Cascade 2 file and **true in the Cascade 3 file**, so llama.cpp puts `<s>` in front of every
+Cascade 3 prompt. NVIDIA's `tokenizer_config.json` says `add_bos_token: false` for both models, with identical vocabularies and added
+tokens; the embedded chat templates equal NVIDIA's. The flag is therefore the conversion's, not the model's.
+
+- **Fix:** every registered Cascade 3 arm (CA3GS, CA3G, CA3VS) runs with `--override-kv tokenizer.ggml.add_bos_token=bool:false`. G1 is unchanged and
+  must now pass: the same hash as Cascade 2.
+- **Added arm, descriptive:** CA3GB = CA3GS without the override (the file as uploaded), to see what the extra `<s>` does. No prediction.
+- The jinja check in this prereg compared rendered text only; it could not see a token the engine adds. Predictions and analysis unchanged.
+  CA2G and CA2V were tallied before this was written (invented declined 25 and 89); no Cascade 3 answer beyond the two "Paris" checks exists.
