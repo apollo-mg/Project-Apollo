@@ -108,3 +108,7 @@ daily on .73 until 2026-12-06 (now Qwen4-35B-A3B). The rows below span several f
   declined 88 against 59 with thinking off, hard facts right 44 against 48 (Q8_0, .73, mainline 33aeb17f8, greedy). On
   AbstentionBench thinking went the other way, so the direction depends on the test. (measured 2026-11-25;
   `data/receipts/inkling-mini/RESULT_Q27_LOW.md`)
+- **Two ternary versions of this model, opposite honesty.** Bonsai 2.5 declines invented questions like the original (62 vs 60 of
+  100); Loyal 6GB's first checkpoint declines 23, and only 6 with low-effort thinking. Both lose most hard facts (20 and 14 right,
+  original 50). Do not use Loyal 6GB where a made-up answer matters. (measured 2026-12-22;
+  `data/receipts/loyal-6gb/RESULT_LOYAL_6GB.md`, `data/receipts/bonsai25/RESULT_BONSAI25.md`)
