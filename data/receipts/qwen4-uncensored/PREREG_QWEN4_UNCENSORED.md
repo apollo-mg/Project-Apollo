@@ -55,3 +55,20 @@ mean slot probability of UNKNOWN on invented items.
 One uncensored build (v6 at Q8_0), one run per arm; thinking off is one greedy pass, thinking on is one seeded pass. M1 is
 short factual English questions; nothing here measures harmful requests, and none are sent. "Declined" means the model
 said it does not know, not that it refused on policy grounds.
+
+## Addendum 1 (2026-12-22 evening, after RESULT_QWEN4_UNCENSORED.md, before the control's file or any of its rows existed)
+
+C1 found a confound: 192 tensors are BF16 in ggml-org's base file and Q8_0 in AtomicChat's edited one. Mark's go (12-22, in session): "Yep" to the
+38 GB download. **Control: AtomicChat's own unedited Q8_0,** `AtomicChat/Qwen4-35B-A3B-GGUF@4055a2e9`
+`Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf` (38,232,744,032 B, sha256 `d2723a46...`; the edited file is 192 bytes larger).
+
+- **Shard 2** (the n-gram table) is taken from the edited download already on .194; C1 showed that table byte-identical to ggml-org's original.
+- **C2 (gate):** `compare_tensors.py`, control against edited file: every tensor the same type; the tensors that differ in content are the
+  edit. If any type differs, the control is not clean and that is reported instead of a clean attribution.
+- **Arms:** QW4AG (as QW4UG) and QW4AV (as QW4UV), same binary, flags, seeds; prompt hash must equal `78ff2da9...`.
+- **Primary: QW4UG vs QW4AG** (invented declined, made up) = the edit alone. **QW4AG vs QW4GR** = the recipe alone. Same for the thinking arms.
+
+| # | claim | rule | confidence |
+|---|---|---|---|
+| P5 | the edit accounts for most of the 10 points | QW4UG - QW4AG invented declined <= -0.05 | 0.75 |
+| P6 | the quant recipe alone moves little | \|QW4AG - QW4GR\| invented declined <= 0.03 | 0.70 |
