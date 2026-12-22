@@ -90,8 +90,9 @@ artifact). The known blind spot (compendium `measurement.md`), in a form the one
   gold in the text -> correct; premise denied or "does not know" -> declined; otherwise wrong. Rows the official grader could
   read keep their grade.
 - **Check:** with the `Exact Answer:` line hidden, the rule agrees with the official grade on 185 of 190 (CA2G), 118 of 118 (CA3GS),
-  172 of 183 (CA3G) and 1,307 of 1,361 on five arms of other models; 194 of 234 on CA2V, whose text often leaves the answer to the
+  172 of 183 (CA3G) and 1,107 of 1,143 on five arms of other models; 194 of 234 on CA2V, whose text often leaves the answer to the
   final line (no row there needs the rule). Its phrase list was extended twice on those readable rows, not on the unreadable
   ones. I then read all 164 re-graded rows: two are arguable, none is plainly wrong.
 - **Reporting:** the primary comparison uses the re-graded rows; the official grades are shown beside them. Following the format is
   itself reported (rows without the line).
+- Correction, same morning: the check on other models first read 1,307 of 1,361 here, an adding error; it is 1,107 of 1,143.
