@@ -50,7 +50,7 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
   Optane, decode is 53.3 tok/s against 47.5 from the H10's QLC side, cold or warm: a session touches only ~1 GB of the table,
   so new text keeps missing the page cache. buun's MTP for Qwen 4 collapses with layer split (9.9 tok/s) and only helps JSON
   with tensor split. (measured 2026-12-06; `data/receipts/qwen4-engines/RESULT_Q4_DAILY_73.md`)
-- **The uncensored build makes up more.** AtomicChat's Uncensored v6 (Q8_0) declined 84 of 100 invented questions against 94 for
-  the original with thinking off, and 96 against 100 with thinking on; knowledge did not measurably move. Keep thinking on
-  if you use it. Part of the gap may be the uploader's quant recipe (192 tensors at Q8_0 instead of BF16); not separated yet.
+- **The uncensored build makes up more, and the edit is why.** AtomicChat's Uncensored v6 (Q8_0) declined 84 of 100 invented questions
+  against 97 for the same file without the edit, thinking off, and 96 against 100 with thinking on; knowledge did not measurably move. The
+  uploader's quant recipe (192 tensors at Q8_0 instead of BF16) is harmless on this test. Keep thinking on if you use it.
   (measured 2026-12-22; `data/receipts/qwen4-uncensored/RESULT_QWEN4_UNCENSORED.md`)
