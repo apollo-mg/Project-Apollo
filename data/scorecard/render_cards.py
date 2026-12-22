@@ -15,12 +15,15 @@ RECEIPT = {
     "reflection-beam-1.0": REPO + "quant-abstention/RESULT_BEAM.md", "recursive-flint": REPO + "quant-abstention/RESULT_FLINT.md",
     "ornith-1.5-122b": REPO + "quant-abstention/RESULT_ORNITH.md", "sage-a1.5": REPO + "quant-abstention/RESULT_SAGE.md",
     "qwen3.6-35b-a3b": REPO + "quant-abstention/RESULT_SAGE.md", "qwen3.5-9b": REPO + "sci-distill/RESULT_SCI_DISTILL.md", "dsv4p-qwen3.5-9b": REPO + "sci-distill/RESULT_SCI_DISTILL.md", "nanbeige4.3-33b": REPO + "quant-abstention/RESULT_NANBEIGE.md",
-    "ternary-bonsai-2-27b": REPO + "quant-abstention/RESULT_MAIN.md", "ternary-bonsai-2.5-27b": REPO + "bonsai25/RESULT_BONSAI25.md", "kolibri-1": REPO + "kolibri11/RESULT_KOLIBRI11.md", "kolibri-1.1": REPO + "kolibri11/RESULT_KOLIBRI11.md", "tess-4.5-26b-a3b": REPO + "tess45/RESULT_TESS45.md", "granite-4.1-3b": TREE + "idk-lora", "granite-4.2-3b": TREE + "idk-lora",
+    "ternary-bonsai-2-27b": REPO + "quant-abstention/RESULT_MAIN.md", "ternary-bonsai-2.5-27b": REPO + "bonsai25/RESULT_BONSAI25.md", "loyal-6gb": REPO + "loyal-6gb/RESULT_LOYAL_6GB.md", "kolibri-1": REPO + "kolibri11/RESULT_KOLIBRI11.md", "kolibri-1.1": REPO + "kolibri11/RESULT_KOLIBRI11.md", "tess-4.5-26b-a3b": REPO + "tess45/RESULT_TESS45.md", "granite-4.1-3b": TREE + "idk-lora", "granite-4.2-3b": TREE + "idk-lora",
     "qwen4-35b-a3b": REPO + "abstend/qwen4-35b-a3b/RESULT_qwen4-35b-a3b.md",
     "qwen3.5-4b": REPO + "dr-tulu2/RESULT_DR_TULU2.md", "dr-tulu2-4b": REPO + "dr-tulu2/RESULT_DR_TULU2.md",
     "phi-4-mini": TREE + "idk-lora", "llama-3.1-8b-instruct": REPO + "abstentionbench/RESULT_ABSTENTIONBENCH.md",
 }
 cards = json.load(open(HERE / "cards.json"))
+# 2026-12-22: arms marked "publish": false in registry.json stay in the database and off the page until Mark approves them
+HOLD = {f"m1:{a}" for a, v in json.load(open(HERE / "registry.json"))["m1_arms"].items() if v.get("publish") is False}
+for c in cards.values(): c["configs"] = [x for x in c["configs"] if x["config_id"] not in HOLD]
 for k, c in cards.items():
     c["receipt"] = RECEIPT.get(k) or (REPO + c["configs"][0]["source"])
 data = json.dumps({"cards": cards, "built": datetime.date.today().isoformat(), "repo": REPO}, separators=(",", ":"))
