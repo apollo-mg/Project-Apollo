@@ -113,7 +113,7 @@ for it in items:
     seen.add(src)
     print('  ' + src)
     if len(seen) >= {a.k}: break
-"""], capture_output=True, text=True, timeout=300)
+"""], capture_output=True, text=True, timeout=300, cwd=ROOT)   # its vault/ paths are relative
             out = "\n".join(l for l in (r.stdout or "").splitlines() if l.strip())
             if out:
                 print(out); found = True
