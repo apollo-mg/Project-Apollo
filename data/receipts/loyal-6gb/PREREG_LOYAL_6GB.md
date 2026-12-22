@@ -57,3 +57,12 @@ L2 sits at 0.5 on purpose: Bonsai 2 lost caution and Bonsai 2.5 regained it.
 
 First checkpoint of a model its makers are still training. M1 does not test what the card advertises (instructions, tools), so
 nothing here contradicts those scores. One run per arm. Speeds come from servers running side by side.
+
+## Addendum 1 (2026-12-21 23:40, after LOY6G was read, before LOYB, LOY6L and LOY6V are complete)
+
+LOY6G came back much worse than its parent's stored run (C.A) and than Bonsai 2.5: hard right 14, hard declined 0, invented
+declined 23. That is outside what I expected, so one validity check is added: **LOY6GC**, the same file, binary and settings on
+.194's **CPU** (`-ngl 0`, no GPU visible), on 24 items (`--shard 0/10`). llama.cpp's CPU ternary path is upstream code, not the
+card's new CUDA kernels. Rule, fixed now: grades equal on >= 22 of 24 and mean absolute slot difference on UNKNOWN <= 0.05 ->
+the P100 result is the file's behavior; otherwise LOY6G is withheld until the difference is explained. The other gate, LOYB
+(the parent on this same binary), stays as registered.
