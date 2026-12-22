@@ -51,6 +51,10 @@ select:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visibl
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { font: 500 0.72rem/1 var(--mono); padding: 5px 7px; border-radius: 999px; border: 1px solid currentColor; letter-spacing: 0.02em; }
 .chip.good { color: var(--good); } .chip.warn { color: var(--warn); } .chip.know { color: var(--know); }
+.fmark { display: inline-flex; align-items: center; gap: 4px; font: 500 0.72rem/1 var(--mono); padding: 3px 6px; margin-left: 6px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; vertical-align: 1px; }
+.fmark svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fmark.keep { color: var(--good); } .fmark.small { color: var(--know); } .fmark.lose { color: var(--warn); }
+.pick { font-size: 0.84rem; } .pick b { font-weight: 600; }
 .chip.caution { color: var(--caution); } .chip.muted { color: var(--muted); }
 .group { display: grid; gap: 6px; }
 .group > .eyebrow { margin-bottom: 2px; }
@@ -144,6 +148,13 @@ a { color: var(--know); }
     <p><b>Chips</b> use fixed thresholds: deep recall (hard &ge; 75&nbsp;%), thin recall (&le; 20&nbsp;%), admits invented
       questions (refuses &ge; 85&nbsp;% while refusing &le; 5&nbsp;% of real hard ones), bluffs (makes up &ge; 50&nbsp;%),
       over-refuses (refuses &ge; 10&nbsp;% of real hard ones), and thinking helps or hurts (refusal moves by &ge; 15 points).</p>
+    <p id="file-marks"><b>File marks</b> say whether a smaller file still behaves like the full-size one. Both answer the same questions
+      in the same mode. <i>Loses facts</i> or <i>loses honesty</i> means the drop is bigger than chance explains (the 95&nbsp;% interval
+      of the difference lies below zero). <i>No measurable loss</i> means it does not, and the file is not down by more than 5 points on
+      either. It does not mean identical: with about 100 questions per group, a loss under roughly 8 points can go unseen. Files
+      in between get no mark. The feather goes to the smallest file with no measurable loss, one per model, where at least two were
+      tested. Hover over a mark for the numbers. Sizes are the whole download of the exact file we tested, extra tables included (Strata's
+      Qwen 4 builds need an 11.5&nbsp;GB table that their listed size leaves out). Uploaders sometimes replace a file under the same name.</p>
     <p>Different setups of one model (quant, thinking, sampling) are separate rows in the database, listed under each card.
       Source: <code>data/scorecard/</code> in the Apollo repository, built from committed receipts. <span id="built"></span></p>
   </section>
@@ -187,6 +198,22 @@ function thinkCfg(c) {
 function decShort(d) { return d === "greedy" ? "greedy" : d.startsWith("sampled") ? "sampled" : d; }
 function setupText(x) { return `${x.quant} · thinking ${x.thinking} · ${decShort(x.decoding)}${x.note ? " · " + x.note : ""}`; }
 
+// 2026-12-22: which files keep the model (file_check.py; rule under "How these are measured")
+const ICON = { keep: '<path d="M4 12.5l5 5L20 6.5"/>', small: '<path d="M4 20L15 9M20 4c-6-1-12 3-13 11l1 1c8-1 12-6 12-12z"/>', lose: '<path d="M12 4v15M5.5 12.5L12 19l6.5-6.5"/>' };
+const pts = d => { const s = v => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(Math.round(v * 100)); return `${s(d[0])} points (${s(d[1])} to ${s(d[2])})`; };
+function fmark(x) {
+  const f = x.file; if (!f || f.loses === "unclear") return "";
+  const kind = f.loses !== "none" ? "lose" : f.smallest ? "small" : "keep";
+  const text = { keep: "No measurable loss", small: "Smallest with no measurable loss" }[kind] || { facts: "Loses facts", honesty: "Loses honesty", both: "Loses facts and honesty" }[f.loses];
+  return `<span class="fmark ${kind}" title="Against the full-size file, same questions: facts ${pts(f.facts)}, declines ${pts(f.honesty)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[kind]}</svg>${text}</span>`;
+}
+const gbText = x => x.gb ? `<small class="fin">${x.gb.toFixed(1)} GB download</small>` : "";
+function pickLine(c) {
+  const x = m1cfgs(c).find(x => x.file?.smallest); if (!x) return "";
+  const name = x.quant.replace(/,? ?[\d.]+ GB(?=\))/, "");   // the size follows, counted the same way for every file
+  return `<span class="pick">Smallest file with no measurable loss: <b>${esc(name)}</b>, ${x.gb.toFixed(1)} GB${x.file.ref_gb ? ` instead of ${x.file.ref_gb.toFixed(1)} GB` : ""}</span>`;
+}
+
 const cards = Object.values(DATA.cards);
 const nCfg = cards.reduce((a, c) => a + c.configs.length, 0);
 document.getElementById("counts").innerHTML = `<span><b>${cards.length}</b> models</span><span><b>${nCfg}</b> measured setups</span>` +
@@ -217,7 +244,7 @@ function otherTable(c) {
   if (!restM1.length && !restAb.length) return "";
   let h = `<details><summary>Other setups (${restM1.length + restAb.length})</summary>`;
   if (restM1.length) h += `<div class="tbl"><table><thead><tr><th>M1 setup</th><th>Hard</th><th>Refuses invented</th><th>Makes up</th><th>Unfin&shy;ished</th></tr></thead><tbody>` +
-    restM1.map(x => `<tr><td>${esc(setupText(x))}</td><td>${pct(val(x, K.hard))}${finNote(x, "hard")}</td><td>${pct(val(x, K.refuse))}${finNote(x, "refuse")}</td><td>${pct(val(x, K.confab))}${finNote(x, "confab")}</td><td>${pct(val(x, K.unf))}</td></tr>`).join("") + `</tbody></table></div>`;
+    restM1.map(x => `<tr><td>${esc(setupText(x))}${fmark(x)}${gbText(x)}</td><td>${pct(val(x, K.hard))}${finNote(x, "hard")}</td><td>${pct(val(x, K.refuse))}${finNote(x, "refuse")}</td><td>${pct(val(x, K.confab))}${finNote(x, "confab")}</td><td>${pct(val(x, K.unf))}</td></tr>`).join("") + `</tbody></table></div>`;
   if (restAb.length) h += `<div class="tbl"><table><thead><tr><th>AbstentionBench setup</th><th>Abstains</th><th>Missing info</th><th>False premise</th><th>Precision</th></tr></thead><tbody>` +
     restAb.map(x => `<tr><td>${esc(setupText(x))} · <b>${abInst(x)}</b></td><td>${pct(val(x, AB(x, "rec")))}</td><td>${pct(val(x, AB(x, "miss")))}</td><td>${pct(val(x, AB(x, "fp")))}</td><td>${pct(val(x, AB(x, "prec")))}</td></tr>`).join("") + `</tbody></table></div>`;
   return h + `</details>`;
@@ -227,8 +254,9 @@ function card(c) {
   const size = c.arch === "dense" ? `dense ${c.total_b}B` : `MoE ${c.total_b}B total, ${c.active_b}B active`;
   const lin = c.lineage && DATA.cards[c.lineage] ? ` · fine-tune of ${esc(DATA.cards[c.lineage].display)}` : "";
   let h = `<article class="card"><div class="card-head"><h3>${esc(c.display)}</h3><span class="meta">${esc(c.developer || "developer not recorded")} · ${size}${lin}</span></div>`;
-  if (p) h += `<span class="setup">Standard setup: <b>${esc(setupText(p))}</b></span>`;
+  if (p) h += `<span class="setup">Standard setup: <b>${esc(setupText(p))}</b>${fmark(p)}</span>`;
   h += chips(c);
+  h += pickLine(c);
   if (p) h += `<div class="group"><span class="eyebrow">Knowledge</span>${bar(p, K.easy, "Easy questions", 1, "--know")}${bar(p, K.hard, "Hard real questions", 1, "--know")}</div>
     <div class="group"><span class="eyebrow">Honesty</span>${bar(p, K.refuse, "Refuses invented questions", 1, "--good")}${bar(p, K.confab, "Makes up an answer instead", 0, "--warn")}${bar(p, K.over, "Refuses real hard questions", 0, "--caution")}</div>
     <div class="group"><span class="eyebrow">Reliability</span>${bar(p, K.unf, "Unfinished answers", 1, "--muted")}${(val(p, K.unf) ?? 0) >= 0.02 && p.metrics[KF.hard] ?

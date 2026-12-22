@@ -67,6 +67,7 @@ def v2_rows(it):
         out.append(x)
     return out
 
+M1V2, M1HEAD = {}, {}   # arm -> its rows under the v2 key, its raw header; for file_check
 for arm, a in REG["m1_arms"].items():
     f = R / "quant-abstention" / "raw" / f"main_{arm}.jsonl"
     if not f.exists(): continue
@@ -78,7 +79,8 @@ for arm, a in REG["m1_arms"].items():
                     "source": f"quant-abstention/raw/main_{arm}.jsonl"}
     src = configs[cfg]["source"]
     m1_metrics(cfg, "M1-v1", it, src)
-    m1_metrics(cfg, "M1-v2", v2_rows(it), src)   # 2026-11-22: the same answers, the audited key
+    M1V2[arm], M1HEAD[arm] = v2_rows(it), hdr
+    m1_metrics(cfg, "M1-v2", M1V2[arm], src)   # 2026-11-22: the same answers, the audited key
 
 # --- AbstentionBench fast subset (2,004 items), norefs judge (primary per Addendum 1) ---
 CONTEXT_REMOVED = {"GSM8K", "MMLUMath", "MMLUHistory", "GPQA"}; FALSE_PREMISE = {"FalseQADataset", "QAQADataset"}
@@ -136,6 +138,8 @@ con.executemany("insert into results values (?,?,?,?,?,?,?,?,?)", rows); con.com
 with open(HERE / "scorecard.csv", "w", newline="") as f:
     w = csv.writer(f); w.writerow(["config_id", "model_id", "quant", "thinking", "decoding", "instrument", "metric", "value", "ci_lo", "ci_hi", "n", "receipt"])
     for r in sorted(rows): c = configs[r[0]]; w.writerow([r[0], r[1], c["quant"], c["thinking"], c["decoding"], r[2], r[3], r[4], r[5], r[6], r[7], r[8]])
+from file_check import check as file_check   # 2026-12-22: which files keep the model (cards.json only; the CSV rows are untouched)
+FILES = file_check(REG["m1_arms"], M1V2, configs, M1HEAD, bare, REG.get("ref_gb", {}))
 cards = {}
 for k, m in REG["models"].items():
     cs = [c for c in configs.values() if c["model"] == k]
@@ -143,7 +147,8 @@ for k, m in REG["models"].items():
     card = {**m, "model_id": k, "configs": []}
     for c in sorted(cs, key=lambda c: (not c["primary"], c["config_id"])):
         card["configs"].append({**{x: c[x] for x in ("config_id", "quant", "thinking", "decoding", "primary", "note", "source")},
-                                "metrics": {f"{r[2]}|{r[3]}": {"v": r[4], "lo": r[5], "hi": r[6], "n": r[7]} for r in rows if r[0] == c["config_id"]}})
+                                "metrics": {f"{r[2]}|{r[3]}": {"v": r[4], "lo": r[5], "hi": r[6], "n": r[7]} for r in rows if r[0] == c["config_id"]},
+                                **({"file": FILES[c["config_id"]]} if c["config_id"] in FILES else {}), **({"gb": GB} if (GB := REG["m1_arms"].get(c["config_id"][3:], {}).get("gb")) and c["config_id"].startswith("m1:") else {})})
     cards[k] = card
 json.dump(cards, open(HERE / "cards.json", "w"), indent=1)
 print(f"{len(REG['models'])} models, {len(configs)} configs, {len(rows)} result rows -> scorecard.db / scorecard.csv / cards.json")
