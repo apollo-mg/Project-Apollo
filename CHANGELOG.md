@@ -11,8 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in `data/scorecard/registry.json` (scorecard rebuilt: 127 configs, additions only). `pytest tests/` had 6 failures and
   5 errors, none from this change: `test_args` still expected `skip_slot` false for every recipe (my 12-18 field; now
   follows the recipe), `test_build_scorecard` linked no `m1-item-audit` into its copy since M1-v2 (11-22) and froze
-  the AbstentionBench v3 setup count at 7 (now derived from the tables; QW4AB3 is the 8th). Still failing, left for
-  Mark: `test_badges` no-endorsement words, because the registry labels SNL/KOL11 say "(official)" (since 11-25).
+  the AbstentionBench v3 setup count at 7 (now derived from the tables; QW4AB3 is the 8th). `test_badges` failed on
+  the registry labels SNL/KOL11 "(official)" (since 11-25): relabelled "(developer's file)" with Mark's OK; badges
+  rerendered. `pytest tests/`: 349 passed.
 
 - **2026-12-21 (Claude): no-weakening rule and a contract test for the IRC watcher.** AGENTS.md, Measurement
   discipline: never get a pass by weakening a check (adapted from the agent skills in Anthropic's Rattle repo; Mark's
