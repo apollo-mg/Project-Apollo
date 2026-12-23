@@ -47,7 +47,7 @@ KFC runs on newer cards.
 
 ## Deviation 1 (2026-12-22 21:35 EST, before any scored row exists)
 
-The control QK4B died on its first request (0 rows): `dsv4-hc.cu:7213: hc_mix: unsupported token count 13`. Since `cda07b6f4` / `1f74b570d` (12-16) buun's Qwen 4 graph uses the
+The control QK4B died on its first request (0 rows): `dsv4-hc.cu:7213: hc_mix: unsupported token count 13`. Since `db489d1a8` (12-06; still so in his newest `0be2b7c28` of 12-22) buun's Qwen 4 graph uses the
 fused `dsv4_hc_mix` for batches of up to 16 tokens when the hyper-connection weights are BF16; the 9-to-16 kernel needs Ampere tensor cores, and older cards fall
 through to a switch that ends at 8. The stock binary answers prompts of 4 and 8 tokens and dies on 17 (split 13 + 4). **All four arms therefore run on `130974ea0` plus
 one number** (`max_fused_nt` 16 -> 8 for BF16, `tools/patches/buun-qwen4-hcmix-pascal.patch`): batches of 9 to 16 tokens use the ordinary unfused path that longer batches
