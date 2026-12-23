@@ -5,7 +5,7 @@ set -uo pipefail
 D=/mnt/TG_2TB/Projects/Apollo/data/receipts/imatrix-showdown; LOG=$D/state.log; . $D/../loyal-6gb/loyal_lib.sh
 X=/tmp/claude-1000/s/895731406469/scratchpad/imx; LC=$R/engines/llama_cpp_67107ac; SRC=/mnt/TG_2TB/AI/Models/qwen38-27b-ref/Qwen3.8-27B-Q8_0.gguf; SHA=a680f44a06920e5d689774823782006aa3acc8db95750323373b24139b67e348
 W=/dev/shm/imx; K=uncloyal/imx; T=nemochonk/src/build/bin; Q8=$W/Qwen3.8-27B-Q8_0.gguf
-while systemctl --user is-active -q q4kfc-b; do sleep 20; done; sleep 60
+while systemctl --user is-active -q q4kfc-c; do sleep 20; done; sleep 60
 finish(){ stop_srv A1 A2 B1 B2 SM; if [ "$(ssh $S "nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l")" = 0 ]; then timeout 120 $R/tools/s194.sh off >> "$LOG" 2>&1; log "host powered off"; else log "GPU processes left on .194; host stays on"; fi; }
 trap finish EXIT; die(){ log "ABORT: $*"; exit 1; }
 log "showdown start; prereg $(git -C $R log -1 --format=%h -- $D/PREREG_IMATRIX.md)"

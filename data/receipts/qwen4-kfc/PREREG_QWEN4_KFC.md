@@ -59,3 +59,8 @@ QK4B is run again, alone, same flags, after the three KFC arms (`run_qk4b_redo.s
 QK300 then failed to load, on one card and on two: `prepare_file: preparing per_layer_token_embd.weight (19836.87 MiB) in /dev/shm/q4kfc/3.00 ... Disk quota exceeded`. The loader stages a
 second copy of the n-gram table beside the model, and table + tier + copy exceed the 48.6 GiB quota. **Placement mistake, not a property of the file; it says nothing on K3.** All arms start again from
 `run_kfc_q4b.sh`: control first, then the three tiers, `LLAMA_CACHE=/tmp/q4kfc_stage` (a separate RAM disk), everything else unchanged. It replaces `run_qk4b_redo.sh`, which never ran.
+
+## Deviation 3 (2026-12-22 22:00 EST; QK4B has its 240 rows, no KFC row exists)
+
+The download loop of the first chain kept running on .194 after I stopped that chain, finished the 3.25 files on its own and filled the quota together with 3.00, whose download was cut short (size check failed,
+arm skipped, nothing loaded). `run_kfc_q4c.sh`: same flags and gates, control not repeated, order 3.25, 3.50, 3.00 (the three whole 3.00 shards are parked in /tmp), every file checked by size and hash again.
