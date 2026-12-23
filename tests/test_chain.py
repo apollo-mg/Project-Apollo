@@ -1,6 +1,6 @@
 """Chain and prereg rendering through the --stdout paths (no guard, no git state, nothing written), plus the launch
 guard in a throwaway git repo and the server-facing gates (smoke, audit) against a stubbed post()."""
-import json, re, subprocess
+import json, re, subprocess, sys
 import pytest
 import abstend
 from conftest import RECIPES, load
@@ -142,6 +142,15 @@ def test_smoke(monkeypatch, capsys, mode_edit, msg, ok):
     url, body = sent[0]
     assert url == "http://127.0.0.1:8197/v1/chat/completions" and body["cache_prompt"] is False and body["temperature"] == 0 and "seed" not in body
     assert body["chat_template_kwargs"] == {"enable_thinking": bool(mode_edit.get("thinking"))}
+
+
+@pytest.mark.parametrize("verdict, ok", [("MATCH", True), ("DIFFERS", True), ("CANNOT CHECK", True), ("SUSPECT", False)])
+def test_template_gate_stops_only_a_suspicious_template_and_always_records(monkeypatch, tmp_path, capsys, verdict, ok):
+    sys.path.insert(0, str(abstend.ROOT / "tools")); import template_check
+    asked = []; monkeypatch.setattr(template_check, "check", lambda src, ref=None: asked.append((src, ref)) or {"source": src, "reference": ref, "results": [], "verdict": verdict})
+    _, rc = load("llama-3.1-8b-instruct"); rc["file"]["template_ref"] = "hf:maker/model"; monkeypatch.setattr(abstend, "prereg_path", lambda rc: tmp_path / "x" / "P.md")
+    assert abstend.template_gate(rc) is ok and asked == [("http://127.0.0.1:8197", "hf:maker/model")]
+    assert json.loads((tmp_path / "x" / "TEMPLATE_CHECK.json").read_text())["verdict"] == verdict and ("REFUSED" in capsys.readouterr().out) is (not ok)
 
 
 def test_smoke_vendor_sends_sampling_and_seed(monkeypatch, capsys):

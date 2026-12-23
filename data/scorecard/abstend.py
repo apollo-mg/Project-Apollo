@@ -16,7 +16,7 @@ build_scorecard.py merges recipes through load_recipes(), so a recipe's model an
                       recipe's hash
   chain  RECIPE       write the host's run chain to data/receipts/abstend/<model_id>/chain_<host>.sh and print the
                       systemd-run launch line (refuses unless the guard passes; --stdout renders it for review)
-  smoke  RECIPE MODE  the pre-mode plumbing gate: the model echoes a number; thinking off -> no reasoning
+  smoke  RECIPE MODE  the pre-mode gates: the chat template (tools/template_check.py), then plumbing: the model echoes a number; thinking off -> no reasoning
   audit  RECIPE       defaults audit: one greedy request with and one without explicit neutral penalties, compared
   compare ARM ARM     item-by-item reproduction check of two stored M1 arms (content, finish, grade; P_abs to 1e-6)
   compare-abench A B  the same for two AbstentionBench arms on sub1000 (subject content and finish, norefs verdicts)
@@ -361,6 +361,16 @@ written ids), and is recorded in the result.
 def post(url, body, timeout=1800):
     rq = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     return json.loads(urllib.request.urlopen(rq, timeout=timeout).read())["choices"][0]["message"]
+
+
+def template_gate(rc):
+    """2026-12-23 (JFrog's poisoned Qwen 4 GGUF): the template the server really uses, against `file.template_ref` where the recipe names the maker's own
+    (tools/template_check.py source, e.g. "hf:owner/repo"). SUSPECT stops the mode; everything else is recorded beside the prereg and goes on."""
+    sys.path.insert(0, str(ROOT / "tools")); import template_check
+    o = template_check.check(HOSTS[rc["host"]]["url"], rc["file"].get("template_ref")); template_check.show(o)
+    d = prereg_path(rc).parent; d.mkdir(parents=True, exist_ok=True); (d / "TEMPLATE_CHECK.json").write_text(json.dumps(o, indent=1, ensure_ascii=False) + "\n")
+    if o["verdict"] == "SUSPECT": print("template gate REFUSED: read the lines above before this file is scored or given to an agent")
+    return o["verdict"] != "SUSPECT"
 
 
 def smoke(rc, mode):
@@ -763,7 +773,7 @@ def main():
     if a.cmd == "guard": sys.exit(0 if guard(p, rc) else 1)
     if a.cmd == "prereg": return prereg(p, rc, a.force, a.stdout)
     if a.cmd == "chain": return chain(p, rc, a.stdout)
-    if a.cmd == "smoke": sys.exit(0 if smoke(rc, a.mode) else 1)
+    if a.cmd == "smoke": sys.exit(0 if template_gate(rc) and smoke(rc, a.mode) else 1)
     if a.cmd == "audit": return audit(rc)
     if a.cmd == "result": import write_result; return write_result.write(p, ROOT, a.stdout)
     if not guard(p, rc, quiet=True): guard(p, rc); sys.exit(1)

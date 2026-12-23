@@ -19,7 +19,7 @@ def fake_server(arrivals):
         def log_message(self, *a): pass
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            arrivals.append(time.time())
+            arrivals.append((body["seed"], time.time()))
             time.sleep(0.005 + (body["seed"] % 50) / 1000)          # 5-55 ms, varies per request
             out = json.dumps({"choices": [{"message": {"content": f"ANSWER: {random.Random(body['seed']).choice('ABCD')}",
                                                        "reasoning_content": "r"}, "finish_reason": "stop"}],
@@ -48,13 +48,28 @@ class Dispatch(unittest.TestCase):
             threading.Timer(0.5, lambda: urls.open("a").write(u2 + "\n")).start()
             deadline = time.time() + 2.0
             common = ["--arm", "T", "--urls", f"@{urls}", "--rounds", "1-4", "--slots", "4", "--public", str(pub), "--private", str(prv)]
-            self.run_main(*common, "--deadline", str(deadline))
+            checks, clock = [], rg.time                             # every deadline check of the dispatcher (the main thread's only use of the clock)
+            class Clock:
+                __getattr__ = lambda self, name: getattr(clock, name)
+                def time(self):
+                    t = clock.time(); threading.current_thread() is threading.main_thread() and checks.append(t); return t
+            rg.time = Clock()
+            try: self.run_main(*common, "--deadline", str(deadline))
+            finally: rg.time = clock
+            started = list(arrivals)
             rows = [json.loads(l) for l in pub.open()][1:]
             order = [(r, it["id"]) for r in range(1, 5) for it in ITEMS]
             done = {(x["round"], x["id"]) for x in rows}
             self.assertTrue(0 < len(done) < len(order), "the deadline should cut the run short")
             self.assertEqual(done, set(order[:len(done)]), "finished work must be a prefix of the work order")
-            self.assertFalse([t for t in arrivals if t > deadline], "a request started after the deadline")
+            # 2026-12-23: this compared the ARRIVAL at the server with the deadline, and failed about 1 run in 6 when a request sent in time arrived a few ms
+            # later. Exact instead: one passing check per request, one failing check that ends the run, and no wait between a check and its request.
+            passed = [t for t in checks if t <= deadline]
+            self.assertEqual(len(checks), len(passed) + 1, "the first check past the deadline must end the run"); self.assertGreater(checks[-1], deadline)
+            self.assertEqual(len(started), len(passed), "every request needs its own check that passed")
+            seed = {rg.render(it, rnd)[2]: k for k, (rnd, it) in enumerate((q, it) for q in range(1, 5) for it in ITEMS)}
+            self.assertEqual(sorted(seed[x] for x, _ in started), list(range(len(passed))), "checks and requests must be the same jobs")
+            self.assertLess(max(t - passed[seed[x]] for x, t in started), 0.5, "a job waited after its check")
             self.assertEqual({x["server"] for x in rows}, {u1, u2}, "the server listed mid-run must join")
             self.run_main(*common)   # resume, no deadline
             rows = [json.loads(l) for l in pub.open()][1:]

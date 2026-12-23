@@ -132,3 +132,6 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
 - **"With vs without an imatrix" usually compares two recipes and two formulas.** llama.cpp picks other tensor types without one, and IQ3_S
   then weights by the weights' own size: 1.47x the plain error of an all-ones matrix. Use an all-ones matrix as the neutral arm.
   (measured 2026-12-22; `data/receipts/imatrix-showdown/PREREG_IMATRIX.md`)
+- **Check a new file's chat template before scoring it or giving it to an agent:** `tools/template_check.py check FILE --ref hf:maker/repo`. A template is a program; it can add
+  instructions only when tools are offered, or change the default (two Qwen3.5-9B uploads close the thinking block unless told otherwise). Always send `enable_thinking` explicitly.
+  (measured 2026-12-23; `data/receipts/template-check/NOTE_TEMPLATE_CHECK.md`)
