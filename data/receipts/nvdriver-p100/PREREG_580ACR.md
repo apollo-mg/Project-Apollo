@@ -52,3 +52,8 @@ checks these hashes before it does anything. `p100snap.py` matches h4rm0n1c's po
 - From `insmod` on, a closed terminal and Ctrl-C are ignored, so an interruption can neither kill the program nor leave the module loaded.
 - The notes are printed in log order: `4c470033` follows each ACR run, so the first is the load (A2) and a later one the unload (A4). Plain `dmesg` is saved too.
 - **A6 and the test program:** without root, before Mark starts anything: the program on NVIDIA's driver on 83 and 02 (boot 1), on 83 (boot 2), on 83 and 02 (boot 3), each time with a look for new kernel lines.
+
+## Addendum 2 (2026-12-23, before any load; Mark's question: does running newer firmware burn a fuse?)
+
+`stock_snapshot.sh` also reads the eight fuse words of all four cards with `fuse_classify.py` (BAR0 read-only, the frozen rule), after the 580 ACR has run under nvdriver. **A7: all four cards read as they did on 12-09
+(83:00.0 the first pattern, 02, 03 and 82 the second), 0.97.** Reason for the confidence: .194 went to 580.178.04 on 12-01, and eight days later 83:00.0 still read version 1, although that driver carries the version-2 ACR.
