@@ -1,0 +1,34 @@
+# PREREG: do buun's 2.09 and 1.84 bpw files of Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview) keep what it knows and what it admits? (M1, effort low)
+
+Written 2026-12-23 before any of these files was downloaded. Mark's go (in session): "Sure, sounds like a plan." The card claims quality by KLD only (2.09 bpw: median 0.0115, 1.21 % confident flips; 1.84 bpw: 0.0262,
+2.89 %) and reports no recall or honesty test.
+
+**Prior art checked:** `ledger_precheck.py "NemoChonk EXL3 KFC quant"` -> the full-size card (`abstend/nemochonk-nano-95b-a7b/`), KFC on Glimmer (`file-rounds/`, `glimmer-1.5/`) and on Qwen 4 (`qwen4-kfc/`): both keep the model.
+**What this adds:** KFC near 2 bpw, half the bits of those files, on a 95B sparse model.
+
+## Files (`files_*.txt`, sha256 per shard)
+
+`spiritbuun/NemoChonk-Nano-95B-A7B-EXL3-KFC-2.09bpw@4f447ec8a7` (24.86 GB) and `-1.84bpw@76a5ce4ee1` (21.93 GB); the MTP and vision files are left out. Same base model and revision family as our card's file
+(ggml-org MXFP4 GGUF of the same Preview).
+
+## Runs (.194, buun master of 12-22 or later with our two Pascal patches as needed, commit recorded; two P100s, `-c 20480` f16 KV, one server at a time)
+
+| arm | file | compared with |
+|---|---|---|
+| NK209 | 2.09 bpw | `m1:NCNG` (MXFP4, mainline `42d85ab2d`, effort low, greedy, 8,192 tokens, 240 items) |
+| NK184 | 1.84 bpw | same |
+
+Same request settings as NCNG. **Gates before scoring:** the template the server really uses is compared with the ggml-org file's (`tools/template_check.py`; the repository itself ships none), and the prompt token count of all
+240 items must equal NCNG's. A gate that fails stops the arm.
+
+## Analysis and predictions
+
+`file_check.py`'s rule (facts and honesty, 95 % interval, 5-point margin) and `analyze_ds41.py`. No engine control: the MXFP4 GGUF is not run on buun's engine, so a loss could in part be the engine's. (On Qwen 4 and Glimmer it was not.)
+
+| # | claim | confidence |
+|---|---|---|
+| C1 | both files load and answer on two P100s with this engine | 0.60 |
+| C2 | 2.09 shows no measurable loss | 0.55 |
+| C3 | 1.84 loses facts measurably | 0.45 |
+| C4 | neither loses honesty measurably | 0.70 |
+| C5 | both decode slower than the MXFP4 file (20.3 tok/s on four cards) | 0.60 |
