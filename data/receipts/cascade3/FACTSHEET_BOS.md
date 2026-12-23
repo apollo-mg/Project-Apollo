@@ -12,3 +12,16 @@
   the token vs 43 without (-12 points [-20, -4], p = 0.0075); hard facts 41 vs 48; replies missing the requested answer line 161 vs 119.
 - **Workaround:** `--override-kv tokenizer.ggml.add_bos_token=bool:false`.
 - **Who to tell:** the uploaders (a metadata edit fixes a file without requantizing) or ggml-org (Mark writes; no agent posts there).
+
+## 2026-12-23: confirmed from outside, and the cause has a name
+
+- Hugging Face user `aisysit` checked it independently on NVIDIA's thread (discussion 17 of `nvidia/Nemotron-Labs-Cascade-3-30B-A3B`): eight Cascade 3 GGUF repos carry `add_bos_token = true` (our seven plus
+  bartowski's); transformers 4.56.1 and 5.27.1 put no `<s>` in front of a chat prompt; bartowski's Cascade 2 file of March has false. They ask NVIDIA which start is intended. No answer yet.
+- **Cause: llama.cpp PR #29417** (`gguf-py: TemplateProcessing has final word on add_special_token`, merged 2026-09-25, `d81aef19941e`). Read in the diff: before it, `add_bos_token` in `tokenizer_config.json` overrode
+  the post-processor in `tokenizer.json`; since then the post-processor wins and the converter prints a mismatch warning. It was made on purpose, for models whose config is the wrong one. So the pattern can
+  only be in GGUFs converted after that date. Which converter each uploader used is not known.
+- Their point for a fix: set the flag to false, do not remove it; llama.cpp's default for this tokenizer is true (theirs, not re-checked here).
+- **Our scorecard: no other case found.** Flag read from saved server logs, from the files still on disk, and from Hugging Face headers of files since deleted. Where it is on (Glimmer, Gemma, NemoChonk Nano)
+  the chat template writes the token itself, and llama.cpp's server drops the repeat (`common/chat.cpp`). Nanbeige4.3-33B has it on by its own config, with `<|im_start|>`
+  as the token its template opens with: also dropped. Where the GGUF was out of reach (DeepSeek V4.1, Beam, Ornith 122B, Phi-4-mini, Granite) the maker's two files do not disagree. Not checked: Tess-4.5,
+  whose parent Inkling-2-Mini has it off.
