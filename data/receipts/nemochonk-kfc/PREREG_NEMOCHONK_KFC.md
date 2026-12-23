@@ -32,3 +32,13 @@ Same request settings as NCNG. **Gates before scoring:** the template the server
 | C3 | 1.84 loses facts measurably | 0.45 |
 | C4 | neither loses honesty measurably | 0.70 |
 | C5 | both decode slower than the MXFP4 file (20.3 tok/s on four cards) | 0.60 |
+
+## Deviation 1 (2026-12-23, after the first load attempt, no row exists)
+
+The engine stopped: the index names `model-mtp-exl3.safetensors`, which was left out on purpose. After the hash check, `trim_index.py` takes the MTP and vision entries out of our copy of the index; the text shards are as published.
+
+## Deviation 2 (2026-12-23, after the gates stopped arm NK209; no row exists)
+
+The file loads and answers on two P100s, but both prompt gates failed: **the server wrote ChatML (`<|im_start|>user ...`), not Mistral's `[MODEL_SETTINGS]...[INST]...[/INST]`.** The repository ships no chat template (Mistral's native layout has none) and the
+engine falls back to its generic one without a warning, although it carries `models/templates/mistralai-NemoChonk.jinja`; the card's quick start does not mention it. The effort setting is lost the same way. The arms run with
+`--chat-template-file` set to that file; the gates stay as they are. Logs of the failed attempt: `raw/state_try2.log`, `raw/template_NK209_try2.txt`.
