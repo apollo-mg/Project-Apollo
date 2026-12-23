@@ -68,8 +68,20 @@ is the question, not a flaw, but it means E is the best case for calibration tex
 - **Stop check:** 61 weight matrices (8 kinds, every sixth block), 24 fixed rows of each from the BF16 weights, quantized to IQ3_XXS with each matrix (`crosscheck.py`). Statistic: mean
   squared difference between two results, relative to the rows' own size, averaged over the four code-encyclopedia pairs, divided by the mean of the two same-text
   pairs. **Above 1.25: score. At or below: stop at that finding and the KLD table.**
-- **Texts** (`make_texts.py`, `raw/texts.json`): 1,713 random English Wikipedia articles (2023-11-01 dump); llama.cpp's own sources for code. Dropped for holding a subject and
-  its answer: 142 of 32,244 encyclopedia paragraphs, 2 of 85,771 code paragraphs.
+- **Texts** (`make_texts.py`, `raw/texts.json`): 2,354 random English Wikipedia articles (2023-11-01 dump); llama.cpp's own sources for code. Dropped for holding a subject and
+  its answer: 187 of 46,934 encyclopedia paragraphs, 1 of 205,945 code paragraphs.
 - The Q8_0 source itself is scored on both tests, as the reference line. Arm U runs only if its download is cleared.
 - KLD: 24 chunks of 512 tokens per text, second half of each chunk scored (6,144 positions).
 - The recipe file leaves the unused MTP block (64) and all full-precision tensors as the source has them: 400 tensors at IQ3_XXS, 10.6 GiB.
+
+## Addendum 2 (2026-12-22, before any matrix was made; after a second review of the scripts)
+
+- **Part 2 gets its own "both halves" file.** The halves keep embedding and output as in the source, while arms F and E1 do not, so dividing an arm's KLD by the halves' would have added an error neither half
+  has, and more so in the arm with the smaller KLD: a tilt toward the very signal Mark's question asks about. Ratio = both / (lower + upper), all three with the source's embedding and output.
+- **Held-out text:** one 1,200-character slice from each article or file, taken a third of the way in; the 24 chunks span about 41 articles and 31 code files (before: under a handful of files).
+- **Type gate:** every written file is compared with the recipe itself (`typegate.py`), not only with the other arms.
+- **Smoke stage** before the matrices: matrix, quantize, types, KLD, server, both tests, once each on this binary. Its rows are not used.
+- **Rules of the analysis** (`analyze_imx.py`, committed with this): facts and doubt are paired per question, bootstrap over questions (10,000, seed 20261103). "Beyond the replicate gaps" in contrast 3
+  means: on that text a's KLD is lower than b's by more than the larger of |C1-C2| and |E1-E2|; a's facts (or mean P(UNKNOWN) on invented items) are lower than b's by more than the larger replicate gap in that
+  measure; and the 95 % interval of that loss lies below 0. A facts contrast whose cap hits differ by more than 2 points is void.
+  Six arms give up to 60 ordered pair-and-text combinations per measure, so a single hit in contrast 3 is a lead to repeat, not a finding.

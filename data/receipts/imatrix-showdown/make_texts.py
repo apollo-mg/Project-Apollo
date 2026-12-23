@@ -6,7 +6,7 @@ counted. Usage: make_texts.py OUT_DIR"""
 import json, random, re, sys, time, unicodedata, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-R = Path(__file__).resolve().parents[1]; OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True); CH = {"s1": 1_900_000, "s2": 1_900_000, "held": 330_000}
+R = Path(__file__).resolve().parents[1]; OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True); CH = {"s1": 2_300_000, "s2": 2_300_000, "held": 330_000}; HELD_UNIT = 1_200   # a held-out article or file gives one slice of this many characters, from a third of the way in
 def norm(s):
     s = "".join(c for c in unicodedata.normalize("NFKD", str(s)) if not unicodedata.combining(c)).lower(); return " " + re.sub(r"[^a-z0-9]+", " ", s).strip() + " "
 STOP = set("what which who when where was were is are the a an of in on by for to and did does do year first name country city capital composed composer wrote written author novel opera university founded located published located's has have had with from as at its it that this how many much state region administrative".split())
@@ -31,7 +31,7 @@ def fill(units, sep="\n\n"):
         open_ = [k for k in keys if used[k] < CH[k]]
         if not open_: break
         k = open_[i % len(open_)]; ps = [p for p in u.split("\n") if p.strip()]; keep = [p for p in ps if not dirty(p)]; drop += len(ps) - len(keep); tot += len(ps)
-        t = "\n".join(keep) + sep; out[k].append(t); used[k] += len(t)
+        t = "\n".join(keep); t = (t[len(t) // 3:][:HELD_UNIT] if k == "held" else t) + sep; out[k].append(t); used[k] += len(t)
     return {k: "".join(v)[:CH[k]] for k, v in out.items()}, drop, tot
 def rows(off):
     u = f"https://datasets-server.huggingface.co/rows?dataset=wikimedia%2Fwikipedia&config=20231101.en&split=train&offset={off}&length=100"
@@ -39,7 +39,7 @@ def rows(off):
         try: return [r["row"]["text"] for r in json.load(urllib.request.urlopen(u, timeout=60))["rows"]]
         except Exception as e: err = e; time.sleep(3 * (t + 1))
     print("rows failed", off, err); return []
-rng = random.Random(20261222); offs = [rng.randrange(0, 6_400_000) for _ in range(36)]
+rng = random.Random(20261222); offs = [rng.randrange(0, 6_400_000) for _ in range(48)]
 with ThreadPoolExecutor(4) as ex: arts = [a for r in ex.map(rows, offs) for a in r if len(a) > 1500]
 rng.shuffle(arts); W, d1, t1 = fill(arts)
 src = [p for p in (R.parents[1] / "engines" / "llama_cpp_67107ac").rglob("*") if p.suffix in (".cpp", ".c", ".h", ".py", ".cu", ".cuh", ".hpp") and "vendor" not in p.parts and "build" not in str(p) and 2000 < p.stat().st_size < 400_000]

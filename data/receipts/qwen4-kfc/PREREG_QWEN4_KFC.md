@@ -53,3 +53,9 @@ through to a switch that ends at 8. The stock binary answers prompts of 4 and 8 
 one number** (`max_fused_nt` 16 -> 8 for BF16, `tools/patches/buun-qwen4-hcmix-pascal.patch`): batches of 9 to 16 tokens use the ordinary unfused path that longer batches
 already use. Checked before use: every prompt length from 1 to 20 and 31, 64, 65, 94, 200 answers. Patched binary sha256 `cbeb5062...`, stock `02b0ebfe...` kept beside it.
 QK4B is run again, alone, same flags, after the three KFC arms (`run_qk4b_redo.sh`).
+
+## Deviation 2 (2026-12-22 21:40 EST, before any scored row exists)
+
+QK300 then failed to load, on one card and on two: `prepare_file: preparing per_layer_token_embd.weight (19836.87 MiB) in /dev/shm/q4kfc/3.00 ... Disk quota exceeded`. The loader stages a
+second copy of the n-gram table beside the model, and table + tier + copy exceed the 48.6 GiB quota. **Placement mistake, not a property of the file; it says nothing on K3.** All arms start again from
+`run_kfc_q4b.sh`: control first, then the three tiers, `LLAMA_CACHE=/tmp/q4kfc_stage` (a separate RAM disk), everything else unchanged. It replaces `run_qk4b_redo.sh`, which never ran.
