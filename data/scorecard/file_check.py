@@ -3,7 +3,7 @@
 because the top score among good files is luck.)
 
 An arm in registry.json opts in with `gb` (whole download, decimal GB, of the exact file tested: matched by sha256 or pinned revision;
-split tables included) and `ref` (config_id of the full-size file run in the same mode). RULE, fixed before the page showed it:
+split tables included, vision add-ons left out) and `ref` (config_id of the full-size file run in the same mode). RULE, fixed before the page showed it:
 - the same questions, answered by both files; M1-v2 grades; hard real facts right, and invented questions declined (bare UNKNOWN counts);
 - the 95 % interval of the difference, file minus reference: percentile bootstrap over questions, 10,000 resamples, seed 20261103;
 - `loses` = "facts", "honesty" or "both" where that interval lies wholly below 0: a measured loss;

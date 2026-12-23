@@ -112,3 +112,6 @@ daily on .73 until 2026-12-06 (now Qwen4-35B-A3B). The rows below span several f
   100); Loyal 6GB's first checkpoint declines 23, and only 6 with low-effort thinking. Both lose most hard facts (20 and 14 right,
   original 50). Do not use Loyal 6GB where a made-up answer matters. (measured 2026-12-22;
   `data/receipts/loyal-6gb/RESULT_LOYAL_6GB.md`, `data/receipts/bonsai25/RESULT_BONSAI25.md`)
+- **"UD-IQ3_XXS" is two files.** Unsloth's August upload (rev `f9758630`, 11.91 GB) shows no measurable loss against Q8_0; the November
+  replacement served today (10.93 GB) loses facts (38 vs 48 of 100 hard). Every UD number we published before 12-22 is for the August
+  files. Pin the revision. (measured 2026-12-22; `data/receipts/file-rounds/RESULT_FILE_ROUNDS.md`)
