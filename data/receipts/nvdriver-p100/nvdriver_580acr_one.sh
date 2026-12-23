@@ -5,7 +5,12 @@
 set -uo pipefail
 BDF=${1:?which card, e.g. 0000:83:00.0}; T=$(echo $BDF | cut -d: -f2); U=${SUDO_USER:?run with sudo from your own account}; UH=$(getent passwd "$U" | cut -d: -f6)
 N=$UH/nvdriver-580; O=$UH/nvdab/a5_$T; say(){ echo "== $*" | tee -a ${O}_run.log; }; stop(){ say "ABORT: $*"; chown -R "$U": $UH/nvdab; exit 1; }
-[ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }; say "$(date '+%F %T') card $BDF, up $(cut -d. -f1 /proc/uptime) s"
+[ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
+if [ "${2:-}" = finish ]; then   # Deviation 1: boot 1 stopped before the release step; this does only that and the verdict, on the module that is still loaded
+  [ -d /sys/module/nvidia_rs ] && [ -e /run/a5_loaded ] && [ -e /sys/bus/pci/drivers/nvidia_rs/$BDF ] || stop "nothing to finish: nvidia_rs does not hold $BDF"
+  MARK=$(journalctl -k -b --no-pager -o cat | grep -oE "a5-$T-start-[0-9]+" | tail -1); [ -n "$MARK" ] || stop "start marker not found"; R1=0; [ -d /sys/module/nvidia_rs_uvm_bridge ] && { rmmod nvidia_rs_uvm_bridge; R1=$?; }
+else
+say "$(date '+%F %T') card $BDF, up $(cut -d. -f1 /proc/uptime) s"
 [ -e /run/a5_loaded ] && stop "nvidia_rs was already loaded once in this boot; power off first"
 [ "$(cut -d. -f1 /proc/uptime)" -lt 7200 ] || stop "this boot is older than two hours; start from a cold boot"
 [ "$(git -C $N -c safe.directory=$N rev-parse HEAD)" = d86decdd0dc874be16c626090081e8082ad10712 ] || stop "source is not d86decdd"
@@ -22,15 +27,21 @@ systemctl stop nvidia-persistenced 2>/dev/null; mkdir -p /run/modprobe.d; for m 
 for m in nvidia_uvm nvidia_drm nvidia_modeset nvidia_peermem nvidia; do [ -d /sys/module/$m ] && { rmmod $m || stop "rmmod $m"; }; done; [ -d /sys/module/nvidia ] && stop "NVIDIA's module is still loaded"
 say "NVIDIA's driver unloaded; waiting 12 s"; sleep 12
 install -D -m 0644 $N/target/firmware/nvidia-rs/580.178.04/gp100.fw /run/nvdriver-fw/nvidia-rs/580.178.04/gp100.fw; printf '/run/nvdriver-fw' > /sys/module/firmware_class/parameters/path
+fi
 # 3. one load, one program, one unload. From here a closed terminal or Ctrl-C is ignored (children inherit it): the program must end by itself and the module must be unloaded
 trap '' HUP INT
-touch /run/a5_loaded; MARK="a5-$T-start-$(date +%s)"; echo "$MARK" > /dev/kmsg; keep(){ journalctl -k -b --no-pager -o short-monotonic | sed -n "/$MARK/,\$p" > ${O}_kernel.txt; dmesg > ${O}_dmesg.txt; sync; chown -R "$U": $UH/nvdab; }
+keep(){ journalctl -k -b --no-pager -o short-monotonic | sed -n "/$MARK/,\$p" > ${O}_kernel.txt; dmesg > ${O}_dmesg.txt; sync; chown -R "$U": $UH/nvdab; }
+if [ "${2:-}" != finish ]; then
+touch /run/a5_loaded; MARK="a5-$T-start-$(date +%s)"; echo "$MARK" > /dev/kmsg
 insmod $N/kernel-open/nvidia_rs.ko pci_target=$BDF runtime_engines=1 driver_version=580.178.04 gp100_signed_gr=1; rc=$?; say "insmod nvidia_rs rc=$rc"; keep; [ $rc = 0 ] || stop "module did not load; power off"
 insmod $N/kernel-open/uvm_bridge/nvidia_rs_uvm_bridge.ko; say "uvm bridge rc=$?"; sleep 2
 NODE=$(ls /dev/nvidia-rs-rmapi-gpu* 2>/dev/null); [ "$(echo "$NODE" | wc -w)" = 1 ] && I=${NODE##*gpu} || I=; say "nodes: $(ls /dev/nvidia-rs* 2>/dev/null | tr '\n' ' ')"
 if [ -n "$I" ]; then say "test program (no time limit; if it prints nothing new for five minutes, leave it alone and tell Claude)"
   python3 $N/tools/rmapi_namespace_launcher.py --gpu-node $I=$NODE --bdf $I=$BDF --user $(id -u "$U"):$(id -g "$U") -- python3 -I $UH/cuda_probe_kernel.py 2>&1 | tee ${O}_probe_580.txt; else say "no single card node; program not run"; fi
-keep; sleep 3; rmmod nvidia_rs_uvm_bridge; R1=$?; say "rmmod uvm bridge rc=$R1"; rmmod nvidia_rs; R2=$?; say "rmmod nvidia_rs rc=$R2"; sleep 2; keep
+keep; sleep 3; rmmod nvidia_rs_uvm_bridge; R1=$?; say "rmmod uvm bridge rc=$R1"
+fi
+# the driver holds the card until it is unbound (docs/GPU_BRINGUP_GUIDE.md, line 243); this is where the protected region is released
+say "releasing the card"; echo $BDF > /sys/bus/pci/drivers/nvidia_rs/unbind; say "unbind rc=$?"; for i in $(seq 1 30); do [ -e /sys/bus/pci/drivers/nvidia_rs/$BDF ] || break; sleep 1; done; keep; sleep 2; rmmod nvidia_rs; R2=$?; say "rmmod nvidia_rs rc=$R2"; sleep 2; keep
 # 4. verdict: CLEAN needs positive evidence for every point; anything missing is NOT CLEAN
 K=${O}_kernel.txt; say "bring-up notes in order (033 = PMU mailbox after EACH ACR run, load then unload; 317 = unload result; 350 = failed stop steps):"
 grep -oE '4c4703(10|13|14|15|16|17|18|31|32|33|44|45|46|47|50) [0-9a-f]+|4c470033 [0-9a-f]+' $K | tr '\n' ';' | tee -a ${O}_run.log; echo

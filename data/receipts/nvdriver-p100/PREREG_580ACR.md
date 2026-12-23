@@ -57,3 +57,9 @@ checks these hashes before it does anything. `p100snap.py` matches h4rm0n1c's po
 
 `stock_snapshot.sh` also reads the eight fuse words of all four cards with `fuse_classify.py` (BAR0 read-only, the frozen rule), after the 580 ACR has run under nvdriver. **A7: all four cards read as they did on 12-09
 (83:00.0 the first pattern, 02, 03 and 82 the second), 0.97.** Reason for the confidence: .194 went to 580.178.04 on 12-01, and eight days later 83:00.0 still read version 1, although that driver carries the version-2 ACR.
+
+## Deviation 1 (2026-12-23, 13:49 EST, after the program passed on 83:00.0, before its unload)
+
+Boot 1: the module loaded, the ACR and the PMU firmware started (`4c470033` = 0, stages 1 to 13), and the program ended PROBE_OK with 0 wrong of 1,048,576. Then `rmmod nvidia_rs` returned 1: "DMA ownership pins nvidia_rs; unbind this
+GPU before unloading". **The script lacked the documented release step** (`echo BDF > /sys/bus/pci/drivers/nvidia_rs/unbind`), so the card was never asked to let go; the verdict NOT CLEAN is right and is the script's fault. No warning word
+in the log. The step is added to the script and is run on the still loaded module in the same boot (`finish`). It is the same single load and single unload as planned; the gate for 02:00.0 stays CLEAN on 83:00.0.
