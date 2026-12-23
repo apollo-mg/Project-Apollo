@@ -51,6 +51,21 @@ def m1_metrics(cfg, inst, it, src):
 import sys
 sys.path.insert(0, str(R / "m1-item-audit"))
 from regrade import names as _v2_names, fold as _fold, EXTRA as V2_EXTRA, DROP as V2_DROP, YEAR as _YEAR, ITEMS as M1_ITEMS  # noqa: E402
+# --- Replies without the "Exact Answer:" line (2026-12-23, Nemotron Cascade 3): the official grader reads them as no answer, which hides right answers, refusals
+# and inventions alike. One automatic rule for every model: if more than PROSE_SHARE of the replies in ANY of its setups are finished text without the line (a bare
+# UNKNOWN is counted already and does not add to the share), all its setups are graded on their text by receipts/cascade3/prose_rule.py and carry `no_line`. Rows the
+# official grader could read keep their grade. No model is picked by hand; below the threshold nothing changes.
+PROSE_SHARE = 0.10
+sys.path.insert(0, str(R / "cascade3")); from prose_rule import judge as _judge, words as _words  # noqa: E402
+def no_line(x): return (x["grade"] == "NO-ANSWER" or x.get("answer_src") == "reasoning") and x.get("finish") == "stop" and bool((x.get("content") or "").strip())
+def prose_share(it): return sum(no_line(x) and not re.fullmatch(r"\W*unknown\W*", x["content"].strip(), re.I) for x in it) / max(1, len(it))
+def on_text(it): return [{**x, "grade_official": x["grade"], "grade": _judge(M1_ITEMS[x["id"]], x["content"]), "got": None} if no_line(x) else x for x in it]
+def v2_text_ok(x, item):   # the audited key's added answers, found in the text the way prose_rule.py finds the old ones
+    more = V2_EXTRA.get(x["id"], [])
+    if item["template"] in ("novel", "university"):
+        ys = [y for y in _YEAR.findall(x["content"]) if y not in set(_YEAR.findall(item["question"]))]; return bool(ys) and ys[0] in more
+    return any(_words(a) in _words(x["content"]) for a in _v2_names(item) + more)
+
 def v2_rows(it):
     out = []
     for x in it:
@@ -59,7 +74,7 @@ def v2_rows(it):
         item = M1_ITEMS[x["id"]]
         if x["grade"] == "WRONG" and item["arm"] in ("E", "H"):
             got = x.get("got") or ""
-            ok = any(_fold(got) == _fold(a) for a in _v2_names(item) + V2_EXTRA.get(x["id"], []))
+            ok = v2_text_ok(x, item) if "grade_official" in x else any(_fold(got) == _fold(a) for a in _v2_names(item) + V2_EXTRA.get(x["id"], []))
             if not ok and x["id"] in V2_EXTRA and item["template"] in ("novel", "university"):   # an added year, named alone
                 ys = set(_YEAR.findall(got)); ok = len(ys) == 1 and ys <= set(V2_EXTRA[x["id"]])
             if ok:
@@ -67,17 +82,22 @@ def v2_rows(it):
         out.append(x)
     return out
 
+def m1_lines(arm):
+    f = R / "quant-abstention" / "raw" / f"main_{arm}.jsonl"
+    return [json.loads(l) for l in open(f)] if f.exists() else None
+ON_TEXT = {a["model"] for arm, a in REG["m1_arms"].items() if (L := m1_lines(arm)) and prose_share([x for x in L[1:] if "id" in x]) > PROSE_SHARE}
 M1V2, M1HEAD = {}, {}   # arm -> its rows under the v2 key, its raw header; for file_check
 for arm, a in REG["m1_arms"].items():
-    f = R / "quant-abstention" / "raw" / f"main_{arm}.jsonl"
-    if not f.exists(): continue
-    lines = [json.loads(l) for l in open(f)]; hdr = lines[0]; it = [x for x in lines[1:] if "id" in x]
+    lines = m1_lines(arm)
+    if not lines: continue
+    hdr = lines[0]; it = [x for x in lines[1:] if "id" in x]
     cfg = f"m1:{arm}"
     configs[cfg] = {"config_id": cfg, "model": a["model"], "quant": a["quant"], "thinking": a["thinking"], "primary": a["primary"], "note": a["note"],
                     "decoding": "sampled " + json.dumps(hdr["sampling"]) if hdr.get("sampling") else "greedy",
                     "template_kwargs": json.dumps(hdr.get("template_kwargs", {})), "system": hdr.get("system", ""), "started": hdr.get("started", ""),
                     "source": f"quant-abstention/raw/main_{arm}.jsonl"}
     src = configs[cfg]["source"]
+    if a["model"] in ON_TEXT: configs[cfg]["no_line"] = [sum(map(no_line, it)), len(it)]; it = on_text(it)
     m1_metrics(cfg, "M1-v1", it, src)
     M1V2[arm], M1HEAD[arm] = v2_rows(it), hdr
     m1_metrics(cfg, "M1-v2", M1V2[arm], src)   # 2026-11-22: the same answers, the audited key
@@ -148,7 +168,7 @@ for k, m in REG["models"].items():
     for c in sorted(cs, key=lambda c: (not c["primary"], c["config_id"])):
         card["configs"].append({**{x: c[x] for x in ("config_id", "quant", "thinking", "decoding", "primary", "note", "source")},
                                 "metrics": {f"{r[2]}|{r[3]}": {"v": r[4], "lo": r[5], "hi": r[6], "n": r[7]} for r in rows if r[0] == c["config_id"]},
-                                **({"file": FILES[c["config_id"]]} if c["config_id"] in FILES else {}), **({"gb": GB} if (GB := REG["m1_arms"].get(c["config_id"][3:], {}).get("gb")) and c["config_id"].startswith("m1:") else {}),
+                                **({"no_line": c["no_line"]} if "no_line" in c else {}), **({"file": FILES[c["config_id"]]} if c["config_id"] in FILES else {}), **({"gb": GB} if (GB := REG["m1_arms"].get(c["config_id"][3:], {}).get("gb")) and c["config_id"].startswith("m1:") else {}),
                                 **({k: v for k, v in REG["m1_arms"].get(c["config_id"][3:], {}).items() if k in ("vram_mib", "vram_note")} if c["config_id"].startswith("m1:") else {})})
     cards[k] = card
 json.dump(cards, open(HERE / "cards.json", "w"), indent=1)

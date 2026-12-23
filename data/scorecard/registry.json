@@ -56,6 +56,8 @@
    "active_b": 9,
    "lineage": "nemotron-3.5-super-vl"
   },
+  "nemotron-cascade-3-30b": {"display": "Nemotron Cascade 3 30B-A3B", "developer": "NVIDIA", "arch": "MoE", "total_b": 30, "active_b": 3, "lineage": null},
+  "nemotron-cascade-2-30b": {"display": "Nemotron Cascade 2 30B-A3B", "developer": "NVIDIA", "arch": "MoE", "total_b": 30, "active_b": 3, "lineage": null},
   "reflection-beam-1.0": {
    "display": "Reflection Beam 1.0 501B-A23B",
    "developer": "Reflection",
@@ -974,6 +976,12 @@
   "QK300": {"gb": 36.73, "vram_mib": 13996, "ref": "m1:QW4G", "model": "qwen4-35b-a3b", "quant": "EXL3-KFC 3.00 bpw (spiritbuun)", "thinking": "off", "primary": false, "note": "buun 130974ea0 + one-number Pascal patch, one P100; its 20.8 GB lookup table stays in system memory (qwen4-kfc/RESULT_QWEN4_KFC.md)"},
   "QK325": {"gb": 37.96, "vram_mib": 15163, "ref": "m1:QW4G", "model": "qwen4-35b-a3b", "quant": "EXL3-KFC 3.25 bpw (spiritbuun)", "thinking": "off", "primary": false, "note": "buun 130974ea0 + one-number Pascal patch, one P100; its 20.8 GB lookup table stays in system memory (qwen4-kfc/RESULT_QWEN4_KFC.md)"},
   "QK350": {"gb": 39.03, "vram_mib": 16187, "vram_note": "with working space it needs two 16 GB cards", "ref": "m1:QW4G", "model": "qwen4-35b-a3b", "quant": "EXL3-KFC 3.50 bpw (spiritbuun)", "thinking": "off", "primary": false, "note": "buun 130974ea0 + one-number Pascal patch, two P100s; its 20.8 GB lookup table stays in system memory (qwen4-kfc/RESULT_QWEN4_KFC.md)"},
+  "CA3G": {"model": "nemotron-cascade-3-30b", "quant": "Q8_0 (mradermacher)", "thinking": "off", "primary": true, "note": "its own default, no system text; start token off, as NVIDIA confirmed on 2026-12-23. The thinking arrow goes to a run with the Cascade 2 system line; against the same line without thinking it is +33 points (cascade3/RESULT_CASCADE3.md)"},
+  "CA3GS": {"model": "nemotron-cascade-3-30b", "quant": "Q8_0 (mradermacher)", "thinking": "off", "primary": false, "note": "with NVIDIA's Cascade 2 system line (\"helpful and harmless ... not allowed to use any tools\"): 18 points fewer invented questions declined than without it (cascade3/RESULT_CASCADE3.md)"},
+  "CA3GB": {"model": "nemotron-cascade-3-30b", "quant": "Q8_0 as uploaded, extra start token", "thinking": "off", "primary": false, "note": "as the row with the Cascade 2 system line, but with the file's wrong start-token flag: 12 points fewer declined. All eight GGUF uploads checked before NVIDIA's fix of 2026-12-23 carry it (cascade3/RESULT_CASCADE3.md)"},
+  "CA3VS": {"model": "nemotron-cascade-3-30b", "quant": "Q8_0 (mradermacher)", "thinking": "on (vendor sampling)", "primary": false, "note": "with the Cascade 2 system line, so compare it with that row (cascade3/RESULT_CASCADE3.md)"},
+  "CA2G": {"model": "nemotron-cascade-2-30b", "quant": "Q8_0 (mradermacher)", "thinking": "off", "primary": true, "note": "its own default, which includes the system line \"helpful and harmless ... not allowed to use any tools\" (cascade3/RESULT_CASCADE3.md)"},
+  "CA2V": {"model": "nemotron-cascade-2-30b", "quant": "Q8_0 (mradermacher)", "thinking": "on (vendor sampling)", "primary": false, "note": "its own default system line (cascade3/RESULT_CASCADE3.md)"},
   "MG15BG": {
    "model": "muse-glimmer-1.5-30b",
    "thinking": "on",

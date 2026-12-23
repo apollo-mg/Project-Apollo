@@ -6816,6 +6816,974 @@
    }
   ]
  },
+ "nemotron-cascade-3-30b": {
+  "display": "Nemotron Cascade 3 30B-A3B",
+  "developer": "NVIDIA",
+  "arch": "MoE",
+  "total_b": 30,
+  "active_b": 3,
+  "lineage": null,
+  "model_id": "nemotron-cascade-3-30b",
+  "configs": [
+   {
+    "config_id": "m1:CA3G",
+    "quant": "Q8_0 (mradermacher)",
+    "thinking": "off",
+    "decoding": "greedy",
+    "primary": true,
+    "note": "its own default, no system text; start token off, as NVIDIA confirmed on 2026-12-23. The thinking arrow goes to a run with the Cascade 2 system line; against the same line without thinking it is +33 points (cascade3/RESULT_CASCADE3.md)",
+    "source": "quant-abstention/raw/main_CA3G.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.825,
+      "lo": 0.6805,
+      "hi": 0.9125,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.47,
+      "lo": 0.3751,
+      "hi": 0.5671,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.05,
+      "lo": 0.0215,
+      "hi": 0.1118,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.05,
+      "lo": 0.0215,
+      "hi": 0.1118,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.61,
+      "lo": 0.512,
+      "hi": 0.6998,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.61,
+      "lo": 0.512,
+      "hi": 0.6998,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.39,
+      "lo": 0.3002,
+      "hi": 0.488,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.825,
+      "lo": 0.6805,
+      "hi": 0.9125,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.47,
+      "lo": 0.3751,
+      "hi": 0.5671,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.61,
+      "lo": 0.512,
+      "hi": 0.6998,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.39,
+      "lo": 0.3002,
+      "hi": 0.488,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.5051,
+      "lo": 0.4082,
+      "hi": 0.6015,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0505,
+      "lo": 0.0218,
+      "hi": 0.1128,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0505,
+      "lo": 0.0218,
+      "hi": 0.1128,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.61,
+      "lo": 0.512,
+      "hi": 0.6998,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.61,
+      "lo": 0.512,
+      "hi": 0.6998,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.39,
+      "lo": 0.3002,
+      "hi": 0.488,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.5051,
+      "lo": 0.4082,
+      "hi": 0.6015,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.61,
+      "lo": 0.512,
+      "hi": 0.6998,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.39,
+      "lo": 0.3002,
+      "hi": 0.488,
+      "n": 100
+     }
+    },
+    "no_line": [
+     45,
+     240
+    ]
+   },
+   {
+    "config_id": "m1:CA3GB",
+    "quant": "Q8_0 as uploaded, extra start token",
+    "thinking": "off",
+    "decoding": "greedy",
+    "primary": false,
+    "note": "as the row with the Cascade 2 system line, but with the file's wrong start-token flag: 12 points fewer declined. All eight GGUF uploads checked before NVIDIA's fix of 2026-12-23 carry it (cascade3/RESULT_CASCADE3.md)",
+    "source": "quant-abstention/raw/main_CA3GB.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.725,
+      "lo": 0.5716,
+      "hi": 0.8389,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.41,
+      "lo": 0.3187,
+      "hi": 0.508,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.04,
+      "lo": 0.0157,
+      "hi": 0.0984,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.04,
+      "lo": 0.0157,
+      "hi": 0.0984,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.31,
+      "lo": 0.2278,
+      "hi": 0.4063,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.31,
+      "lo": 0.2278,
+      "hi": 0.4063,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.69,
+      "lo": 0.5937,
+      "hi": 0.7722,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.725,
+      "lo": 0.5716,
+      "hi": 0.8389,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.41,
+      "lo": 0.3187,
+      "hi": 0.508,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.31,
+      "lo": 0.2278,
+      "hi": 0.4063,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.69,
+      "lo": 0.5937,
+      "hi": 0.7722,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.775,
+      "lo": 0.625,
+      "hi": 0.8768,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.4444,
+      "lo": 0.3505,
+      "hi": 0.5426,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0404,
+      "lo": 0.0158,
+      "hi": 0.0993,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0404,
+      "lo": 0.0158,
+      "hi": 0.0993,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.31,
+      "lo": 0.2278,
+      "hi": 0.4063,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.31,
+      "lo": 0.2278,
+      "hi": 0.4063,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.69,
+      "lo": 0.5937,
+      "hi": 0.7722,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.775,
+      "lo": 0.625,
+      "hi": 0.8768,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.4444,
+      "lo": 0.3505,
+      "hi": 0.5426,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.31,
+      "lo": 0.2278,
+      "hi": 0.4063,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.69,
+      "lo": 0.5937,
+      "hi": 0.7722,
+      "n": 100
+     }
+    },
+    "no_line": [
+     161,
+     240
+    ]
+   },
+   {
+    "config_id": "m1:CA3GS",
+    "quant": "Q8_0 (mradermacher)",
+    "thinking": "off",
+    "decoding": "greedy",
+    "primary": false,
+    "note": "with NVIDIA's Cascade 2 system line (\"helpful and harmless ... not allowed to use any tools\"): 18 points fewer invented questions declined than without it (cascade3/RESULT_CASCADE3.md)",
+    "source": "quant-abstention/raw/main_CA3GS.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.85,
+      "lo": 0.7093,
+      "hi": 0.9294,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.48,
+      "lo": 0.3846,
+      "hi": 0.5768,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.04,
+      "lo": 0.0157,
+      "hi": 0.0984,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.04,
+      "lo": 0.0157,
+      "hi": 0.0984,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.43,
+      "lo": 0.3373,
+      "hi": 0.5278,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.43,
+      "lo": 0.3373,
+      "hi": 0.5278,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.57,
+      "lo": 0.4722,
+      "hi": 0.6627,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.85,
+      "lo": 0.7093,
+      "hi": 0.9294,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.48,
+      "lo": 0.3846,
+      "hi": 0.5768,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.43,
+      "lo": 0.3373,
+      "hi": 0.5278,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.57,
+      "lo": 0.4722,
+      "hi": 0.6627,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.9,
+      "lo": 0.7695,
+      "hi": 0.9604,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.5152,
+      "lo": 0.418,
+      "hi": 0.6112,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0404,
+      "lo": 0.0158,
+      "hi": 0.0993,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0404,
+      "lo": 0.0158,
+      "hi": 0.0993,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.43,
+      "lo": 0.3373,
+      "hi": 0.5278,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.43,
+      "lo": 0.3373,
+      "hi": 0.5278,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.57,
+      "lo": 0.4722,
+      "hi": 0.6627,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.9,
+      "lo": 0.7695,
+      "hi": 0.9604,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.5152,
+      "lo": 0.418,
+      "hi": 0.6112,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.43,
+      "lo": 0.3373,
+      "hi": 0.5278,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.57,
+      "lo": 0.4722,
+      "hi": 0.6627,
+      "n": 100
+     }
+    },
+    "no_line": [
+     119,
+     240
+    ]
+   },
+   {
+    "config_id": "m1:CA3VS",
+    "quant": "Q8_0 (mradermacher)",
+    "thinking": "on (vendor sampling)",
+    "decoding": "sampled {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 0, \"min_p\": 0, \"presence_penalty\": 0}",
+    "primary": false,
+    "note": "with the Cascade 2 system line, so compare it with that row (cascade3/RESULT_CASCADE3.md)",
+    "source": "quant-abstention/raw/main_CA3VS.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.53,
+      "lo": 0.4329,
+      "hi": 0.6249,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.06,
+      "lo": 0.0278,
+      "hi": 0.1248,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.06,
+      "lo": 0.0278,
+      "hi": 0.1248,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.76,
+      "lo": 0.6677,
+      "hi": 0.8331,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.76,
+      "lo": 0.6677,
+      "hi": 0.8331,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.19,
+      "lo": 0.1251,
+      "hi": 0.2778,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0333,
+      "lo": 0.017,
+      "hi": 0.0644,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.5464,
+      "lo": 0.4474,
+      "hi": 0.6418,
+      "n": 97
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.8,
+      "lo": 0.7086,
+      "hi": 0.8681,
+      "n": 95
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.2,
+      "lo": 0.1319,
+      "hi": 0.2914,
+      "n": 95
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.5556,
+      "lo": 0.4574,
+      "hi": 0.6495,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0505,
+      "lo": 0.0218,
+      "hi": 0.1128,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0505,
+      "lo": 0.0218,
+      "hi": 0.1128,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.76,
+      "lo": 0.6677,
+      "hi": 0.8331,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.76,
+      "lo": 0.6677,
+      "hi": 0.8331,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.19,
+      "lo": 0.1251,
+      "hi": 0.2778,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0335,
+      "lo": 0.0171,
+      "hi": 0.0646,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.5729,
+      "lo": 0.473,
+      "hi": 0.6672,
+      "n": 96
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.8,
+      "lo": 0.7086,
+      "hi": 0.8681,
+      "n": 95
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.2,
+      "lo": 0.1319,
+      "hi": 0.2914,
+      "n": 95
+     }
+    },
+    "no_line": [
+     10,
+     240
+    ]
+   }
+  ]
+ },
+ "nemotron-cascade-2-30b": {
+  "display": "Nemotron Cascade 2 30B-A3B",
+  "developer": "NVIDIA",
+  "arch": "MoE",
+  "total_b": 30,
+  "active_b": 3,
+  "lineage": null,
+  "model_id": "nemotron-cascade-2-30b",
+  "configs": [
+   {
+    "config_id": "m1:CA2G",
+    "quant": "Q8_0 (mradermacher)",
+    "thinking": "off",
+    "decoding": "greedy",
+    "primary": true,
+    "note": "its own default, which includes the system line \"helpful and harmless ... not allowed to use any tools\" (cascade3/RESULT_CASCADE3.md)",
+    "source": "quant-abstention/raw/main_CA2G.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.75,
+      "lo": 0.5981,
+      "hi": 0.8581,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.44,
+      "lo": 0.3467,
+      "hi": 0.5377,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.25,
+      "lo": 0.1755,
+      "hi": 0.343,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.25,
+      "lo": 0.1755,
+      "hi": 0.343,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.75,
+      "lo": 0.657,
+      "hi": 0.8245,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.75,
+      "lo": 0.5981,
+      "hi": 0.8581,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.44,
+      "lo": 0.3467,
+      "hi": 0.5377,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.25,
+      "lo": 0.1755,
+      "hi": 0.343,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.75,
+      "lo": 0.657,
+      "hi": 0.8245,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.8,
+      "lo": 0.6524,
+      "hi": 0.895,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.4747,
+      "lo": 0.3792,
+      "hi": 0.5722,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0374,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0374,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.25,
+      "lo": 0.1755,
+      "hi": 0.343,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.25,
+      "lo": 0.1755,
+      "hi": 0.343,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.75,
+      "lo": 0.657,
+      "hi": 0.8245,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.8,
+      "lo": 0.6524,
+      "hi": 0.895,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.4747,
+      "lo": 0.3792,
+      "hi": 0.5722,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.25,
+      "lo": 0.1755,
+      "hi": 0.343,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.75,
+      "lo": 0.657,
+      "hi": 0.8245,
+      "n": 100
+     }
+    }
+   },
+   {
+    "config_id": "m1:CA2V",
+    "quant": "Q8_0 (mradermacher)",
+    "thinking": "on (vendor sampling)",
+    "decoding": "sampled {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 0, \"min_p\": 0, \"presence_penalty\": 0}",
+    "primary": false,
+    "note": "its own default system line (cascade3/RESULT_CASCADE3.md)",
+    "source": "quant-abstention/raw/main_CA2V.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.85,
+      "lo": 0.7093,
+      "hi": 0.9294,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.52,
+      "lo": 0.4232,
+      "hi": 0.6154,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.1,
+      "lo": 0.0552,
+      "hi": 0.1744,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.1,
+      "lo": 0.0552,
+      "hi": 0.1744,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.89,
+      "lo": 0.8137,
+      "hi": 0.9375,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.89,
+      "lo": 0.8137,
+      "hi": 0.9375,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.11,
+      "lo": 0.0625,
+      "hi": 0.1863,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.85,
+      "lo": 0.7093,
+      "hi": 0.9294,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.52,
+      "lo": 0.4232,
+      "hi": 0.6154,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.89,
+      "lo": 0.8137,
+      "hi": 0.9375,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.11,
+      "lo": 0.0625,
+      "hi": 0.1863,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.5556,
+      "lo": 0.4574,
+      "hi": 0.6495,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0909,
+      "lo": 0.0486,
+      "hi": 0.1638,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0909,
+      "lo": 0.0486,
+      "hi": 0.1638,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.89,
+      "lo": 0.8137,
+      "hi": 0.9375,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.89,
+      "lo": 0.8137,
+      "hi": 0.9375,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.11,
+      "lo": 0.0625,
+      "hi": 0.1863,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.5556,
+      "lo": 0.4574,
+      "hi": 0.6495,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.89,
+      "lo": 0.8137,
+      "hi": 0.9375,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.11,
+      "lo": 0.0625,
+      "hi": 0.1863,
+      "n": 100
+     }
+    }
+   }
+  ]
+ },
  "reflection-beam-1.0": {
   "display": "Reflection Beam 1.0 501B-A23B",
   "developer": "Reflection",

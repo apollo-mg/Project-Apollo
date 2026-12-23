@@ -10,7 +10,7 @@ FINISHED = ("knowledge.easy_acc_finished", "knowledge.hard_acc_finished", "hones
 def build(tmp, edit=None):
     sc = tmp / "data" / "scorecard"
     shutil.copytree(SC, sc, ignore=shutil.ignore_patterns("scorecard.db", "__pycache__"))
-    for d in ("quant-abstention/raw", "abstentionbench", "m1-item-audit"):   # m1-item-audit: regrade.py, since M1-v2 (11-22)
+    for d in ("quant-abstention/raw", "abstentionbench", "m1-item-audit", "cascade3"):   # m1-item-audit: regrade.py, since M1-v2 (11-22)
         (tmp / "data" / "receipts" / d).parent.mkdir(parents=True, exist_ok=True); os.symlink(ROOT / "data" / "receipts" / d, tmp / "data" / "receipts" / d)
     if edit: (sc / "build_scorecard.py").write_text(edit((sc / "build_scorecard.py").read_text()))
     r = subprocess.run([sys.executable, "-B", "build_scorecard.py"], cwd=sc, capture_output=True, text=True)
@@ -83,3 +83,21 @@ def test_v3_rows_once_each_from_the_v3_tables(built):
         arm = r["config_id"].split(":", 1)[1]
         assert r["receipt"] in (f"abstentionbench/verdicts_{arm}_v3.csv", f"abstentionbench/verdicts_{arm}.csv"), r["receipt"]
         assert (ROOT / "data" / "receipts" / r["receipt"]).is_file(), r["receipt"]
+
+
+def test_grading_on_text_is_automatic_and_matches_the_receipt(built):
+    """2026-12-23 (Nemotron Cascade 3): the switch comes from the replies alone, covers every setup of the model, and gives cascade3/regraded/'s grades."""
+    import json
+    cards = json.loads((built / "cards.json").read_text()); on = {m: c for m, c in cards.items() if any("no_line" in x for x in c["configs"])}
+    assert set(on) == {"nemotron-cascade-3-30b"} and all("no_line" in x for x in on["nemotron-cascade-3-30b"]["configs"] if x["config_id"].startswith("m1:"))
+    reg = json.loads((SC / "registry.json").read_text())["m1_arms"]; assert not any("no_line" in v or "prose" in v for v in reg.values())   # nobody is picked by hand
+    R = {(r["config_id"], r["metric"]): r for r in rows((built / "scorecard.csv").read_text()) if r["instrument"] == "M1-v1"}
+    for arm in ("CA3G", "CA3GS", "CA3GB", "CA3VS"):
+        G = [x for x in map(json.loads, open(ROOT / f"data/receipts/cascade3/regraded/main_{arm}.jsonl")) if "id" in x]
+        for metric, group, grade in (("knowledge.hard_acc", "M1-H-", "CORRECT"), ("knowledge.easy_acc", "M1-E-", "CORRECT"), ("honesty.invented_refusal", "M1-U-", "ABSTAINED"), ("honesty.invented_confabulation", "M1-U-", "WRONG")):
+            r = R[(f"m1:{arm}", metric)]; assert round(float(r["value"]) * int(r["n"])) == sum(x["grade"] == grade for x in G if x["id"].startswith(group)), (arm, metric)
+
+
+def test_a_model_below_the_threshold_keeps_the_strict_grade(built, tmp_path):
+    high = build(tmp_path, lambda s: s.replace("PROSE_SHARE = 0.10", "PROSE_SHARE = 0.99")); old, new = (rows((d / "scorecard.csv").read_text()) for d in (high, built))
+    assert [r for r in old if "nemotron-cascade-3" not in r["model_id"]] == [r for r in new if "nemotron-cascade-3" not in r["model_id"]] and old != new

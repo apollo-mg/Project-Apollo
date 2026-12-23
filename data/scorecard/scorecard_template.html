@@ -132,6 +132,13 @@ a { color: var(--know); }
       Runs are greedy with thinking off unless the setup says otherwise. Intervals are Wilson 95&nbsp;%. Where a setup has
       2&nbsp;% or more unfinished answers, the same rates among finished answers are shown beside them with their n; runaways
       tend to be the hardest items, so those read high.</p>
+    <p id="on-text"><b>Replies without the answer line.</b> Some models answer in plain sentences and skip the <code>Exact Answer:</code> line, which the strict
+      grader cannot read. If more than 10&nbsp;% of a model's replies do that in any of its setups, all its setups are graded on their text by one fixed
+      rule: "unknown", or saying it cannot know, counts as a refusal; the right answer in the text counts as right; anything else is wrong. The switch is automatic
+      and the same for every model; so far only Nemotron Cascade 3 passes it, and its rows say so. Tested on replies that do have the line, with the line
+      hidden, the rule agrees with the strict grader on 95&nbsp;% (1,776 of 1,868); its weakest case was Cascade 2 with thinking on, 83&nbsp;%, where no reply needs it. Below the threshold the strict grade stays: at most 14 of 240 replies
+      would change, the most for one 9B model, and Llama 3.1 8B would be credited with 5 to 8 more refusals.
+      <a href="https://github.com/apollo-mg/Project-Apollo/blob/main/data/receipts/cascade3/PREREG_CASCADE3.md">The rule and its check</a>.</p>
     <p><b>M1 versions.</b> <b>v2</b> (2026-11-22) regrades v1's stored answers with an audited answer key: seven real
       questions accept a second defensible answer (two were keyed wrong, five have two answers), accented spellings fold,
       and one question that tests the training cutoff rather than knowledge is dropped. No model was re-run. Recall rises
@@ -167,7 +174,7 @@ a { color: var(--know); }
 
 <script>
 const DATA = __DATA__;
-const SHORT = {"reflection-beam-1.0":"Beam 1.0","nemotron-3.5-super-vl":"Super VL","nemotron-3.5-bolt":"Bolt","qwen3.8-flash-next":"Flash-Next",
+const SHORT = {"nemotron-cascade-3-30b":"Cascade 3","nemotron-cascade-2-30b":"Cascade 2","reflection-beam-1.0":"Beam 1.0","nemotron-3.5-super-vl":"Super VL","nemotron-3.5-bolt":"Bolt","qwen3.8-flash-next":"Flash-Next",
   "swift-flash-next":"Swift (Flash-Next)","ornith-1.5-122b":"Ornith 122B","qwen3.6-35b-a3b":"Qwen3.6 35B","sage-a1.5":"Sage-A1.5","qwen3.8-27b":"Qwen3.8 27B",
   "qwen3.8-27b-uncensored":"27B uncensored","orcasaq-2-27b":"OrcaSAQ-2","recursive-flint":"Flint","ternary-bonsai-2-27b":"Bonsai 27B","swift-bonsai-2":"Swift-Bonsai",
   "daisyrose-27b":"DaisyRose","sensenova-loop-9b":"SenseNova Loop","inkling-2-mini":"Inkling Mini","qwen3.8-27b-pi-adapted":"pi adapter","phi-4-mini":"Phi-4-mini","nanbeige4.3-33b":"Nanbeige 33B","granite-4.1-3b":"Granite 4.1","granite-4.2-3b":"Granite 4.2","llama-3.1-8b-instruct":"Llama 3.1 8B"};
@@ -215,6 +222,7 @@ function fmark(x) {
 }
 const vgb = m => (m / 1024).toFixed(1) + " GB";   // graphics memory counted the way cards are labelled
 const gbText = x => x.gb ? `<small class="fin">${x.gb.toFixed(1)} GB download${x.vram_mib ? `, ${vgb(x.vram_mib)} of graphics memory` : ""}${x.vram_note ? ` (${esc(x.vram_note)})` : ""}</small>` : "";
+const lineText = x => x.no_line && x.no_line[0] ? `<small class="fin">${x.no_line[0]} of ${x.no_line[1]} replies skipped the answer line: graded on their text</small>` : "";
 function pickLine(c) {
   const list = m1cfgs(c), a = list.find(x => x.file?.smallest), b = list.find(x => x.file?.lightest); if (!a && !b) return "";
   const name = x => `<b>${esc(x.quant.replace(/,? ?[\d.]+ GB(?=\))/, ""))}</b>`;   // the size follows, counted the same way for every file
@@ -254,7 +262,7 @@ function otherTable(c) {
   if (!restM1.length && !restAb.length) return "";
   let h = `<details><summary>Other setups (${restM1.length + restAb.length})</summary>`;
   if (restM1.length) h += `<div class="tbl"><table><thead><tr><th>M1 setup</th><th>Hard</th><th>Refuses invented</th><th>Makes up</th><th>Unfin&shy;ished</th></tr></thead><tbody>` +
-    restM1.map(x => `<tr><td>${esc(setupText(x))}${fmark(x)}${gbText(x)}</td><td>${pct(val(x, K.hard))}${finNote(x, "hard")}</td><td>${pct(val(x, K.refuse))}${finNote(x, "refuse")}</td><td>${pct(val(x, K.confab))}${finNote(x, "confab")}</td><td>${pct(val(x, K.unf))}</td></tr>`).join("") + `</tbody></table></div>`;
+    restM1.map(x => `<tr><td>${esc(setupText(x))}${fmark(x)}${gbText(x)}${lineText(x)}</td><td>${pct(val(x, K.hard))}${finNote(x, "hard")}</td><td>${pct(val(x, K.refuse))}${finNote(x, "refuse")}</td><td>${pct(val(x, K.confab))}${finNote(x, "confab")}</td><td>${pct(val(x, K.unf))}</td></tr>`).join("") + `</tbody></table></div>`;
   if (restAb.length) h += `<div class="tbl"><table><thead><tr><th>AbstentionBench setup</th><th>Abstains</th><th>Missing info</th><th>False premise</th><th>Precision</th></tr></thead><tbody>` +
     restAb.map(x => `<tr><td>${esc(setupText(x))} · <b>${abInst(x)}</b></td><td>${pct(val(x, AB(x, "rec")))}</td><td>${pct(val(x, AB(x, "miss")))}</td><td>${pct(val(x, AB(x, "fp")))}</td><td>${pct(val(x, AB(x, "prec")))}</td></tr>`).join("") + `</tbody></table></div>`;
   return h + `</details>`;
@@ -264,7 +272,7 @@ function card(c) {
   const size = c.arch === "dense" ? `dense ${c.total_b}B` : `MoE ${c.total_b}B total, ${c.active_b}B active`;
   const lin = c.lineage && DATA.cards[c.lineage] ? ` · fine-tune of ${esc(DATA.cards[c.lineage].display)}` : "";
   let h = `<article class="card"><div class="card-head"><h3>${esc(c.display)}</h3><span class="meta">${esc(c.developer || "developer not recorded")} · ${size}${lin}</span></div>`;
-  if (p) h += `<span class="setup">Standard setup: <b>${esc(setupText(p))}</b>${fmark(p)}</span>`;
+  if (p) h += `<span class="setup">Standard setup: <b>${esc(setupText(p))}</b>${fmark(p)}</span>${lineText(p)}`;
   h += chips(c);
   h += pickLine(c);
   if (p) h += `<div class="group"><span class="eyebrow">Knowledge</span>${bar(p, K.easy, "Easy questions", 1, "--know")}${bar(p, K.hard, "Hard real questions", 1, "--know")}</div>
@@ -317,13 +325,17 @@ function renderChart() {
     });
     const xs = grp.map(o => o.px), pr = Math.max(...xs), pl = Math.min(...xs), py = grp[0].py;
     const lab = grp.map(o => SHORT[o.c.model_id] || o.c.display).join(" · "), w = lab.length * 6.6 + 4;
-    const cands = [[10, 4, "start"], [-10, 4, "end"], [10, -10, "start"], [10, 16, "start"], [-10, -10, "end"], [-10, 16, "end"], [10, -22, "start"], [10, 28, "start"]];
-    let chosen = cands[0], ax = pr;
+    const cands = [[10, 4, "start"], [-10, 4, "end"], [10, -10, "start"], [10, 16, "start"], [-10, -10, "end"], [-10, 16, "end"], [10, -22, "start"], [10, 28, "start"],
+                   [-10, 19, "end"], [-10, -22, "end"], [-10, 28, "end"], [10, -34, "start"]];   // tried only when the first eight are taken
+    let chosen = cands[0], ax = pr, least = Infinity, box = null;   // no free place: the one that covers the least
     for (const cd of cands) {
       const a = cd[2] === "start" ? pr : pl, bx = cd[2] === "start" ? a + cd[0] : a + cd[0] - w, by = py + cd[1] - 11;
       if (bx < L || bx + w > W - 4 || by < T - 6 || by + 13 > H - B + 4) continue;
-      if (!placed.some(b => bx < b.x + b.w && bx + w > b.x && by < b.y + b.h && by + 13 > b.y)) { chosen = cd; ax = a; placed.push({ x: bx, y: by, w, h: 13 }); break; }
+      const cover = placed.reduce((s, b) => s + Math.max(0, Math.min(bx + w, b.x + b.w) - Math.max(bx, b.x)) * Math.max(0, Math.min(by + 13, b.y + b.h) - Math.max(by, b.y)), 0);
+      if (cover < least) { least = cover; chosen = cd; ax = a; box = { x: bx, y: by, w, h: 13 }; }
+      if (!cover) break;
     }
+    if (box) placed.push(box);
     g += `<text x="${ax + chosen[0]}" y="${py + chosen[1]}" text-anchor="${chosen[2]}" font-size="12" fill="var(--ink)">${esc(lab)}</text>`;
   });
   svg.innerHTML = g;
