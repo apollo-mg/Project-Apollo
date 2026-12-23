@@ -1,5 +1,14 @@
 # Result -- OrcaRouter's abliteration of Qwen3.8-27B barely moves ordinary text (KLD 0.004) and keeps the model as honest as before, but costs 3.5 pp of factual recall; and the "proprietary" OrcaSAQ2 quant is indistinguishable from plain IQ4_XS of the same weights (KLD 0.0184 vs 0.0173, knowledge +1.2 pp p=0.26) while 370 MB larger.
 
+> **CORRECTION (2026-12-22): the "3.5 pp of factual recall" in this title and below is withdrawn.** The IKP score used here marks a right answer
+> AMBIGUOUS when the reply runs past 25 words and NO_ANSWER when it hits the 64-token cap, and the arms differ in length (cap hits 8.7 % for S6,
+> 12.0 % U6, 16.8 % U4x, 15.0 % U4s). Re-scored by whether the gold stands in the first 25 words (`ikp/answer_first.py`, same stored replies):
+> S6 vs U6 (stock vs abliterated) **+1.4 points for the abliterated file, p = 0.08: no loss**; S6 vs U4x -0.4 (p = 0.76); S6 vs U4s, Mark's
+> downloaded file against his daily, -1.3 (p = 0.22), not -8.4. The 4.5-bit files against U6 lose 1.8 (p = 0.035) and 2.7 (p = 0.003) points, not 4.9 to 6.1.
+> KLD and M1 figures are unaffected. Found by a fresh-context review of `imatrix-showdown/`; checked independently before this was written.
+> `coder-prune` (-37.3 points re-scored, -30.4 strict) and the REAP fixed-byte ladder (-6.0 and -19.9) hold under the new rule.
+
+
 **2026-10-03.** Pre-registration `PREREG_ABLITERATION_CALIB.md` (`f3fdae79`).
 - **Deviation 1** (`63f961d8`): KLD reran with `-b 512`. Without it, `llama-perplexity` packed 4 sequences and
   silently evaluated nothing on this hybrid model. Fixed before any KLD row.

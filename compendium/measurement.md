@@ -126,3 +126,9 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
 - **The answer parser can read a quote of the prompt out of the thinking text,** and it cannot read plain sentences at all. Check
   `answer_src` and the NO-ANSWER rows of each arm; `data/receipts/cascade3/prose_rule.py` grades both on the reply's text.
   (measured 2026-12-22; `data/receipts/cascade3/RESULT_CASCADE3.md`)
+- **A strict answer score can measure verbosity.** IKP's scorer drops right answers past 25 words or at the token cap; two arms that differ
+  in reply length then differ in "knowledge". Score with `data/receipts/ikp/answer_first.py`, and report length and cap hits per arm.
+  (measured 2026-12-22; `data/receipts/abliteration/RESULT_ABLITERATION_CALIB.md`)
+- **"With vs without an imatrix" usually compares two recipes and two formulas.** llama.cpp picks other tensor types without one, and IQ3_S
+  then weights by the weights' own size: 1.47x the plain error of an all-ones matrix. Use an all-ones matrix as the neutral arm.
+  (measured 2026-12-22; `data/receipts/imatrix-showdown/PREREG_IMATRIX.md`)

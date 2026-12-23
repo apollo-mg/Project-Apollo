@@ -86,3 +86,5 @@ layer.
   arm runs until it is explained.
 - Arms QW4AG and QW4AV, comparisons and predictions P5 and P6 are unchanged; "AtomicChat's unedited Q8_0" now reads "the base in AtomicChat's
   recipe".
+
+**Note (2026-12-22, later):** the "recall -3.5 pp" cited above from `abliteration/` was withdrawn the same evening (a scoring artefact). Nothing here depended on it.
