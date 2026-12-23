@@ -48,3 +48,9 @@ engine falls back to its generic one without a warning, although it carries `mod
 buun (X, today): "I was able to use all of the dead neurons in this model as a trash bag to throw quantization error into." The card: neuron pairs with "RMS < 1e-4" are treated as an exact null space. It does not say whether that RMS is of the weights or of the
 activations on calibration text. If it is activations, "dead" means "silent on that text", and a neuron that fires only for something rare would be thrown away with the error. **Signature to look for: easy facts intact, hard real facts down.** That is also what plain
 squeezing does (`imatrix-showdown/RESULT_IMATRIX.md`), so a loss would not prove the mechanism; **no loss on hard facts would speak against the worry.** C6: 2.09 loses more than 5 points on hard facts against NCNG: 0.40.
+
+## Addendum 2 (2026-12-23 evening, after NK209's 240 rows, before this file was downloaded): an engine control
+
+NK209 lost 15 points of hard facts [-23, -8] against a reference run on another engine, and there was no control for the engine. `NemoChonk-Nano-95B-A7B-EXL3-KFC-3.27bpw@c1e8c94a10` (38.96 GB, card: median KLD 0.0030, "near-lossless") runs the same way on the
+same binary, on three P100s. **C7: no measurable loss against NCNG, 0.75.** If it holds, the engine carries this model on these cards and NK209's loss belongs to that file. If it fails, NK209's and NK184's results are not reported as the files' until the MXFP4
+file has run on this engine.
