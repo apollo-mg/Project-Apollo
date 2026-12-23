@@ -42,3 +42,9 @@ The engine stopped: the index names `model-mtp-exl3.safetensors`, which was left
 The file loads and answers on two P100s, but both prompt gates failed: **the server wrote ChatML (`<|im_start|>user ...`), not Mistral's `[MODEL_SETTINGS]...[INST]...[/INST]`.** The repository ships no chat template (Mistral's native layout has none) and the
 engine falls back to its generic one without a warning, although it carries `models/templates/mistralai-NemoChonk.jinja`; the card's quick start does not mention it. The effort setting is lost the same way. The arms run with
 `--chat-template-file` set to that file; the gates stay as they are. Logs of the failed attempt: `raw/state_try2.log`, `raw/template_NK209_try2.txt`.
+
+## Addendum 1 (2026-12-23 14:58 EST, NK209 at row 7 of 240, all of them easy items; no hard or invented item answered yet)
+
+buun (X, today): "I was able to use all of the dead neurons in this model as a trash bag to throw quantization error into." The card: neuron pairs with "RMS < 1e-4" are treated as an exact null space. It does not say whether that RMS is of the weights or of the
+activations on calibration text. If it is activations, "dead" means "silent on that text", and a neuron that fires only for something rare would be thrown away with the error. **Signature to look for: easy facts intact, hard real facts down.** That is also what plain
+squeezing does (`imatrix-showdown/RESULT_IMATRIX.md`), so a loss would not prove the mechanism; **no loss on hard facts would speak against the worry.** C6: 2.09 loses more than 5 points on hard facts against NCNG: 0.40.
