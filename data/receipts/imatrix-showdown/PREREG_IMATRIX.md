@@ -62,3 +62,14 @@ whole / (lower + upper), with a bootstrap over text chunks. **A ratio above 1.25
 
 One model, one type, one budget; matrices from 400,000 tokens; no chat template in the calibration text; IKP is a string rule. "Encyclopedia" is the same genre as the fact probes: that
 is the question, not a flaw, but it means E is the best case for calibration text.
+
+## Addendum 1 (2026-12-22, before any matrix was made): how the stop check is read, and the texts
+
+- **Stop check:** 61 weight matrices (8 kinds, every sixth block), 24 fixed rows of each from the BF16 weights, quantized to IQ3_XXS with each matrix (`crosscheck.py`). Statistic: mean
+  squared difference between two results, relative to the rows' own size, averaged over the four code-encyclopedia pairs, divided by the mean of the two same-text
+  pairs. **Above 1.25: score. At or below: stop at that finding and the KLD table.**
+- **Texts** (`make_texts.py`, `raw/texts.json`): 1,713 random English Wikipedia articles (2023-11-01 dump); llama.cpp's own sources for code. Dropped for holding a subject and
+  its answer: 142 of 32,244 encyclopedia paragraphs, 2 of 85,771 code paragraphs.
+- The Q8_0 source itself is scored on both tests, as the reference line. Arm U runs only if its download is cleared.
+- KLD: 24 chunks of 512 tokens per text, second half of each chunk scored (6,144 positions).
+- The recipe file leaves the unused MTP block (64) and all full-precision tensors as the source has them: 400 tensors at IQ3_XXS, 10.6 GiB.

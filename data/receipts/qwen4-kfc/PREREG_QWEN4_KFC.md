@@ -44,3 +44,12 @@ All: `-ngl 99 -ctk f16 -ctv f16 -np 1 -fit off --cache-ram 0 -lv 4`, thinking of
 
 Thinking off only; one run per arm; decode on short answers. A P100 lacks the instructions EXL3's kernels were tuned for, so nothing here says how
 KFC runs on newer cards.
+
+## Deviation 1 (2026-12-22 21:35 EST, before any scored row exists)
+
+The control QK4B died on its first request (0 rows): `dsv4-hc.cu:7213: hc_mix: unsupported token count 13`. Since `cda07b6f4` / `1f74b570d` (12-16) buun's Qwen 4 graph uses the
+fused `dsv4_hc_mix` for batches of up to 16 tokens when the hyper-connection weights are BF16; the 9-to-16 kernel needs Ampere tensor cores, and older cards fall
+through to a switch that ends at 8. The stock binary answers prompts of 4 and 8 tokens and dies on 17 (split 13 + 4). **All four arms therefore run on `130974ea0` plus
+one number** (`max_fused_nt` 16 -> 8 for BF16, `tools/patches/buun-qwen4-hcmix-pascal.patch`): batches of 9 to 16 tokens use the ordinary unfused path that longer batches
+already use. Checked before use: every prompt length from 1 to 20 and 31, 64, 65, 94, 200 answers. Patched binary sha256 `cbeb5062...`, stock `02b0ebfe...` kept beside it.
+QK4B is run again, alone, same flags, after the three KFC arms (`run_qk4b_redo.sh`).
