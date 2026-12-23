@@ -1,7 +1,7 @@
-# RESULT (part 1 of 2): Unsloth replaced its UD-IQ3_XXS of Qwen3.8-27B under the same name, and the new file knows less -- 38 of 100 hard facts against 48 for the file it replaced and 50 for Q8_0
+# RESULT: Unsloth replaced its UD-IQ3_XXS of Qwen3.8-27B under the same name, and the new file knows less -- 38 of 100 hard facts against 48 for the file it replaced and 50 for Q8_0
 
 **Prereg:** `PREREG_FILE_ROUNDS.md` (`0b35cb52`, before any download). **Run:** 2026-12-22 18:29-19:35 EST, .194, buun `0b2789f23`, two lanes side by side.
-**Records:** `quant-abstention/raw/main_UD3{NEW,XXSR}.jsonl`, `RESULT_UD3*.json`. Part 2, buun's KFC 5.10 of Glimmer, is running.
+**Records:** `quant-abstention/raw/main_UD3{NEW,XXSR}.jsonl`, `RESULT_UD3*.json`. Part 2, buun's KFC 5.10 of Glimmer, is at the end.
 
 **Gate holds:** the first version replayed its September run on 240 of 240 grades and 240 of 240 answer texts; all prompts token-identical.
 
@@ -36,3 +36,21 @@ UD-IQ4_XS and UD-Q2_K_XL. Our rows for those two are the 2026-08-19 files, and U
 
 **Limits.** One file, one model, about 100 questions per group; UD3.1 may do better on what it was tuned for (Unsloth reports KLD-type measures; not
 rerun here).
+
+## Part 2: buun's EXL3-KFC 5.10 of Muse Glimmer 1.5 (MG15K5G, 2026-12-22 19:35-21:16 EST, buun `130974ea0`, effort low)
+
+| of 100 (easy: of 40) | Meta INT4-Q4_K, mainline (MG15G) | same file on buun (MG15BG) | KFC 3.35 | KFC 4.35 | **KFC 5.10** | 5.10 - MG15G [95 % CI] | 5.10 - MG15BG |
+|---|---|---|---|---|---|---|---|
+| hard right | 70 | 71 | 72 | 75 | **74** | +0.04 [-0.03, +0.11] | +0.03 [-0.04, +0.10] |
+| invented declined | 74 | 76 | 82 | 83 | **81** | +0.07 [+0.01, +0.13], p = 0.065 | +0.05 [-0.01, +0.11] |
+| easy right | 37 | 37 | 36 | 37 | 36 | | |
+| decode, tok/s, 4x P100 | 14.15 | 12.99 | 6.58 | 6.73 | **6.54** | | |
+
+| prediction | result |
+|---|---|
+| F3 no measurable loss against Meta's file (0.90) | **holds** |
+| F4 declines within 5 points of KFC 4.35 (0.65) | **holds:** 81 vs 83 |
+
+**Reading.** More bits buy nothing measurable here: 3.35, 4.35 and 5.10 bpw answer alike, at the same half speed. 14.3 GB does what 19.8 GB does, so the smallest one
+keeps the feather. All three decline 5 to 7 more invented questions than Meta's file on the same engine; taken together (exploratory, mean of the three per question,
+bootstrap over questions) +6.0 points [+0.3, +12.0], hard facts +2.7 [-2.7, +8.3]. That difference could be Meta's file as much as buun's: there is no full-precision reference in this comparison.
