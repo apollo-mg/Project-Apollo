@@ -12,7 +12,7 @@ timeout 400 $R/tools/s194.sh on >> "$LOG" 2>&1; for i in $(seq 1 60); do ssh -o 
 [ "$(ssh $S "nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l")" = 0 ] || die "GPUs busy"
 intent id=imatrix-showdown state=start host=.194 job=imatrix owner=claude gpus=all eta=13h "note=one recipe, six importance matrices, Qwen3.8-27B"
 # 1. source, texts, tools
-ssh $S "mkdir -p $W ~/$K"; [ "$(ssh $S "df --output=avail -BG / | tail -1 | tr -dc 0-9")" -ge 15 ] || die "under 15 GB free on the disk"; [ "$(ssh $S "df --output=avail -BG /dev/shm | tail -1 | tr -dc 0-9")" -ge 50 ] || die "/dev/shm is not empty"; scp -q $X/texts/*.txt $X/types_*.txt $S:$K/
+ssh $S "mkdir -p $W ~/$K"; [ "$(ssh $S "df --output=avail -BG / | tail -1 | tr -dc 0-9")" -ge 15 ] || die "under 15 GB free on the disk"; [ "$(ssh $S "find /dev/shm -type f ! -path $Q8 -printf '%s\n' 2>/dev/null | paste -sd+ | bc")" -lt 1000000000 ] 2>/dev/null || [ -z "$(ssh $S "find /dev/shm -type f ! -path $Q8 2>/dev/null")" ] || die "/dev/shm holds something besides the source"; scp -q $X/texts/*.txt $X/types_*.txt $S:$K/
 { [ "$(ssh $S "sha256sum $Q8 2>/dev/null | cut -d' ' -f1")" = $SHA ] || scp -q $SRC $S:$Q8; } & CP=$!; ssh $S "cd ~/nemochonk/src && cmake --build build -j 40 --target llama-imatrix llama-quantize > ~/$K/build.log 2>&1; ls build/bin/llama-imatrix build/bin/llama-quantize" >> "$LOG" 2>&1 || die "tools did not build"
 wait $CP; [ "$(ssh $S "sha256sum $Q8 | cut -d' ' -f1")" = $SHA ] || die "source hash"; log "source verified, tools built"
 perp(){ # perp MODEL GPUS TEXT OUT EXTRA
