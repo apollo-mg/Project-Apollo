@@ -85,3 +85,6 @@ is the question, not a flaw, but it means E is the best case for calibration tex
   means: on that text a's KLD is lower than b's by more than the larger of |C1-C2| and |E1-E2|; a's facts (or mean P(UNKNOWN) on invented items) are lower than b's by more than the larger replicate gap in that
   measure; and the 95 % interval of that loss lies below 0. A facts contrast whose cap hits differ by more than 2 points is void.
   Six arms give up to 60 ordered pair-and-text combinations per measure, so a single hit in contrast 3 is a lead to repeat, not a finding.
+
+**Arm U is in** (2026-12-22 22:02 EST, before any matrix was made): Mark cleared the download; `imatrix_unsloth.gguf` at rev `4af51b35`, 13,642,656 bytes, sha256 `0ee5b10b...f1c1` as registered,
+1,251 chunks of 8,192 tokens, entries for all 400 IQ3_XXS tensors.
