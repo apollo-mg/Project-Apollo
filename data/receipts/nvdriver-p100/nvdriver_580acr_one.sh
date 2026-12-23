@@ -22,16 +22,22 @@ systemctl stop nvidia-persistenced 2>/dev/null; mkdir -p /run/modprobe.d; for m 
 for m in nvidia_uvm nvidia_drm nvidia_modeset nvidia_peermem nvidia; do [ -d /sys/module/$m ] && { rmmod $m || stop "rmmod $m"; }; done; [ -d /sys/module/nvidia ] && stop "NVIDIA's module is still loaded"
 say "NVIDIA's driver unloaded; waiting 12 s"; sleep 12
 install -D -m 0644 $N/target/firmware/nvidia-rs/580.178.04/gp100.fw /run/nvdriver-fw/nvidia-rs/580.178.04/gp100.fw; printf '/run/nvdriver-fw' > /sys/module/firmware_class/parameters/path
-# 3. one load, one program, one unload
-touch /run/a5_loaded; MARK="a5-$T-start-$(date +%s)"; echo "$MARK" > /dev/kmsg; keep(){ journalctl -k -b --no-pager -o short-monotonic | sed -n "/$MARK/,\$p" > ${O}_kernel.txt; sync; chown -R "$U": $UH/nvdab; }
+# 3. one load, one program, one unload. From here a closed terminal or Ctrl-C is ignored (children inherit it): the program must end by itself and the module must be unloaded
+trap '' HUP INT
+touch /run/a5_loaded; MARK="a5-$T-start-$(date +%s)"; echo "$MARK" > /dev/kmsg; keep(){ journalctl -k -b --no-pager -o short-monotonic | sed -n "/$MARK/,\$p" > ${O}_kernel.txt; dmesg > ${O}_dmesg.txt; sync; chown -R "$U": $UH/nvdab; }
 insmod $N/kernel-open/nvidia_rs.ko pci_target=$BDF runtime_engines=1 driver_version=580.178.04 gp100_signed_gr=1; rc=$?; say "insmod nvidia_rs rc=$rc"; keep; [ $rc = 0 ] || stop "module did not load; power off"
 insmod $N/kernel-open/uvm_bridge/nvidia_rs_uvm_bridge.ko; say "uvm bridge rc=$?"; sleep 2
 NODE=$(ls /dev/nvidia-rs-rmapi-gpu* 2>/dev/null); [ "$(echo "$NODE" | wc -w)" = 1 ] && I=${NODE##*gpu} || I=; say "nodes: $(ls /dev/nvidia-rs* 2>/dev/null | tr '\n' ' ')"
 if [ -n "$I" ]; then say "test program (no time limit; if it prints nothing new for five minutes, leave it alone and tell Claude)"
   python3 $N/tools/rmapi_namespace_launcher.py --gpu-node $I=$NODE --bdf $I=$BDF --user $(id -u "$U"):$(id -g "$U") -- python3 -I $UH/cuda_probe_kernel.py 2>&1 | tee ${O}_probe_580.txt; else say "no single card node; program not run"; fi
-keep; sleep 3; rmmod nvidia_rs_uvm_bridge; say "rmmod uvm bridge rc=$?"; rmmod nvidia_rs; say "rmmod nvidia_rs rc=$?"; sleep 2; keep
-# 4. verdict
-say "ACR mailbox: $(grep -oE '4c470033 [0-9a-f]+' ${O}_kernel.txt | sort | uniq -c | tr '\n' ' ') | unload result: $(grep -oE '4c470317 [0-9a-f]+' ${O}_kernel.txt | tr '\n' ' ') | program: $(tail -1 ${O}_probe_580.txt 2>/dev/null)"
-grep -n -E 'STOPPED|CHANGED|STILL PROTECTED|refuses|Xid|DMAR.*fault|BUG:|Oops|Call Trace' ${O}_kernel.txt | cut -c1-220 | tee -a ${O}_run.log
-grep -q 'STILL PROTECTED' ${O}_kernel.txt && say "MEMORY STILL PROTECTED: after Claude powers the host off, pull the mains for a minute before the next start"
+keep; sleep 3; rmmod nvidia_rs_uvm_bridge; R1=$?; say "rmmod uvm bridge rc=$R1"; rmmod nvidia_rs; R2=$?; say "rmmod nvidia_rs rc=$R2"; sleep 2; keep
+# 4. verdict: CLEAN needs positive evidence for every point; anything missing is NOT CLEAN
+K=${O}_kernel.txt; say "bring-up notes in order (033 = PMU mailbox after EACH ACR run, load then unload; 317 = unload result; 350 = failed stop steps):"
+grep -oE '4c4703(10|13|14|15|16|17|18|31|32|33|44|45|46|47|50) [0-9a-f]+|4c470033 [0-9a-f]+' $K | tr '\n' ';' | tee -a ${O}_run.log; echo
+BAD=$(grep -n -i -E 'STOPPED|CHANGED|REFUSE|STILL PROTECTED|not released cleanly|did not answer|did not start|not started|starting without it|lacks a usable|is damaged|in use, the card|Xid|DMAR.*fault|BUG:|Oops|Call Trace' $K | cut -c1-220)
+last(){ grep -oE "$1 [0-9a-f]+" $K | tail -1 | cut -d' ' -f2; }; zero(){ [ -n "$1" ] && [ -z "$(echo "$1" | tr -d 0)" ]; }; W=
+grep -q "$MARK" $K || W="$W no-marker-in-log"; grep -q '^PROBE_OK' ${O}_probe_580.txt 2>/dev/null || W="$W program-not-ok"; [ "$R1" = 0 ] && [ "$R2" = 0 ] || W="$W unload-of-modules"
+zero "$(last 4c470317)" || W="$W region-release($(last 4c470317))"; zero "$(last 4c470350)" || W="$W stop-steps($(last 4c470350))"; [ -z "$BAD" ] || { W="$W warning-lines"; echo "$BAD" | tee -a ${O}_run.log; }
+[ -z "$W" ] && say "VERDICT $T: CLEAN" || say "VERDICT $T: NOT CLEAN:$W"
+grep -q 'STILL PROTECTED' $K && say "MEMORY STILL PROTECTED: after Claude powers the host off, pull the mains for a minute before the next start"
 chown -R "$U": $UH/nvdab; say "A5_DONE $T. Leave NVIDIA's driver unloaded. Tell Claude; Claude powers the host off."

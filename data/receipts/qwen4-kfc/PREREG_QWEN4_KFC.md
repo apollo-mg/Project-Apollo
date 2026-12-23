@@ -64,3 +64,5 @@ second copy of the n-gram table beside the model, and table + tier + copy exceed
 
 The download loop of the first chain kept running on .194 after I stopped that chain, finished the 3.25 files on its own and filled the quota together with 3.00, whose download was cut short (size check failed,
 arm skipped, nothing loaded). `run_kfc_q4c.sh`: same flags and gates, control not repeated, order 3.25, 3.50, 3.00 (the three whole 3.00 shards are parked in /tmp), every file checked by size and hash again.
+
+(Times in the headings of Deviations 1 to 3 were estimates and run up to seven minutes late; the commits are 822e0232, 53fe73e0 and bb1cd475, and `state*.log` has the clock.)

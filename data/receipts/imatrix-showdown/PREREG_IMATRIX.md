@@ -94,3 +94,5 @@ is the question, not a flaw, but it means E is the best case for calibration tex
 The smoke stage aborted before anything was measured, as it is meant to: `llama-imatrix` computes logits for every token, and the CUDA code unpacks the Q8_0 output layer to about 4.7 GiB on one card, so the full-size
 model does not fit on two P100s for this (also not with the output layer on the CPU). **Everything that runs the full-size file over whole chunks uses four cards, one job at a time** (matrices 30 s per
 chunk, `-ub 1024`; reference logits; halves), and every arm's KLD uses its two cards. Sample size, chunks, texts, arms and rules are unchanged.
+
+(The times in the headings of Addendum 3 and of the arm U note were estimates; the commits b620593e and 78f5fad5 and `state.log` have the clock. Both came before the first matrix, 23:53.)

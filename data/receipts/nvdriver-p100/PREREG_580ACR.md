@@ -39,8 +39,16 @@ changed. Under nvdriver it runs without `timeout` and is not killed.
 
 One host, one or two cards, one load each: enough for "it can", not for a rate. The IOMMU translates here (DMA-FQ) where dcr000's runs pass-through. No speed is measured: the branch runs at boot clocks.
 
-## Build (2026-12-23 11:24-11:40 EST, before any load)
+## Build (2026-12-23, modules stamped 11:26-11:27 EST, before any load)
 
 `make -j 8 modules uvm-bridge modeset-bridge`, kernel 7.0.0-48-generic. The branch's own checks pass for `nvidia_rs.ko` (`306068ef...`) and the UVM bridge (`9b05c83b...`). **The modeset bridge's symbol check failed** (1 of 2
 CRCs); that bridge serves displays and is not loaded here. `gp100.fw`: 24 records, `e16649ac...`, byte-identical to the one `gp100-all` made on 12-06, so only the driver's use of it differs. The script
 checks these hashes before it does anything. `p100snap.py` matches h4rm0n1c's posted sha256.
+
+## Addendum 1 (2026-12-23, before any load, after a second review of the scripts)
+
+- **Verdict by proof:** boot 1 counts as clean only if the log holds the start marker, the program printed PROBE_OK, both `rmmod` returned 0, the last `4c470317` and `4c470350` are 0, and no warning word appears (any case). The check was
+  tested on one good and nine broken made-up logs. **Only CLEAN on 83:00.0 allows 02:00.0.**
+- From `insmod` on, a closed terminal and Ctrl-C are ignored, so an interruption can neither kill the program nor leave the module loaded.
+- The notes are printed in log order: `4c470033` follows each ACR run, so the first is the load (A2) and a later one the unload (A4). Plain `dmesg` is saved too.
+- **A6 and the test program:** without root, before Mark starts anything: the program on NVIDIA's driver on 83 and 02 (boot 1), on 83 (boot 2), on 83 and 02 (boot 3), each time with a look for new kernel lines.
