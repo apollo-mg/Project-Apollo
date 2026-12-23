@@ -88,3 +88,9 @@ is the question, not a flaw, but it means E is the best case for calibration tex
 
 **Arm U is in** (2026-12-22 22:02 EST, before any matrix was made): Mark cleared the download; `imatrix_unsloth.gguf` at rev `4af51b35`, 13,642,656 bytes, sha256 `0ee5b10b...f1c1` as registered,
 1,251 chunks of 8,192 tokens, entries for all 400 IQ3_XXS tensors.
+
+## Addendum 3 (2026-12-22 23:28 EST, before any matrix was made): placement
+
+The smoke stage aborted before anything was measured, as it is meant to: `llama-imatrix` computes logits for every token, and the CUDA code unpacks the Q8_0 output layer to about 4.7 GiB on one card, so the full-size
+model does not fit on two P100s for this (also not with the output layer on the CPU). **Everything that runs the full-size file over whole chunks uses four cards, one job at a time** (matrices 30 s per
+chunk, `-ub 1024`; reference logits; halves), and every arm's KLD uses its two cards. Sample size, chunks, texts, arms and rules are unchanged.
