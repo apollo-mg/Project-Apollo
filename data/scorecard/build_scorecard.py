@@ -139,7 +139,7 @@ with open(HERE / "scorecard.csv", "w", newline="") as f:
     w = csv.writer(f); w.writerow(["config_id", "model_id", "quant", "thinking", "decoding", "instrument", "metric", "value", "ci_lo", "ci_hi", "n", "receipt"])
     for r in sorted(rows): c = configs[r[0]]; w.writerow([r[0], r[1], c["quant"], c["thinking"], c["decoding"], r[2], r[3], r[4], r[5], r[6], r[7], r[8]])
 from file_check import check as file_check   # 2026-12-22: which files keep the model (cards.json only; the CSV rows are untouched)
-FILES = file_check(REG["m1_arms"], M1V2, configs, M1HEAD, bare, REG.get("ref_gb", {}))
+FILES = file_check(REG["m1_arms"], M1V2, configs, M1HEAD, bare, REG.get("ref_gb", {}), REG.get("ref_vram_mib", {}))
 cards = {}
 for k, m in REG["models"].items():
     cs = [c for c in configs.values() if c["model"] == k]
@@ -148,7 +148,8 @@ for k, m in REG["models"].items():
     for c in sorted(cs, key=lambda c: (not c["primary"], c["config_id"])):
         card["configs"].append({**{x: c[x] for x in ("config_id", "quant", "thinking", "decoding", "primary", "note", "source")},
                                 "metrics": {f"{r[2]}|{r[3]}": {"v": r[4], "lo": r[5], "hi": r[6], "n": r[7]} for r in rows if r[0] == c["config_id"]},
-                                **({"file": FILES[c["config_id"]]} if c["config_id"] in FILES else {}), **({"gb": GB} if (GB := REG["m1_arms"].get(c["config_id"][3:], {}).get("gb")) and c["config_id"].startswith("m1:") else {})})
+                                **({"file": FILES[c["config_id"]]} if c["config_id"] in FILES else {}), **({"gb": GB} if (GB := REG["m1_arms"].get(c["config_id"][3:], {}).get("gb")) and c["config_id"].startswith("m1:") else {}),
+                                **({k: v for k, v in REG["m1_arms"].get(c["config_id"][3:], {}).items() if k in ("vram_mib", "vram_note")} if c["config_id"].startswith("m1:") else {})})
     cards[k] = card
 json.dump(cards, open(HERE / "cards.json", "w"), indent=1)
 print(f"{len(REG['models'])} models, {len(configs)} configs, {len(rows)} result rows -> scorecard.db / scorecard.csv / cards.json")

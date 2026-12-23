@@ -26,7 +26,9 @@ all before any KFC row existed. M1 (240 items), thinking off, greedy, `-c 4096`,
 ## Reading
 
 - **No tier shows a loss, on facts or honesty, against either reference.** 240 items resolve about 10 points, so "no loss seen" is not "identical". The doubt signal is intact too (slot AUC 1.00 in all four arms).
-- **What it buys is GPU memory.** 3.00 bpw is the first Qwen 4 file here that keeps the model on a single 16 GB card. The 20.8 GB n-gram table stays in host RAM, and the loader writes a second 19.4 GiB copy of it
+- **What it buys is GPU memory.** 3.00 bpw is the first Qwen 4 file here that keeps the model and sits on a single 16 GB card whole. (Corrected 2026-12-22 23:50: this line and the preregistration said no file that
+  kept the model had *run* on one card. Strata's Balanced did, on one P100 of .73, with 40 % of its experts in pinned system RAM and 36-41 tok/s at 1,328 MHz, which is faster than these files at 1,063 MHz;
+  `strata-qwen4/RESULT_STRATA_QWEN4_BALANCED.md`.) The 20.8 GB n-gram table stays in host RAM, and the loader writes a second 19.4 GiB copy of it
   while loading, so the host needs the room. By download it is larger than UD-IQ4_XS (32.0 GB), which therefore keeps the scorecard's feather.
 - **Mark was right about speed on this hardware,** though the gap is smaller than on Glimmer (0.51x there): only the active experts are decoded per token. The control ran on four cards and the tiers on one or two.
 - **3.25 leaves about 600 MiB free, 3.00 about 1,770 MiB.** Only `-c 4096` was tested.

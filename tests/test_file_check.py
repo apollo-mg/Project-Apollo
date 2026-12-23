@@ -50,6 +50,37 @@ def test_no_feather_for_a_single_file_or_one_bigger_than_the_reference():
     assert not any(v["smallest"] for v in check(*setup({"A": (31.0, rows(50, 60)), "B": (32.0, rows(50, 60))})).values())
 
 
+def with_memory(vram, files, full=30000):
+    arms, R, cfg, heads, bare = setup(files); arms["R"]["vram_mib"] = full
+    for k, v in vram.items():
+        if v is not None: arms[k]["vram_mib"] = v
+    return check(arms, R, cfg, heads, bare)
+
+
+def test_the_chip_can_go_to_another_file_than_the_feather():      # a big lookup table counts for the download, not for the card
+    ok = rows(50, 60); out = with_memory({"A": 13000, "B": 18000, "C": 9000}, {"A": (25.0, ok), "B": (20.0, ok), "C": (8.0, rows(25, 60))})
+    assert [k for k, v in out.items() if v["lightest"]] == ["m1:A"] and [k for k, v in out.items() if v["smallest"]] == ["m1:B"]
+
+
+def test_no_chip_when_a_candidate_has_no_number_or_nothing_beats_the_reference():
+    ok = rows(50, 60); f = {"A": (25.0, ok), "B": (20.0, ok)}
+    assert not any(v["lightest"] for v in with_memory({"A": 13000, "B": None}, f).values())
+    assert not any(v["lightest"] for v in with_memory({"A": 31000, "B": 32000}, f).values())
+    assert not any(v["lightest"] for v in with_memory({"A": 13000}, {"A": (25.0, ok)}).values())
+
+
+def test_graphics_memory_matches_the_committed_server_logs():
+    import gzip, re
+    arms = json.load(open(SC / "registry.json"))["m1_arms"]; R = SC.parent / "receipts"; seen = 0
+    logs = {a: R / "quant-abstention" / "raw" / "logs" / f"main_server_{a}.log.gz" for a in arms} | {a: R / "qwen4-kfc" / "raw" / f"server_{a}.log.gz" for a in ("QK300", "QK325", "QK350")} | \
+           {a: R / "glimmer-1.5" / "raw" / f"server_{a}.log.gz" for a in ("MG15K3G", "MG15K4G")} | {a: R / "file-rounds" / "raw" / f"server_{a}.log.gz" for a in ("MG15K5G", "UD3NEW")}
+    for a, p in logs.items():
+        if "vram_mib" not in arms[a] or not p.exists(): continue
+        t = gzip.open(p, "rt", errors="replace").read(); got = sum(float(x) for x in re.findall(r"CUDA\d+ model buffer size =\s+([\d.]+) MiB", t)); seen += 1
+        assert abs(got - arms[a]["vram_mib"]) < 1, a
+    assert seen >= 22
+
+
 def test_different_modes_are_refused():
     with pytest.raises(SystemExit): check(*setup({"A": (20.0, rows(50, 60))}, heads={"A": {"thinking": True}}))
     assert mode({"template_kwargs": {"current_date": "2026-01-01"}}) == mode({})

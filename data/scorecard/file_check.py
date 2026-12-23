@@ -13,6 +13,10 @@ split tables included, vision add-ons left out) and `ref` (config_id of the full
   unseen, and one test per file means an occasional false alarm: the wording on the page says so;
 - `smallest`: one per model, in the mode where the most files were tested, and only if at least two were: the file with no measurable loss
   and the smallest `gb`, if smaller than the reference.
+- `lightest` (2026-12-23, Mark's chip icon): the same files and the same rule with `vram_mib` in place of `gb`: how much of the file the engine
+  put on the graphics card in the scored run, from that run's own log ("model buffer size", GPU parts summed); weights only, so it does
+  not depend on the context length. Where no log kept it, from the file's header, leaving out what that engine leaves in system memory (checked: exact on
+  Qwen3.8-27B Q8_0). Strata's builds: the model container. No chip unless every no-loss file of the group has the number.
 Another uploader's file, engine, adapters and replays do not opt in unless they are a file someone would download."""
 import random
 from collections import Counter
@@ -41,9 +45,10 @@ def mode(h):
             "system": h.get("system") or "", "sampling": h.get("sampling") or "greedy"}
 
 
-def check(arms, rows, configs, heads, bare, ref_gb={}):
+def check(arms, rows, configs, heads, bare, ref_gb={}, ref_vram={}):
     """arms: registry m1_arms; rows, heads: {arm: graded rows, raw header}; configs: {config_id: {...}} -> {config_id: verdict}
-    ref_gb: sizes of reference files whose arm lives in a recipe, not in the registry."""
+    ref_gb, ref_vram: sizes of reference files whose arm lives in a recipe, not in the registry."""
+    mem = lambda r: arms.get(r[3:], {}).get("vram_mib") or ref_vram.get(r)
     size = lambda r: arms.get(r[3:], {}).get("gb") or ref_gb.get(r)
     out = {}
     for a, v in arms.items():
@@ -52,7 +57,7 @@ def check(arms, rows, configs, heads, bare, ref_gb={}):
         if r not in configs: raise SystemExit(f"file_check: {a} refers to {r}, which has no run")
         if c["model"] != configs[r]["model"]: raise SystemExit(f"file_check: {a} and its reference {r} are different models")
         if mode(heads[a]) != mode(heads[r[3:]]): raise SystemExit(f"file_check: {a} and {r} ran in different modes: {mode(heads[a])} vs {mode(heads[r[3:]])}")
-        out[f"m1:{a}"] = {"ref": r, "ref_gb": size(r), "gb": v.get("gb"), **compare(rows[a], rows[r[3:]], bare), "smallest": False}
+        out[f"m1:{a}"] = {"ref": r, "ref_gb": size(r), "gb": v.get("gb"), **compare(rows[a], rows[r[3:]], bare), "smallest": False, "ref_vram_mib": mem(r), "vram_mib": v.get("vram_mib"), "lightest": False}
     count = Counter(x["ref"] for x in out.values()); best = {}
     for r in sorted(count):                                       # one mode per model: the one with the most files tested
         m = configs[r]["model"]
@@ -63,4 +68,7 @@ def check(arms, rows, configs, heads, bare, ref_gb={}):
         if keep and count[r] >= 2:
             k = min(keep, key=lambda k: (out[k]["gb"], k))
             if full is None or out[k]["gb"] < full: out[k]["smallest"] = True
+            if all(out[k]["vram_mib"] for k in keep):
+                k = min(keep, key=lambda k: (out[k]["vram_mib"], k)); full = mem(r)
+                if full is None or out[k]["vram_mib"] < full: out[k]["lightest"] = True
     return out

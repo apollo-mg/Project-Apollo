@@ -54,7 +54,7 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
   against 97 for the same file without the edit, thinking off, and 96 against 100 with thinking on; knowledge did not measurably move. The
   uploader's quant recipe (192 tensors at Q8_0 instead of BF16) is harmless on this test. Keep thinking on if you use it.
   (measured 2026-12-22; `data/receipts/qwen4-uncensored/RESULT_QWEN4_UNCENSORED.md`)
-- **It fits one 16 GB card without measurable loss as buun's EXL3-KFC 3.00 or 3.25 bpw.** Hard facts 73 of 100 at every tier (Q8_0: 72), invented declined
+- **It fits one 16 GB card whole, without measurable loss, as buun's EXL3-KFC 3.00 or 3.25 bpw** (Strata's Balanced also runs on one, with 40 % of its experts in system RAM). Hard facts 73 of 100 at every tier (Q8_0: 72), invented declined
   98 / 95 / 97 (96). 14.6 and 15.8 GB of GPU memory at 4K context; 3.50 needs two cards. On P100s 32 tok/s, 0.70x the Q8_0 GGUF. The 20.8 GB
   n-gram table sits in host RAM and the loader stages a second 19.4 GiB copy: point `LLAMA_CACHE` at a place with room.
   (measured 2026-12-22; `data/receipts/qwen4-kfc/RESULT_QWEN4_KFC.md`)

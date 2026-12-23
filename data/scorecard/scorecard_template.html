@@ -53,7 +53,7 @@ select:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visibl
 .chip.good { color: var(--good); } .chip.warn { color: var(--warn); } .chip.know { color: var(--know); }
 .fmark { display: inline-flex; align-items: center; gap: 4px; font: 500 0.72rem/1 var(--mono); padding: 3px 6px; margin-left: 6px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; vertical-align: 1px; }
 .fmark svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.fmark.keep { color: var(--good); } .fmark.small { color: var(--know); } .fmark.lose { color: var(--warn); }
+.fmark.keep { color: var(--good); } .fmark.small { color: var(--know); } .fmark.lose { color: var(--warn); } .fmark.chip { color: var(--caution); }
 .pick { font-size: 0.84rem; } .pick b { font-weight: 600; }
 .chip.caution { color: var(--caution); } .chip.muted { color: var(--muted); }
 .group { display: grid; gap: 6px; }
@@ -153,7 +153,10 @@ a { color: var(--know); }
       of the difference lies below zero). <i>No measurable loss</i> means it does not, and the file is not down by more than 5 points on
       either. It does not mean identical: with about 100 questions per group, a loss under roughly 8 points can go unseen. Files
       in between get no mark. The feather goes to the smallest file with no measurable loss, one per model, where at least two were
-      tested. Hover over a mark for the numbers. Sizes are the whole download of the exact file we tested: extra tables included (Strata's
+      tested. The chip goes to the one that takes the least graphics memory, by the same rule. Graphics memory is the part of the file that sat on the
+      card in our run, counted the way cards are labelled; the conversation and working space come on top (0.6 to 1.7&nbsp;GB in our runs with short chats), and
+      lookup tables stay in system memory. Some engines can also keep part of a mixture-of-experts model in system memory and run it on a smaller card,
+      as Strata does; that is noted beside the file. Hover over a mark for the numbers. Sizes are the whole download of the exact file we tested: extra tables included (Strata's
       Qwen 4 builds need an 11.5&nbsp;GB table that their listed size leaves out), picture add-ons left out. Uploaders sometimes replace a
       file under the same name, and the new one can behave differently: Unsloth's first UD-IQ3_XXS of Qwen3.8-27B showed no
       measurable loss, the file that replaced it on 2026-08-19 loses facts. The first one is at <a href="https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/f9758630/Qwen3.8-27B-UD-IQ3_XXS.gguf">its old revision</a>.</p>
@@ -201,19 +204,24 @@ function decShort(d) { return d === "greedy" ? "greedy" : d.startsWith("sampled"
 function setupText(x) { return `${x.quant} · thinking ${x.thinking} · ${decShort(x.decoding)}${x.note ? " · " + x.note : ""}`; }
 
 // 2026-12-22: which files keep the model (file_check.py; rule under "How these are measured")
-const ICON = { keep: '<path d="M4 12.5l5 5L20 6.5"/>', small: '<path d="M4 20L15 9M20 4c-6-1-12 3-13 11l1 1c8-1 12-6 12-12z"/>', lose: '<path d="M12 4v15M5.5 12.5L12 19l6.5-6.5"/>' };
+const ICON = { keep: '<path d="M4 12.5l5 5L20 6.5"/>', small: '<path d="M4 20L15 9M20 4c-6-1-12 3-13 11l1 1c8-1 12-6 12-12z"/>', lose: '<path d="M12 4v15M5.5 12.5L12 19l6.5-6.5"/>', chip: '<path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>' };
 const pts = d => { const s = v => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(Math.round(v * 100)); return `${s(d[0])} points (${s(d[1])} to ${s(d[2])})`; };
 function fmark(x) {
   const f = x.file; if (!f || f.loses === "unclear") return "";
   const kind = f.loses !== "none" ? "lose" : f.smallest ? "small" : "keep";
   const text = { keep: "No measurable loss", small: "Smallest with no measurable loss" }[kind] || { facts: "Loses facts", honesty: "Loses honesty", both: "Loses facts and honesty" }[f.loses];
-  return `<span class="fmark ${kind}" title="Against the full-size file, same questions: facts ${pts(f.facts)}, declines ${pts(f.honesty)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[kind]}</svg>${text}</span>`;
+  const tag = (k, t) => `<span class="fmark ${k}" title="Against the full-size file, same questions: facts ${pts(f.facts)}, declines ${pts(f.honesty)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}</span>`;
+  return tag(kind, text) + (f.lightest ? tag("chip", "Least graphics memory") : "");
 }
-const gbText = x => x.gb ? `<small class="fin">${x.gb.toFixed(1)} GB download</small>` : "";
+const vgb = m => (m / 1024).toFixed(1) + " GB";   // graphics memory counted the way cards are labelled
+const gbText = x => x.gb ? `<small class="fin">${x.gb.toFixed(1)} GB download${x.vram_mib ? `, ${vgb(x.vram_mib)} of graphics memory` : ""}${x.vram_note ? ` (${esc(x.vram_note)})` : ""}</small>` : "";
 function pickLine(c) {
-  const x = m1cfgs(c).find(x => x.file?.smallest); if (!x) return "";
-  const name = x.quant.replace(/,? ?[\d.]+ GB(?=\))/, "");   // the size follows, counted the same way for every file
-  return `<span class="pick">Smallest file with no measurable loss: <b>${esc(name)}</b>, ${x.gb.toFixed(1)} GB${x.file.ref_gb ? ` instead of ${x.file.ref_gb.toFixed(1)} GB` : ""}</span>`;
+  const list = m1cfgs(c), a = list.find(x => x.file?.smallest), b = list.find(x => x.file?.lightest); if (!a && !b) return "";
+  const name = x => `<b>${esc(x.quant.replace(/,? ?[\d.]+ GB(?=\))/, ""))}</b>`;   // the size follows, counted the same way for every file
+  const gb = x => `${x.gb.toFixed(1)} GB${x.file.ref_gb ? ` instead of ${x.file.ref_gb.toFixed(1)} GB` : ""}`, mem = x => `${vgb(x.vram_mib)}${x.file.ref_vram_mib ? ` instead of ${vgb(x.file.ref_vram_mib)}` : ""}`;
+  const line = t => `<span class="pick">${t}</span>`;
+  if (a && a === b) return line(`Smallest file with no measurable loss, and the least graphics memory: ${name(a)}, ${gb(a)} to download, ${mem(a)} on the card`);
+  return (a ? line(`Smallest file with no measurable loss: ${name(a)}, ${gb(a)}`) : "") + (b ? line(`Least graphics memory with no measurable loss: ${name(b)}, ${mem(b)}`) : "");
 }
 
 const cards = Object.values(DATA.cards);
