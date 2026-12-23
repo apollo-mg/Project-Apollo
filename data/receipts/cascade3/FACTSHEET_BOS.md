@@ -25,3 +25,11 @@
   the chat template writes the token itself, and llama.cpp's server drops the repeat (`common/chat.cpp`). Nanbeige4.3-33B has it on by its own config, with `<|im_start|>`
   as the token its template opens with: also dropped. Where the GGUF was out of reach (DeepSeek V4.1, Beam, Ornith 122B, Phi-4-mini, Granite) the maker's two files do not disagree. Not checked: Tess-4.5,
   whose parent Inkling-2-Mini has it off.
+
+## 2026-12-23, evening: NVIDIA answered and fixed it
+
+- **boxin-wbx (NVIDIA org member) on discussion 17:** chat prompts should start with `<|im_start|>`, no leading `<s>`. Commit `39e6b2a13d` "Remove automatic BOS insertion from tokenizer post-processing"; checked: the post-processor in `tokenizer.json` now has
+  only the text sequence, `add_bos_token` stays false. **So our scored setup (`--override-kv tokenizer.ggml.add_bos_token=bool:false`) is the intended one,** and conversions made from the new files get the right flag. GGUFs made before it keep the wrong one.
+- **An existing GGUF does not need a new conversion for this, one flag is enough, but the obvious command fails silently.** `gguf_set_metadata.py FILE tokenizer.ggml.add_bos_token false` (also `0`) prints "already set to requested value True" and changes
+  nothing: the script calls `numpy.bool_("false")`, and any non-empty text is true. An **empty** value works: `gguf_set_metadata.py FILE tokenizer.ggml.add_bos_token ""`. Tested on a made-up one-tensor GGUF with llama.cpp `67107ac` (2026-11-05); not on a
+  Cascade file, and later versions of the script were not checked.
