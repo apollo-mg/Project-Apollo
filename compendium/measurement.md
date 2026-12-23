@@ -135,3 +135,5 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
 - **Check a new file's chat template before scoring it or giving it to an agent:** `tools/template_check.py check FILE --ref hf:maker/repo`. A template is a program; it can add
   instructions only when tools are offered, or change the default (two Qwen3.5-9B uploads close the thinking block unless told otherwise). Always send `enable_thinking` explicitly.
   (measured 2026-12-23; `data/receipts/template-check/NOTE_TEMPLATE_CHECK.md`)
+- **A KLD gain is not a knowledge gain of the same size, and KLD flatters a file on text like its calibration text.** At IQ3_XXS any importance matrix cut KLD by 27 to 43 % and
+  gained about 2 points of facts; code and encyclopedia matrices each won KLD on their own text and tied on facts. (measured 2026-12-23; `data/receipts/imatrix-showdown/RESULT_IMATRIX.md`)
