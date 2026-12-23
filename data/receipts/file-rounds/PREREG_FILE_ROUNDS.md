@@ -41,3 +41,5 @@ The scorecard's own rule, unchanged (`file_check.py`): UD3NEW against C.A, MG15K
 | F4 | KFC 5.10 declines within 5 points of KFC 4.35 (83) | 0.65 |
 
 F1 sits at 0.5: at 10.4 to 11.5 GB every other file of this model we tested loses facts.
+
+**Note (2026-12-22, after the run):** "August file" above is imprecise. Both versions are from August: the first was replaced on 2026-08-19 (`unsloth_history.txt`).
