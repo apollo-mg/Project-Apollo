@@ -1,0 +1,839 @@
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 16304 MiB):
+  Device 0: AMD Radeon RX 9070 XT, gfx1201 (0x1201), VMM: no, Wave Size: 32, VRAM: 16304 MiB
+version: 1.1.0-dev (build 1, commit c7a2009)
+built with GNU 16.2.1 for Linux x86_64
+llama_quantize: quantizing '~/models/dory2/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf' to '~/models/dory2/Dory2.0-4B-Q8_0.gguf' as Q8_0 using 8 threads
+llama_model_loader: loaded meta data with 49 key-value pairs and 774 tensors from ~/models/dory2/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = dory2
+llama_model_loader: - kv   1:                               general.type str              = model
+llama_model_loader: - kv   2:                     general.sampling.top_p f32              = 0.950000
+llama_model_loader: - kv   3:                      general.sampling.temp f32              = 1.000000
+llama_model_loader: - kv   4:                               general.name str              = NVIDIA-Nemotron-Labs-Dory2.0-4B
+llama_model_loader: - kv   5:                            general.version str              = 2.0
+llama_model_loader: - kv   6:                           general.basename str              = Dory2.0
+llama_model_loader: - kv   7:                         general.size_label str              = 4B
+llama_model_loader: - kv   8:                                general.url str              = https://huggingface.co/nvidia/NVIDIA-...
+llama_model_loader: - kv   9:                          dory2.block_count u32              = 52
+llama_model_loader: - kv  10:                       dory2.context_length u32              = 262144
+llama_model_loader: - kv  11:                     dory2.embedding_length u32              = 3072
+llama_model_loader: - kv  12:                  dory2.feed_forward_length u32              = 12288
+llama_model_loader: - kv  13:                 dory2.attention.head_count u32              = 24
+llama_model_loader: - kv  14:              dory2.attention.head_count_kv u32              = 8
+llama_model_loader: - kv  15:     dory2.attention.layer_norm_rms_epsilon f32              = 0.000010
+llama_model_loader: - kv  16:                 dory2.attention.key_length u32              = 128
+llama_model_loader: - kv  17:               dory2.attention.value_length u32              = 128
+llama_model_loader: - kv  18:                          general.file_type u32              = 32
+llama_model_loader: - kv  19:                    dory2.input_layer_count u32              = 14
+llama_model_loader: - kv  20:                dory2.recurrent_layer_count u32              = 24
+llama_model_loader: - kv  21:                   dory2.output_layer_count u32              = 14
+llama_model_loader: - kv  22:                            dory2.num_loops u32              = 4
+llama_model_loader: - kv  23:                        dory2.layer_pattern str              = M-M-M*-M-M-M*-M-M-M*-M-M-M*-M-M-M*-M-...
+llama_model_loader: - kv  24:              dory2.recurrent_kv_cache_mode str              = per_loop
+llama_model_loader: - kv  25:        dory2.loop_conditioning.hidden_size u32              = 256
+llama_model_loader: - kv  26:          dory2.loop_conditioning.max_loops u32              = 4
+llama_model_loader: - kv  27:                    dory2.loop_adapter_rank u32              = 256
+llama_model_loader: - kv  28:                    dory2.loop_input_mixing bool             = true
+llama_model_loader: - kv  29:                      dory2.ssm.conv_kernel u32              = 4
+llama_model_loader: - kv  30:                       dory2.ssm.inner_size u32              = 3072
+llama_model_loader: - kv  31:                       dory2.ssm.state_size u32              = 64
+llama_model_loader: - kv  32:                   dory2.ssm.time_step_rank u32              = 96
+llama_model_loader: - kv  33:                      dory2.ssm.group_count u32              = 8
+llama_model_loader: - kv  34:                dory2.ssm.householder_count u32              = 3
+llama_model_loader: - kv  35:               general.quantization_version u32              = 2
+llama_model_loader: - kv  36:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  37:                         tokenizer.ggml.pre str              = pixtral
+llama_model_loader: - kv  38:                      tokenizer.ggml.tokens arr[str,131072]  = ["<unk>", "<s>", "</s>", "[INST]", "[...
+llama_model_loader: - kv  39:                  tokenizer.ggml.token_type arr[i32,131072]  = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, ...
+llama_model_loader: - kv  40:                      tokenizer.ggml.merges arr[str,269443]  = ["Ġ Ġ", "Ġ t", "e r", "i n", "Ġ �...
+llama_model_loader: - kv  41:                tokenizer.ggml.bos_token_id u32              = 1
+llama_model_loader: - kv  42:                tokenizer.ggml.eos_token_id u32              = 11
+llama_model_loader: - kv  43:            tokenizer.ggml.unknown_token_id u32              = 0
+llama_model_loader: - kv  44:            tokenizer.ggml.padding_token_id u32              = 11
+llama_model_loader: - kv  45:               tokenizer.ggml.add_bos_token bool             = false
+llama_model_loader: - kv  46:               tokenizer.ggml.add_eos_token bool             = false
+llama_model_loader: - kv  47:                    tokenizer.chat_template str              = {% macro render_extra_keys(json_dict,...
+llama_model_loader: - kv  48:                tokenizer.ggml.clean_spaces bool             = false
+llama_model_loader: - type  f32:  306 tensors
+llama_model_loader: - type bf16:  468 tensors
+
+[   1/ 774] loop_cond_down.bias                  - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[   2/ 774] loop_cond_down.weight                - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[   3/ 774] loop_cond_up.bias                    - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[   4/ 774] loop_cond_up.weight                  - [   512,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.25 MiB -> 0.13 MiB
+[   5/ 774] loop_entry_beta.bias                 - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[   6/ 774] loop_entry_beta.weight               - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[   7/ 774] loop_entry_gamma.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[   8/ 774] loop_entry_gamma.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[   9/ 774] loop_entry_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  10/ 774] loop_exit_gate.bias                  - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  11/ 774] loop_exit_gate.weight                - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[  12/ 774] loop_input_mix.bias                  - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  13/ 774] loop_input_mix.weight                - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[  14/ 774] output.weight                        - [  3072, 131072,      1,      1], type =   bf16, converting to    q8_0 size = 768.00 MiB -> 408.00 MiB
+[  15/ 774] output_norm.weight                   - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  16/ 774] state_alpha.weight                   - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  17/ 774] state_update.bias                    - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  18/ 774] state_update.weight                  - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  19/ 774] token_embd.weight                    - [  3072, 131072,      1,      1], type =   bf16, converting to    q8_0 size = 768.00 MiB -> 408.00 MiB
+[  20/ 774] blk.0.attn_gate.weight               - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  21/ 774] blk.0.attn_k.weight                  - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[  22/ 774] blk.0.attn_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  23/ 774] blk.0.attn_q.weight                  - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[  24/ 774] blk.0.attn_v.weight                  - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[  25/ 774] blk.0.ssm_a                          - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[  26/ 774] blk.0.ssm_alpha.weight               - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[  27/ 774] blk.0.ssm_beta.weight                - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[  28/ 774] blk.0.ssm_conv1d.weight              - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[  29/ 774] blk.0.ssm_dt.bias                    - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[  30/ 774] blk.0.ssm_norm.weight                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  31/ 774] blk.0.ssm_out.weight                 - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  32/ 774] blk.1.attn_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  33/ 774] blk.1.ffn_down.weight                - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[  34/ 774] blk.1.ffn_up.weight                  - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[  35/ 774] blk.2.attn_gate.weight               - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  36/ 774] blk.2.attn_k.weight                  - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[  37/ 774] blk.2.attn_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  38/ 774] blk.2.attn_q.weight                  - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[  39/ 774] blk.2.attn_v.weight                  - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[  40/ 774] blk.2.ssm_a                          - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[  41/ 774] blk.2.ssm_alpha.weight               - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[  42/ 774] blk.2.ssm_beta.weight                - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[  43/ 774] blk.2.ssm_conv1d.weight              - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[  44/ 774] blk.2.ssm_dt.bias                    - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[  45/ 774] blk.2.ssm_norm.weight                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  46/ 774] blk.2.ssm_out.weight                 - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  47/ 774] blk.3.attn_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  48/ 774] blk.3.ffn_down.weight                - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[  49/ 774] blk.3.ffn_up.weight                  - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[  50/ 774] blk.4.attn_gate.weight               - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  51/ 774] blk.4.attn_k.weight                  - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[  52/ 774] blk.4.attn_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  53/ 774] blk.4.attn_q.weight                  - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[  54/ 774] blk.4.attn_v.weight                  - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[  55/ 774] blk.4.ssm_a                          - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[  56/ 774] blk.4.ssm_alpha.weight               - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[  57/ 774] blk.4.ssm_beta.weight                - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[  58/ 774] blk.4.ssm_conv1d.weight              - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[  59/ 774] blk.4.ssm_dt.bias                    - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[  60/ 774] blk.4.ssm_norm.weight                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  61/ 774] blk.4.ssm_out.weight                 - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  62/ 774] blk.5.attn_k.weight                  - [  3072,   1024,      1,      1], type =   bf16, converting to    q8_0 size = 6.00 MiB -> 3.19 MiB
+[  63/ 774] blk.5.attn_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  64/ 774] blk.5.attn_output.weight             - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  65/ 774] blk.5.attn_q.weight                  - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  66/ 774] blk.5.attn_v.weight                  - [  3072,   1024,      1,      1], type =   bf16, converting to    q8_0 size = 6.00 MiB -> 3.19 MiB
+[  67/ 774] blk.6.attn_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  68/ 774] blk.6.ffn_down.weight                - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[  69/ 774] blk.6.ffn_up.weight                  - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[  70/ 774] blk.7.attn_gate.weight               - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  71/ 774] blk.7.attn_k.weight                  - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[  72/ 774] blk.7.attn_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  73/ 774] blk.7.attn_q.weight                  - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[  74/ 774] blk.7.attn_v.weight                  - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[  75/ 774] blk.7.ssm_a                          - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[  76/ 774] blk.7.ssm_alpha.weight               - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[  77/ 774] blk.7.ssm_beta.weight                - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[  78/ 774] blk.7.ssm_conv1d.weight              - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[  79/ 774] blk.7.ssm_dt.bias                    - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[  80/ 774] blk.7.ssm_norm.weight                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  81/ 774] blk.7.ssm_out.weight                 - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  82/ 774] blk.8.attn_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  83/ 774] blk.8.ffn_down.weight                - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[  84/ 774] blk.8.ffn_up.weight                  - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[  85/ 774] blk.9.attn_gate.weight               - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  86/ 774] blk.9.attn_k.weight                  - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[  87/ 774] blk.9.attn_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  88/ 774] blk.9.attn_q.weight                  - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[  89/ 774] blk.9.attn_v.weight                  - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[  90/ 774] blk.9.ssm_a                          - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[  91/ 774] blk.9.ssm_alpha.weight               - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[  92/ 774] blk.9.ssm_beta.weight                - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[  93/ 774] blk.9.ssm_conv1d.weight              - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[  94/ 774] blk.9.ssm_dt.bias                    - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[  95/ 774] blk.9.ssm_norm.weight                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  96/ 774] blk.9.ssm_out.weight                 - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[  97/ 774] blk.10.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[  98/ 774] blk.10.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[  99/ 774] blk.10.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 100/ 774] blk.11.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 101/ 774] blk.11.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 102/ 774] blk.11.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 103/ 774] blk.11.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 104/ 774] blk.11.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 105/ 774] blk.11.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 106/ 774] blk.11.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 107/ 774] blk.11.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 108/ 774] blk.11.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 109/ 774] blk.11.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 110/ 774] blk.11.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 111/ 774] blk.11.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 112/ 774] blk.12.attn_k.weight                 - [  3072,   1024,      1,      1], type =   bf16, converting to    q8_0 size = 6.00 MiB -> 3.19 MiB
+[ 113/ 774] blk.12.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 114/ 774] blk.12.attn_output.weight            - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 115/ 774] blk.12.attn_q.weight                 - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 116/ 774] blk.12.attn_v.weight                 - [  3072,   1024,      1,      1], type =   bf16, converting to    q8_0 size = 6.00 MiB -> 3.19 MiB
+[ 117/ 774] blk.13.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 118/ 774] blk.13.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 119/ 774] blk.13.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 120/ 774] blk.14.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 121/ 774] blk.14.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 122/ 774] blk.14.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 123/ 774] blk.14.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 124/ 774] blk.14.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 125/ 774] blk.14.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 126/ 774] blk.14.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 127/ 774] blk.14.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 128/ 774] blk.14.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 129/ 774] blk.14.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 130/ 774] blk.14.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 131/ 774] blk.14.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 132/ 774] blk.14.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 133/ 774] blk.14.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 134/ 774] blk.14.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 135/ 774] blk.14.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 136/ 774] blk.14.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 137/ 774] blk.14.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 138/ 774] blk.14.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 139/ 774] blk.14.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 140/ 774] blk.14.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 141/ 774] blk.14.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 142/ 774] blk.15.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 143/ 774] blk.15.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 144/ 774] blk.15.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 145/ 774] blk.15.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 146/ 774] blk.15.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 147/ 774] blk.15.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 148/ 774] blk.15.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 149/ 774] blk.15.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 150/ 774] blk.15.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 151/ 774] blk.15.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 152/ 774] blk.15.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 153/ 774] blk.15.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 154/ 774] blk.15.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 155/ 774] blk.16.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 156/ 774] blk.16.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 157/ 774] blk.16.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 158/ 774] blk.16.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 159/ 774] blk.16.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 160/ 774] blk.16.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 161/ 774] blk.16.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 162/ 774] blk.16.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 163/ 774] blk.16.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 164/ 774] blk.16.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 165/ 774] blk.16.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 166/ 774] blk.16.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 167/ 774] blk.16.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 168/ 774] blk.16.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 169/ 774] blk.16.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 170/ 774] blk.16.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 171/ 774] blk.16.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 172/ 774] blk.16.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 173/ 774] blk.16.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 174/ 774] blk.16.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 175/ 774] blk.16.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 176/ 774] blk.16.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 177/ 774] blk.17.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 178/ 774] blk.17.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 179/ 774] blk.17.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 180/ 774] blk.17.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 181/ 774] blk.17.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 182/ 774] blk.17.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 183/ 774] blk.17.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 184/ 774] blk.17.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 185/ 774] blk.17.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 186/ 774] blk.17.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 187/ 774] blk.17.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 188/ 774] blk.17.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 189/ 774] blk.17.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 190/ 774] blk.18.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 191/ 774] blk.18.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 192/ 774] blk.18.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 193/ 774] blk.18.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 194/ 774] blk.18.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 195/ 774] blk.18.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 196/ 774] blk.18.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 197/ 774] blk.18.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 198/ 774] blk.18.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 199/ 774] blk.18.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 200/ 774] blk.18.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 201/ 774] blk.18.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 202/ 774] blk.18.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 203/ 774] blk.18.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 204/ 774] blk.18.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 205/ 774] blk.18.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 206/ 774] blk.18.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 207/ 774] blk.18.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 208/ 774] blk.18.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 209/ 774] blk.18.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 210/ 774] blk.18.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 211/ 774] blk.18.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 212/ 774] blk.19.attn_k.weight                 - [  3072,   1024,      1,      1], type =   bf16, converting to    q8_0 size = 6.00 MiB -> 3.19 MiB
+[ 213/ 774] blk.19.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 214/ 774] blk.19.attn_output.weight            - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 215/ 774] blk.19.attn_q.weight                 - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 216/ 774] blk.19.attn_v.weight                 - [  3072,   1024,      1,      1], type =   bf16, converting to    q8_0 size = 6.00 MiB -> 3.19 MiB
+[ 217/ 774] blk.19.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 218/ 774] blk.19.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 219/ 774] blk.19.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 220/ 774] blk.19.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 221/ 774] blk.19.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 222/ 774] blk.19.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 223/ 774] blk.19.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 224/ 774] blk.19.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 225/ 774] blk.19.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 226/ 774] blk.19.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 227/ 774] blk.20.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 228/ 774] blk.20.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 229/ 774] blk.20.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 230/ 774] blk.20.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 231/ 774] blk.20.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 232/ 774] blk.20.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 233/ 774] blk.20.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 234/ 774] blk.20.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 235/ 774] blk.20.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 236/ 774] blk.20.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 237/ 774] blk.20.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 238/ 774] blk.20.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 239/ 774] blk.20.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 240/ 774] blk.21.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 241/ 774] blk.21.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 242/ 774] blk.21.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 243/ 774] blk.21.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 244/ 774] blk.21.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 245/ 774] blk.21.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 246/ 774] blk.21.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 247/ 774] blk.21.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 248/ 774] blk.21.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 249/ 774] blk.21.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 250/ 774] blk.21.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 251/ 774] blk.21.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 252/ 774] blk.21.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 253/ 774] blk.21.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 254/ 774] blk.21.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 255/ 774] blk.21.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 256/ 774] blk.21.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 257/ 774] blk.21.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 258/ 774] blk.21.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 259/ 774] blk.21.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 260/ 774] blk.21.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 261/ 774] blk.21.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 262/ 774] blk.22.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 263/ 774] blk.22.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 264/ 774] blk.22.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 265/ 774] blk.22.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 266/ 774] blk.22.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 267/ 774] blk.22.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 268/ 774] blk.22.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 269/ 774] blk.22.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 270/ 774] blk.22.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 271/ 774] blk.22.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 272/ 774] blk.22.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 273/ 774] blk.22.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 274/ 774] blk.22.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 275/ 774] blk.23.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 276/ 774] blk.23.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 277/ 774] blk.23.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 278/ 774] blk.23.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 279/ 774] blk.23.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 280/ 774] blk.23.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 281/ 774] blk.23.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 282/ 774] blk.23.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 283/ 774] blk.23.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 284/ 774] blk.23.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 285/ 774] blk.23.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 286/ 774] blk.23.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 287/ 774] blk.23.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 288/ 774] blk.23.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 289/ 774] blk.23.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 290/ 774] blk.23.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 291/ 774] blk.23.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 292/ 774] blk.23.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 293/ 774] blk.23.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 294/ 774] blk.23.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 295/ 774] blk.23.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 296/ 774] blk.23.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 297/ 774] blk.24.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 298/ 774] blk.24.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 299/ 774] blk.24.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 300/ 774] blk.24.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 301/ 774] blk.24.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 302/ 774] blk.24.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 303/ 774] blk.24.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 304/ 774] blk.24.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 305/ 774] blk.24.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 306/ 774] blk.24.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 307/ 774] blk.24.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 308/ 774] blk.24.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 309/ 774] blk.24.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 310/ 774] blk.25.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 311/ 774] blk.25.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 312/ 774] blk.25.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 313/ 774] blk.25.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 314/ 774] blk.25.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 315/ 774] blk.25.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 316/ 774] blk.25.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 317/ 774] blk.25.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 318/ 774] blk.25.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 319/ 774] blk.25.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 320/ 774] blk.25.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 321/ 774] blk.25.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 322/ 774] blk.25.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 323/ 774] blk.25.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 324/ 774] blk.25.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 325/ 774] blk.25.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 326/ 774] blk.25.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 327/ 774] blk.25.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 328/ 774] blk.25.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 329/ 774] blk.25.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 330/ 774] blk.25.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 331/ 774] blk.25.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 332/ 774] blk.26.attn_k.weight                 - [  3072,   1024,      1,      1], type =   bf16, converting to    q8_0 size = 6.00 MiB -> 3.19 MiB
+[ 333/ 774] blk.26.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 334/ 774] blk.26.attn_output.weight            - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 335/ 774] blk.26.attn_q.weight                 - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 336/ 774] blk.26.attn_v.weight                 - [  3072,   1024,      1,      1], type =   bf16, converting to    q8_0 size = 6.00 MiB -> 3.19 MiB
+[ 337/ 774] blk.26.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 338/ 774] blk.26.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 339/ 774] blk.26.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 340/ 774] blk.26.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 341/ 774] blk.26.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 342/ 774] blk.26.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 343/ 774] blk.26.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 344/ 774] blk.26.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 345/ 774] blk.26.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 346/ 774] blk.26.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 347/ 774] blk.27.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 348/ 774] blk.27.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 349/ 774] blk.27.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 350/ 774] blk.27.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 351/ 774] blk.27.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 352/ 774] blk.27.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 353/ 774] blk.27.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 354/ 774] blk.27.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 355/ 774] blk.27.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 356/ 774] blk.27.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 357/ 774] blk.27.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 358/ 774] blk.27.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 359/ 774] blk.27.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 360/ 774] blk.28.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 361/ 774] blk.28.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 362/ 774] blk.28.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 363/ 774] blk.28.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 364/ 774] blk.28.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 365/ 774] blk.28.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 366/ 774] blk.28.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 367/ 774] blk.28.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 368/ 774] blk.28.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 369/ 774] blk.28.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 370/ 774] blk.28.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 371/ 774] blk.28.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 372/ 774] blk.28.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 373/ 774] blk.28.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 374/ 774] blk.28.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 375/ 774] blk.28.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 376/ 774] blk.28.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 377/ 774] blk.28.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 378/ 774] blk.28.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 379/ 774] blk.28.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 380/ 774] blk.28.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 381/ 774] blk.28.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 382/ 774] blk.29.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 383/ 774] blk.29.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 384/ 774] blk.29.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 385/ 774] blk.29.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 386/ 774] blk.29.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 387/ 774] blk.29.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 388/ 774] blk.29.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 389/ 774] blk.29.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 390/ 774] blk.29.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 391/ 774] blk.29.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 392/ 774] blk.29.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 393/ 774] blk.29.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 394/ 774] blk.29.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 395/ 774] blk.30.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 396/ 774] blk.30.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 397/ 774] blk.30.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 398/ 774] blk.30.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 399/ 774] blk.30.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 400/ 774] blk.30.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 401/ 774] blk.30.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 402/ 774] blk.30.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 403/ 774] blk.30.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 404/ 774] blk.30.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 405/ 774] blk.30.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 406/ 774] blk.30.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 407/ 774] blk.30.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 408/ 774] blk.30.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 409/ 774] blk.30.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 410/ 774] blk.30.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 411/ 774] blk.30.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 412/ 774] blk.30.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 413/ 774] blk.30.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 414/ 774] blk.30.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 415/ 774] blk.30.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 416/ 774] blk.30.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 417/ 774] blk.31.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 418/ 774] blk.31.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 419/ 774] blk.31.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 420/ 774] blk.31.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 421/ 774] blk.31.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 422/ 774] blk.31.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 423/ 774] blk.31.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 424/ 774] blk.31.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 425/ 774] blk.31.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 426/ 774] blk.31.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 427/ 774] blk.31.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 428/ 774] blk.31.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 429/ 774] blk.31.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 430/ 774] blk.32.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 431/ 774] blk.32.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 432/ 774] blk.32.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 433/ 774] blk.32.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 434/ 774] blk.32.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 435/ 774] blk.32.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 436/ 774] blk.32.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 437/ 774] blk.32.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 438/ 774] blk.32.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 439/ 774] blk.32.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 440/ 774] blk.32.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 441/ 774] blk.32.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 442/ 774] blk.32.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 443/ 774] blk.32.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 444/ 774] blk.32.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 445/ 774] blk.32.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 446/ 774] blk.32.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 447/ 774] blk.32.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 448/ 774] blk.32.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 449/ 774] blk.32.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 450/ 774] blk.32.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 451/ 774] blk.32.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 452/ 774] blk.33.attn_k.weight                 - [  3072,   1024,      1,      1], type =   bf16, converting to    q8_0 size = 6.00 MiB -> 3.19 MiB
+[ 453/ 774] blk.33.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 454/ 774] blk.33.attn_output.weight            - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 455/ 774] blk.33.attn_q.weight                 - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 456/ 774] blk.33.attn_v.weight                 - [  3072,   1024,      1,      1], type =   bf16, converting to    q8_0 size = 6.00 MiB -> 3.19 MiB
+[ 457/ 774] blk.33.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 458/ 774] blk.33.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 459/ 774] blk.33.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 460/ 774] blk.33.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 461/ 774] blk.33.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 462/ 774] blk.33.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 463/ 774] blk.33.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 464/ 774] blk.33.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 465/ 774] blk.33.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 466/ 774] blk.33.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 467/ 774] blk.34.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 468/ 774] blk.34.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 469/ 774] blk.34.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 470/ 774] blk.34.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 471/ 774] blk.34.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 472/ 774] blk.34.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 473/ 774] blk.34.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 474/ 774] blk.34.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 475/ 774] blk.34.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 476/ 774] blk.34.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 477/ 774] blk.34.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 478/ 774] blk.34.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 479/ 774] blk.34.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 480/ 774] blk.35.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 481/ 774] blk.35.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 482/ 774] blk.35.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 483/ 774] blk.35.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 484/ 774] blk.35.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 485/ 774] blk.35.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 486/ 774] blk.35.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 487/ 774] blk.35.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 488/ 774] blk.35.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 489/ 774] blk.35.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 490/ 774] blk.35.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 491/ 774] blk.35.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 492/ 774] blk.35.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 493/ 774] blk.35.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 494/ 774] blk.35.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 495/ 774] blk.35.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 496/ 774] blk.35.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 497/ 774] blk.35.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 498/ 774] blk.35.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 499/ 774] blk.35.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 500/ 774] blk.35.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 501/ 774] blk.35.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 502/ 774] blk.36.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 503/ 774] blk.36.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 504/ 774] blk.36.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 505/ 774] blk.36.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 506/ 774] blk.36.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 507/ 774] blk.36.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 508/ 774] blk.36.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 509/ 774] blk.36.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 510/ 774] blk.36.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 511/ 774] blk.36.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 512/ 774] blk.36.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 513/ 774] blk.36.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 514/ 774] blk.36.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 515/ 774] blk.37.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 516/ 774] blk.37.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 517/ 774] blk.37.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 518/ 774] blk.37.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 519/ 774] blk.37.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 520/ 774] blk.37.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 521/ 774] blk.37.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 522/ 774] blk.37.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 523/ 774] blk.37.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 524/ 774] blk.37.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 525/ 774] blk.37.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 526/ 774] blk.37.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 527/ 774] blk.37.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 528/ 774] blk.37.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 529/ 774] blk.37.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 530/ 774] blk.37.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 531/ 774] blk.37.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 532/ 774] blk.37.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 533/ 774] blk.37.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 534/ 774] blk.37.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 535/ 774] blk.37.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 536/ 774] blk.37.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 537/ 774] blk.38.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 538/ 774] blk.38.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 539/ 774] blk.38.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 540/ 774] blk.38.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 541/ 774] blk.38.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 542/ 774] blk.38.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 543/ 774] blk.38.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 544/ 774] blk.38.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 545/ 774] blk.38.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 546/ 774] blk.38.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 547/ 774] blk.38.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 548/ 774] blk.38.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 549/ 774] blk.38.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 550/ 774] blk.39.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 551/ 774] blk.39.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 552/ 774] blk.39.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 553/ 774] blk.39.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 554/ 774] blk.39.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 555/ 774] blk.39.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 556/ 774] blk.39.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 557/ 774] blk.39.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 558/ 774] blk.39.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 559/ 774] blk.39.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 560/ 774] blk.39.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 561/ 774] blk.39.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 562/ 774] blk.39.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 563/ 774] blk.39.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 564/ 774] blk.39.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 565/ 774] blk.39.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 566/ 774] blk.39.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 567/ 774] blk.39.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 568/ 774] blk.39.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 569/ 774] blk.39.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 570/ 774] blk.39.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 571/ 774] blk.39.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 572/ 774] blk.40.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 573/ 774] blk.40.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 574/ 774] blk.40.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 575/ 774] blk.40.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 576/ 774] blk.40.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 577/ 774] blk.40.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 578/ 774] blk.40.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 579/ 774] blk.40.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 580/ 774] blk.40.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 581/ 774] blk.40.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 582/ 774] blk.40.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 583/ 774] blk.40.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 584/ 774] blk.40.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 585/ 774] blk.41.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 586/ 774] blk.41.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 587/ 774] blk.41.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 588/ 774] blk.41.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 589/ 774] blk.41.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 590/ 774] blk.41.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 591/ 774] blk.41.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 592/ 774] blk.41.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 593/ 774] blk.41.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 594/ 774] blk.41.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 595/ 774] blk.41.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 596/ 774] blk.41.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 597/ 774] blk.41.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 598/ 774] blk.41.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 599/ 774] blk.41.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 600/ 774] blk.41.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 601/ 774] blk.41.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 602/ 774] blk.41.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 603/ 774] blk.41.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 604/ 774] blk.41.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 605/ 774] blk.41.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 606/ 774] blk.41.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 607/ 774] blk.42.attn_k.weight                 - [  3072,   1024,      1,      1], type =   bf16, converting to    q8_0 size = 6.00 MiB -> 3.19 MiB
+[ 608/ 774] blk.42.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 609/ 774] blk.42.attn_output.weight            - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 610/ 774] blk.42.attn_q.weight                 - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 611/ 774] blk.42.attn_v.weight                 - [  3072,   1024,      1,      1], type =   bf16, converting to    q8_0 size = 6.00 MiB -> 3.19 MiB
+[ 612/ 774] blk.42.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 613/ 774] blk.42.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 614/ 774] blk.42.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 615/ 774] blk.42.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 616/ 774] blk.42.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 617/ 774] blk.42.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 618/ 774] blk.42.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 619/ 774] blk.42.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 620/ 774] blk.42.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 621/ 774] blk.42.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 622/ 774] blk.43.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 623/ 774] blk.43.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 624/ 774] blk.43.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 625/ 774] blk.43.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 626/ 774] blk.43.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 627/ 774] blk.43.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 628/ 774] blk.43.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 629/ 774] blk.43.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 630/ 774] blk.43.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 631/ 774] blk.43.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 632/ 774] blk.43.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 633/ 774] blk.43.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 634/ 774] blk.43.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 635/ 774] blk.44.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 636/ 774] blk.44.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 637/ 774] blk.44.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 638/ 774] blk.44.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 639/ 774] blk.44.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 640/ 774] blk.44.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 641/ 774] blk.44.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 642/ 774] blk.44.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 643/ 774] blk.44.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 644/ 774] blk.44.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 645/ 774] blk.44.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 646/ 774] blk.44.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 647/ 774] blk.44.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 648/ 774] blk.44.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 649/ 774] blk.44.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 650/ 774] blk.44.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 651/ 774] blk.44.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 652/ 774] blk.44.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 653/ 774] blk.44.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 654/ 774] blk.44.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 655/ 774] blk.44.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 656/ 774] blk.44.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 657/ 774] blk.45.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 658/ 774] blk.45.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 659/ 774] blk.45.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 660/ 774] blk.45.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 661/ 774] blk.45.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 662/ 774] blk.45.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 663/ 774] blk.45.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 664/ 774] blk.45.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 665/ 774] blk.45.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 666/ 774] blk.45.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 667/ 774] blk.45.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 668/ 774] blk.45.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 669/ 774] blk.45.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 670/ 774] blk.46.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 671/ 774] blk.46.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 672/ 774] blk.46.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 673/ 774] blk.46.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 674/ 774] blk.46.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 675/ 774] blk.46.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 676/ 774] blk.46.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 677/ 774] blk.46.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 678/ 774] blk.46.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 679/ 774] blk.46.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 680/ 774] blk.46.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 681/ 774] blk.46.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 682/ 774] blk.46.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 683/ 774] blk.46.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 684/ 774] blk.46.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 685/ 774] blk.46.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 686/ 774] blk.46.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 687/ 774] blk.46.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 688/ 774] blk.46.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 689/ 774] blk.46.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 690/ 774] blk.46.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 691/ 774] blk.46.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 692/ 774] blk.47.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 693/ 774] blk.47.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 694/ 774] blk.47.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 695/ 774] blk.47.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 696/ 774] blk.47.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 697/ 774] blk.47.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 698/ 774] blk.47.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 699/ 774] blk.47.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 700/ 774] blk.47.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 701/ 774] blk.47.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 702/ 774] blk.47.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 703/ 774] blk.47.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 704/ 774] blk.47.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 705/ 774] blk.48.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 706/ 774] blk.48.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 707/ 774] blk.48.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 708/ 774] blk.48.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 709/ 774] blk.48.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 710/ 774] blk.48.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 711/ 774] blk.48.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 712/ 774] blk.48.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 713/ 774] blk.48.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 714/ 774] blk.48.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 715/ 774] blk.48.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 716/ 774] blk.48.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 717/ 774] blk.48.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 718/ 774] blk.48.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 719/ 774] blk.48.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 720/ 774] blk.48.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 721/ 774] blk.48.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 722/ 774] blk.48.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 723/ 774] blk.48.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 724/ 774] blk.48.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 725/ 774] blk.48.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 726/ 774] blk.48.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 727/ 774] blk.49.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 728/ 774] blk.49.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 729/ 774] blk.49.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 730/ 774] blk.49.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 731/ 774] blk.49.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 732/ 774] blk.49.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 733/ 774] blk.49.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 734/ 774] blk.49.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 735/ 774] blk.49.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 736/ 774] blk.49.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 737/ 774] blk.49.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 738/ 774] blk.49.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 739/ 774] blk.49.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 740/ 774] blk.50.attn_gate.weight              - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 741/ 774] blk.50.attn_k.weight                 - [  3072,   1536,      1,      1], type =   bf16, converting to    q8_0 size = 9.00 MiB -> 4.78 MiB
+[ 742/ 774] blk.50.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 743/ 774] blk.50.attn_q.weight                 - [  3072,    512,      1,      1], type =   bf16, converting to    q8_0 size = 3.00 MiB -> 1.59 MiB
+[ 744/ 774] blk.50.attn_v.weight                 - [  3072,   9216,      1,      1], type =   bf16, converting to    q8_0 size = 54.00 MiB -> 28.69 MiB
+[ 745/ 774] blk.50.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 746/ 774] blk.50.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 747/ 774] blk.50.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 748/ 774] blk.50.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 749/ 774] blk.50.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 750/ 774] blk.50.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 751/ 774] blk.50.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 752/ 774] blk.50.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 753/ 774] blk.50.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 754/ 774] blk.50.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 755/ 774] blk.50.ssm_a                         - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 756/ 774] blk.50.ssm_alpha.weight              - [  3072,     96,      1,      1], type =   bf16, converting to    q8_0 size = 0.56 MiB -> 0.30 MiB
+[ 757/ 774] blk.50.ssm_beta.weight               - [  3072,    288,      1,      1], type =   bf16, converting to    q8_0 size = 1.69 MiB -> 0.90 MiB
+[ 758/ 774] blk.50.ssm_conv1d.weight             - [     4,  11264,      1,      1], type =    f32, size = 0.17 MiB
+[ 759/ 774] blk.50.ssm_dt.bias                   - [    96,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 760/ 774] blk.50.ssm_norm.weight               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 761/ 774] blk.50.ssm_out.weight                - [  3072,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 18.00 MiB -> 9.56 MiB
+[ 762/ 774] blk.51.attn_norm.weight              - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 763/ 774] blk.51.ffn_down.weight               - [ 12288,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 764/ 774] blk.51.ffn_up.weight                 - [  3072,  12288,      1,      1], type =   bf16, converting to    q8_0 size = 72.00 MiB -> 38.25 MiB
+[ 765/ 774] blk.51.loop_adapter_down.weight      - [  3072,    256,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 766/ 774] blk.51.loop_adapter_gate.bias        - [   256,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 767/ 774] blk.51.loop_adapter_gate.weight      - [   256,    256,      1,      1], type =   bf16, converting to    q8_0 size = 0.12 MiB -> 0.07 MiB
+[ 768/ 774] blk.51.loop_adapter_up.weight        - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 769/ 774] blk.51.loop_beta.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 770/ 774] blk.51.loop_beta.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 771/ 774] blk.51.loop_gamma.bias               - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 772/ 774] blk.51.loop_gamma.weight             - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+[ 773/ 774] blk.51.loop_gate.bias                - [  3072,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 774/ 774] blk.51.loop_gate.weight              - [   256,   3072,      1,      1], type =   bf16, converting to    q8_0 size = 1.50 MiB -> 0.80 MiB
+llama_model_quantize_impl: model size  =  7854.19 MiB (16.0064 BPW)
+llama_model_quantize_impl: quant size  =  4175.50 MiB ( 8.5095 BPW)
+
+llama_quantize: quantize time =  5140.70 ms
+llama_quantize:    total time =  5140.70 ms
+135dc9612a8ec0cc9ec32bf7e58b54133abe8c25775ba9402f7ad0b822e6b385
