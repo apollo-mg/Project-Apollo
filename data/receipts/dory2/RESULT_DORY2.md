@@ -56,4 +56,4 @@ its own loop count's speed. The reference implementation was not run: this shows
 
 ## Limits
 
-One 4B model, one file, one card, short English facts, few of which a 4B knows. Thinking arms are one sampled draw per item, three requests at a time. Whether loops do step-by-step work inside is a separate test: `puzzles/`.
+One 4B model, one file, one card, short English facts, few of which a 4B knows. Thinking arms are one sampled draw per item, three requests at a time. Whether loops do step-by-step work inside is a separate test: about one step, once (`puzzles/RESULT_PUZZLES.md`).
