@@ -54,3 +54,20 @@ squeezing does (`imatrix-showdown/RESULT_IMATRIX.md`), so a loss would not prove
 NK209 lost 15 points of hard facts [-23, -8] against a reference run on another engine, and there was no control for the engine. `NemoChonk-Nano-95B-A7B-EXL3-KFC-3.27bpw@c1e8c94a10` (38.96 GB, card: median KLD 0.0030, "near-lossless") runs the same way on the
 same binary, on three P100s. **C7: no measurable loss against NCNG, 0.75.** If it holds, the engine carries this model on these cards and NK209's loss belongs to that file. If it fails, NK209's and NK184's results are not reported as the files' until the MXFP4
 file has run on this engine.
+
+## Addendum 3 (2026-12-23 23:20 EST, after NK327's 240 rows, before this arm's file was on the host): the full-size file on buun's engine
+
+C7 is not met: NK327 has 75 hard facts against NCNG's 80 (-5 [-10, 0]); on the v2 key 78 against 83 of 99, down by 5.05 points, and `file_check.py`'s rule says **unclear** by the thinnest margin (`marks.py`, `RESULT_marks.json`). As Addendum 2 requires, the full-size
+file now runs on his engine. Mark's go (in session): "Sure, we can run the full size through his engine as well."
+
+**Arm NKFULL:** ggml-org `NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf`, the file behind NCNG (sha256 `52fdf74c...`), on the same buun binary as NK327, NK209 and NK184; four P100s as NCNG; same request settings, flags, template file and gates. The host has room for it only in two
+parts (`llama-gguf-split`, one in `/dev/shm`, one in `/tmp`): `split_verify.py` must first find every tensor and the metadata byte-identical to the downloaded file.
+
+| # | claim | confidence |
+|---|---|---|
+| C8 | NKFULL against NCNG, the same file on two engines: no measurable loss either way by the rule | 0.80 |
+| C9 | NK327 against NKFULL: the rule says none | 0.55 |
+| C10 | NK209 and NK184 against NKFULL: both lose facts by the rule | 0.90 |
+
+**From here NKFULL is the reference for his three files,** whatever C8 says: same engine, same binary. If C8 fails, the engine itself changes answers on this model, and that is reported as a separate finding. Comparisons among his own files (2.09 against 3.27: -10 [-17, -3];
+1.84 against 3.27: -20 [-29, -11]) were made after the data and not registered; they need no engine control.
