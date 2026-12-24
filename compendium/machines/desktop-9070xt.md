@@ -28,3 +28,5 @@ holds what was measured on the box. Line rules: `compendium/README.md`.
 - **Windows reads the hardware clock as local time, so its timestamps ran five hours fast** after a Linux session
   (Linux keeps the clock in UTC). Correct Windows-side timestamps before comparing them with Linux logs. (measured
   2026-12-18; `data/receipts/winlinux-9070/RESULT_WINLINUX_9070.md`)
+- **A new llama.cpp step can run on the processor here without a word:** some allow-lists name CUDA but not "ROCm", the name AMD builds register under. Look for `graph splits` far above 2 or a "not supported" in `test-backend-ops -b ROCm0`. Dory 2.0's branch: one added name,
+  1.36x (`tools/patches/dory2-gdn-rocm.patch`; vethoi reported it first). (measured 2026-12-23; `data/receipts/dory2/RESULT_DORY2.md`)
