@@ -31,3 +31,9 @@ wikitext-2 test, `-c 1024`, 16 chunks, 8,176 scored positions, flash attention o
 
 Q1 holds: these QAT weights work better rounded than not, on this text; the training left them depending on the rounding. Q1 fails with the interval above 0: no such dependence, more precision is better here too. Interval across 0: undecided. Whether Google trained against the original's probabilities is known for Gemma 3
 (their write-up), not found for Gemma 4; a distance from A is a fair target only if they did, so perplexity is reported beside it. One model, one rounding format, raw text in Part 1.
+
+## Note 1 (2026-12-26 17:04 EST, before any output; both points raised by Mark's local Gemini agent, which read this plan, and checked here)
+
+- **D is Google's own file.** All 667 tensors of D equal those of `google/gemma-4-12B-it-qat-q4_0-gguf@29d09777` byte for byte (sha256 per tensor); the only metadata value that differs is the name. So C is the unrounded partner of the file Google ships, and D's result is that file's result.
+- **Wording corrected:** Part 1 does not feed A's token ids to the others; each file reads the text with its own tokenizer. The two tokenizers give the same ids on the first 120,000 characters of the text (29,006 tokens, more than the 16,384 used) and on 240 of 240 questions (checked with the Hugging Face tokenizers, not
+  llama.cpp's), and `kl_four.py` stops if any id differs. Nothing in the run changes.
