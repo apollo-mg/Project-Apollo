@@ -37,3 +37,8 @@ Q1 holds: these QAT weights work better rounded than not, on this text; the trai
 - **D is Google's own file.** All 667 tensors of D equal those of `google/gemma-4-12B-it-qat-q4_0-gguf@29d09777` byte for byte (sha256 per tensor); the only metadata value that differs is the name. So C is the unrounded partner of the file Google ships, and D's result is that file's result.
 - **Wording corrected:** Part 1 does not feed A's token ids to the others; each file reads the text with its own tokenizer. The two tokenizers give the same ids on the first 120,000 characters of the text (29,006 tokens, more than the 16,384 used) and on 240 of 240 questions (checked with the Hugging Face tokenizers, not
   llama.cpp's), and `kl_four.py` stops if any id differs. Nothing in the run changes.
+
+## Note 2 (2026-12-26 17:20 EST, before any output)
+
+The desktop's kernel crashed at 17:07 while this run was waiting. At 16:29:42 the home drive had logged one checksum mismatch while C was being read. After the reboot all seven Gemma files were read again: every sha256 is unchanged, no new mismatch, and all 329 BF16 tensors of A and of C equal those in Google's safetensors byte for byte.
+The bad block was in memory or in transit, not in the file. The run is queued again unchanged; it compares the hashes again after copying to .194.
