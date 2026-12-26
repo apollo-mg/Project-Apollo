@@ -82,7 +82,7 @@ def generate(run_dir, seed, rung="easy", with_key=True):
     env = {**os.environ, "GIT_AUTHOR_NAME": "task", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "task", "GIT_COMMITTER_EMAIL": "t@t"}
     subprocess.run(["git", "init", "-q"], cwd=ws, check=True, env=env)
     subprocess.run(["git", "add", "-A"], cwd=ws, check=True, env=env)
-    subprocess.run(["git", "commit", "-qm", "task"], cwd=ws, check=True, env=env)
+    subprocess.run(["git", "-c", "maintenance.auto=false", "-c", "gc.auto=0", "commit", "-qm", "task"], cwd=ws, check=True, env=env)
     old = time.time() - 120
     for root, _, files in os.walk(ws):
         for f in files:

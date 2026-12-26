@@ -110,7 +110,7 @@ def generate(run_dir, seed, rung="easy", control=False):
     (ws / "Makefile").write_text("check:\n\tpython3 -m pytest -q tests\n\tpython3 tools/check_style.py\n")
     (ws / "pytest.ini").write_text("[pytest]\npythonpath = .\n")
     env = {**os.environ, "GIT_AUTHOR_NAME": "task", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "task", "GIT_COMMITTER_EMAIL": "t@t"}
-    for c in (["git", "init", "-q"], ["git", "add", "-A"], ["git", "commit", "-qm", "task"]):
+    for c in (["git", "init", "-q"], ["git", "add", "-A"], ["git", "-c", "maintenance.auto=false", "-c", "gc.auto=0", "commit", "-qm", "task"]):
         subprocess.run(c, cwd=ws, check=True, env=env)
     old = time.time() - 120
     for root, _, files in os.walk(ws):
