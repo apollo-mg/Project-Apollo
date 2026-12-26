@@ -28,3 +28,12 @@ Two open threads on its page (nos. 11 and 12) are about tool calls and coding, w
 - **P3** HYG declines at least 60 of 100 invented questions. 0.50.
 - **P4** HYV declines more than HYG. 0.80.
 Scorecard rules apply unchanged (v2 key on the page, the answer-line rule, unfinished answers shown). No comparison file: how much the 2-bit squeeze costs this model is not measured here. Publishing is Mark's call.
+
+## Deviation 1 (2026-12-26 15:05 EST, after gate G2 failed; no scored row exists)
+
+**G2 failed:** perplexity after two chunks 20.88 on the cards, 23.79 on the processor; the first chunk alone 14.50 against 17.79. The level itself is normal for this model on raw text (the uploader reports a negative log-likelihood of 2.80 to 3.39 for the BF16 original on theirs, a perplexity of 16 to 30);
+the gap is not. The run stopped as registered.
+**Diagnosis, unscored** (`diag_paths.sh`, `pairwise_kl.py`): the same two chunks through about ten settings that move one part of the work at a time (flash attention off, one sequence at a time, small batches, experts on the processor with attention on the cards, processor without repacked weights or fused steps, a repeat).
+Every pair is compared by mean KL over the 510 scored positions. The setting that disagrees with the others holds the fault.
+**M1 runs only if** a card setting agrees with at least one setting that computes the same parts elsewhere (experts or everything on the processor) to a mean KL of at most 0.05 and a perplexity within 2 %. For scale: two correct paths differ by about 0.014 on Flash-Next (`kld-needs-path-noise-control`); this file is
+squeezed harder, so more is allowed, and the figure is fixed here before any pair has been compared. If no setting qualifies, there is no scorecard entry, and the finding goes to Mark for the llama.cpp issue tracker.
