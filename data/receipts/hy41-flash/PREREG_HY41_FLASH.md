@@ -37,3 +37,10 @@ the gap is not. The run stopped as registered.
 Every pair is compared by mean KL over the 510 scored positions. The setting that disagrees with the others holds the fault.
 **M1 runs only if** a card setting agrees with at least one setting that computes the same parts elsewhere (experts or everything on the processor) to a mean KL of at most 0.05 and a perplexity within 2 %. For scale: two correct paths differ by about 0.014 on Flash-Next (`kld-needs-path-noise-control`); this file is
 squeezed harder, so more is allowed, and the figure is fixed here before any pair has been compared. If no setting qualifies, there is no scorecard entry, and the finding goes to Mark for the llama.cpp issue tracker.
+
+## Deviation 2 (2026-12-26 15:26 EST, after round one of the diagnosis, before round two)
+
+Round one (`state_diag.log`): all plain card settings give the same logits; flash attention off or batches of 32 move them by a mean KL of 0.03 to 0.06. The processor settings agree among themselves, flash attention off moves them by 0.07 to 0.10. Cards against processor: 0.17 to 0.21.
+**`experts_cpu` equals `cards` exactly and does NOT count as agreement under Deviation 1:** llama.cpp copies large batches of processor-held weights back to the cards (`--op-offload`, on by default). Its log shows no processor work on the experts and it took 30 s where the processor needs 70. It compared the cards with themselves.
+**Round two, unscored:** the same with `--no-op-offload`: experts on the processor; attention on the processor; half the layers on the processor. And each building block by itself, card against processor, with `test-backend-ops` (the n-gram and expert look-ups, the indexer, the hyper-connection steps, the 2-bit products, flash attention).
+The pass rule of Deviation 1 stands. Note, made now: this file already moves by up to 0.10 when only the batch size or the attention routine changes, so the 0.05 limit is tight; it is not loosened after the fact.
