@@ -29,7 +29,7 @@ Two open threads on its page (nos. 11 and 12) are about tool calls and coding, w
 - **P4** HYV declines more than HYG. 0.80.
 Scorecard rules apply unchanged (v2 key on the page, the answer-line rule, unfinished answers shown). No comparison file: how much the 2-bit squeeze costs this model is not measured here. Publishing is Mark's call.
 
-## Deviation 1 (2026-12-26 15:05 EST, after gate G2 failed; no scored row exists)
+## Deviation 1 (2026-12-26 14:58 EST, after gate G2 failed; no scored row exists)
 
 **G2 failed:** perplexity after two chunks 20.88 on the cards, 23.79 on the processor; the first chunk alone 14.50 against 17.79. The level itself is normal for this model on raw text (the uploader reports a negative log-likelihood of 2.80 to 3.39 for the BF16 original on theirs, a perplexity of 16 to 30);
 the gap is not. The run stopped as registered.
