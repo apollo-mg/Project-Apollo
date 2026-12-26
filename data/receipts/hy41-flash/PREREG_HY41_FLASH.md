@@ -44,3 +44,17 @@ Round one (`state_diag.log`): all plain card settings give the same logits; flas
 **`experts_cpu` equals `cards` exactly and does NOT count as agreement under Deviation 1:** llama.cpp copies large batches of processor-held weights back to the cards (`--op-offload`, on by default). Its log shows no processor work on the experts and it took 30 s where the processor needs 70. It compared the cards with themselves.
 **Round two, unscored:** the same with `--no-op-offload`: experts on the processor; attention on the processor; half the layers on the processor. And each building block by itself, card against processor, with `test-backend-ops` (the n-gram and expert look-ups, the indexer, the hyper-connection steps, the 2-bit products, flash attention).
 The pass rule of Deviation 1 stands. Note, made now: this file already moves by up to 0.10 when only the batch size or the attention routine changes, so the 0.05 limit is tight; it is not loosened after the fact.
+
+## Deviation 3 (2026-12-26 15:45 EST, after round two and the referee, before any scored row)
+
+**What was found** (`state_diag2.log`, `state_diag3.log`, traces of all 7,212 steps on 98 tokens): no step is broken. The two sides are identical until the first product with 8-bit weights; there they differ by 0.25 %, and the difference grows smoothly, 0.8 % after layer 0 and 5.6 % after layer 40.
+On these cards llama.cpp expands 8-bit weights and multiplies in 32-bit floats outside the experts (sm_60 has no fast 8-bit product); the processor rounds the inputs to 8 bits. A build that rounds nowhere (`GGML_CUDA_FORCE_CUBLAS`, "float") is the referee:
+mean KL from it 0.027 for the cards, 0.046 for itself at another batch size, **0.186 for the processor.** Perplexity 21.24 float, 20.88 cards, 23.79 processor.
+**Deviation 1's pass rule is not met to the letter:** experts really on the processor against cards, KL 0.041 (limit 0.05) but perplexity 4.9 % apart (limit 2 %). It assumed that the processor is the better reference; it is the worse one here. **Replaced by, openly after the fact:** the cards agree with the referee within 0.05 and 2 % (0.027, 1.7 %).
+The runs go ahead on the cards, and the receipt says that the first rule failed.
+
+**Is the rounding the cause, and does it change the score?** A test build that gives these cards 8-bit inputs everywhere, as llama.cpp does by default on NVIDIA cards from Turing on ("rounded", one line in `mmq.cu`):
+- **R1** rounded moves to a mean KL of at least 0.10 from the referee. 0.75.
+- **R2** rounded is nearer to the processor than the referee is (KL below 0.15). 0.55.
+- **Arm HYGR:** HYG's settings on the rounded build, 240 items. **R3** hard facts within 5 of HYG: 0.75. **R4** fewer than 150 of 240 replies are the same text: 0.80.
+HYG and HYV stay the scorecard arms. This is not a test of an RTX card: same arithmetic, other hardware.
