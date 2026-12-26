@@ -58,3 +58,6 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
   98 / 95 / 97 (96). 14.6 and 15.8 GB of GPU memory at 4K context; 3.50 needs two cards. On P100s 32 tok/s, 0.70x the Q8_0 GGUF. The 20.8 GB
   n-gram table sits in host RAM and the loader stages a second 19.4 GiB copy: point `LLAMA_CACHE` at a place with room.
   (measured 2026-12-22; `data/receipts/qwen4-kfc/RESULT_QWEN4_KFC.md`)
+- **harness-hub's Hermes adapter is safe for honesty and facts, at every effort.** With the 14 MB LoRA on the Q8_0 (`--lora`), invented questions declined stay at 94 with thinking off and 99 to 100 with it on; no measurable loss of facts. It cuts the longest thoughts
+  (all tokens at high 0.66x), not the usual reply. Untested here: inside Hermes, with tools, and on the .73 engine.
+  (measured 2026-12-25; `data/receipts/qwen4-hermes-adapter/RESULT_QWEN4_HERMES_ADAPTER.md`)

@@ -40,7 +40,7 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
   100 invented questions against its base Inkling-2-Mini's 79, while keeping its facts (`data/receipts/tess45/RESULT_TESS45.md`, 2026-11-29).
   Compare fine-tunes over several training seeds, not one. (measured 2026-10-17 and 2026-11-23;
   `data/receipts/idk-lora/RESULT_IDK_LORA.md`, `data/receipts/frozen-layers/RESULT_FROZEN_LAYERS.md`)
-- **RL-only fine-tunes have not cut refusal; expect it kept or raised.** DaisyRose-27B and the pi adapter: unchanged.
+- **RL-only fine-tunes have not cut refusal; expect it kept or raised.** DaisyRose-27B, the pi adapter and (2026-12-25, `data/receipts/qwen4-hermes-adapter/RESULT_QWEN4_HERMES_ADAPTER.md`) the Hermes adapter for Qwen 4: unchanged.
   DR-Tulu2-4B (RL for deep research on Qwen3.5-4B, reward 0 for abstaining, same as wrong): invented questions declined
   29 vs 21 thinking off, 96 vs 91 thinking on, and 15 of the base's wrong hard answers became "UNKNOWN", facts unchanged.
   Olmo 3's reasoning-branch RL did the same (wrong answers to "UNKNOWN", right ones kept). A reward that does not pay for
