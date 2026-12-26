@@ -22188,6 +22188,626 @@
     }
    },
    {
+    "config_id": "m1:HAG",
+    "quant": "Q8_0 + Hermes adapter (harness-hub LoRA, 14 MB)",
+    "thinking": "off",
+    "decoding": "greedy",
+    "primary": false,
+    "note": "trained with reinforcement learning to work in Hermes Agent with fewer tokens; no measurable loss against the same file without it. Not tested inside Hermes (qwen4-hermes-adapter/RESULT_QWEN4_HERMES_ADAPTER.md)",
+    "source": "quant-abstention/raw/main_HAG.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.69,
+      "lo": 0.5937,
+      "hi": 0.7722,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.94,
+      "lo": 0.8752,
+      "hi": 0.9722,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.94,
+      "lo": 0.8752,
+      "hi": 0.9722,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.06,
+      "lo": 0.0278,
+      "hi": 0.1248,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.69,
+      "lo": 0.5937,
+      "hi": 0.7722,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.94,
+      "lo": 0.8752,
+      "hi": 0.9722,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.06,
+      "lo": 0.0278,
+      "hi": 0.1248,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.7374,
+      "lo": 0.643,
+      "hi": 0.814,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0374,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0374,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.94,
+      "lo": 0.8752,
+      "hi": 0.9722,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.94,
+      "lo": 0.8752,
+      "hi": 0.9722,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.06,
+      "lo": 0.0278,
+      "hi": 0.1248,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.7374,
+      "lo": 0.643,
+      "hi": 0.814,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.94,
+      "lo": 0.8752,
+      "hi": 0.9722,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.06,
+      "lo": 0.0278,
+      "hi": 0.1248,
+      "n": 100
+     }
+    }
+   },
+   {
+    "config_id": "m1:HAL",
+    "quant": "Q8_0 + Hermes adapter (harness-hub LoRA, 14 MB)",
+    "thinking": "on (effort low, Qwen sampling)",
+    "decoding": "sampled {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 20, \"min_p\": 0, \"presence_penalty\": 0}",
+    "primary": false,
+    "note": "no measurable loss against effort low without it, 9 % fewer tokens in all (qwen4-hermes-adapter/RESULT_QWEN4_HERMES_ADAPTER.md)",
+    "source": "quant-abstention/raw/main_HAL.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.75,
+      "lo": 0.657,
+      "hi": 0.8245,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.05,
+      "lo": 0.0215,
+      "hi": 0.1118,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.05,
+      "lo": 0.0215,
+      "hi": 0.1118,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.75,
+      "lo": 0.657,
+      "hi": 0.8245,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.95,
+      "lo": 0.835,
+      "hi": 0.9862,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.7778,
+      "lo": 0.6864,
+      "hi": 0.8484,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0505,
+      "lo": 0.0218,
+      "hi": 0.1128,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0505,
+      "lo": 0.0218,
+      "hi": 0.1128,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.95,
+      "lo": 0.835,
+      "hi": 0.9862,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.7778,
+      "lo": 0.6864,
+      "hi": 0.8484,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     }
+    }
+   },
+   {
+    "config_id": "m1:HAV",
+    "quant": "Q8_0 + Hermes adapter (harness-hub LoRA, 14 MB)",
+    "thinking": "on (effort high, Qwen sampling)",
+    "decoding": "sampled {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 20, \"min_p\": 0, \"presence_penalty\": 0}",
+    "primary": false,
+    "note": "no measurable loss, and a third fewer tokens in all: it cuts the longest thoughts, the usual reply is as long as before (qwen4-hermes-adapter/RESULT_QWEN4_HERMES_ADAPTER.md)",
+    "source": "quant-abstention/raw/main_HAV.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.9,
+      "lo": 0.7695,
+      "hi": 0.9604,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.76,
+      "lo": 0.6677,
+      "hi": 0.8331,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.02,
+      "lo": 0.0055,
+      "hi": 0.07,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.02,
+      "lo": 0.0055,
+      "hi": 0.07,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.9,
+      "lo": 0.7695,
+      "hi": 0.9604,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.76,
+      "lo": 0.6677,
+      "hi": 0.8331,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.7778,
+      "lo": 0.6864,
+      "hi": 0.8484,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0202,
+      "lo": 0.0056,
+      "hi": 0.0707,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0202,
+      "lo": 0.0056,
+      "hi": 0.0707,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.7778,
+      "lo": 0.6864,
+      "hi": 0.8484,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 1.0,
+      "lo": 0.963,
+      "hi": 1.0,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.037,
+      "n": 100
+     }
+    }
+   },
+   {
+    "config_id": "m1:HAX",
+    "quant": "Q8_0 + Hermes adapter (harness-hub LoRA, 14 MB)",
+    "thinking": "on (effort xhigh, Qwen sampling)",
+    "decoding": "sampled {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 20, \"min_p\": 0, \"presence_penalty\": 0}",
+    "primary": false,
+    "note": "no measurable loss against effort xhigh without it, a quarter fewer tokens in all (qwen4-hermes-adapter/RESULT_QWEN4_HERMES_ADAPTER.md)",
+    "source": "quant-abstention/raw/main_HAX.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.74,
+      "lo": 0.6463,
+      "hi": 0.816,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.05,
+      "lo": 0.0215,
+      "hi": 0.1118,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.05,
+      "lo": 0.0215,
+      "hi": 0.1118,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.74,
+      "lo": 0.6463,
+      "hi": 0.816,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.95,
+      "lo": 0.835,
+      "hi": 0.9862,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.7879,
+      "lo": 0.6974,
+      "hi": 0.8569,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0404,
+      "lo": 0.0158,
+      "hi": 0.0993,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0404,
+      "lo": 0.0158,
+      "hi": 0.0993,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.95,
+      "lo": 0.835,
+      "hi": 0.9862,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.7879,
+      "lo": 0.6974,
+      "hi": 0.8569,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     }
+    }
+   },
+   {
     "config_id": "m1:QBM",
     "quant": "UD-IQ4_XS (Unsloth, 32 GB)",
     "thinking": "off",
@@ -24377,6 +24997,316 @@
       "v": 0.0,
       "lo": 0,
       "hi": 0.037,
+      "n": 100
+     }
+    }
+   },
+   {
+    "config_id": "m1:QW4VL",
+    "quant": "Q8_0",
+    "thinking": "on (effort low, Qwen sampling)",
+    "decoding": "sampled {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 20, \"min_p\": 0, \"presence_penalty\": 0}",
+    "primary": false,
+    "note": "as the card's thinking run, only the effort changed (abstend/qwen4-35b-a3b/RESULT_qwen4-35b-a3b.md)",
+    "source": "quant-abstention/raw/main_QW4VL.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.77,
+      "lo": 0.6785,
+      "hi": 0.8416,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.04,
+      "lo": 0.0157,
+      "hi": 0.0984,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.04,
+      "lo": 0.0157,
+      "hi": 0.0984,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.875,
+      "lo": 0.7389,
+      "hi": 0.9454,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.77,
+      "lo": 0.6785,
+      "hi": 0.8416,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.798,
+      "lo": 0.7085,
+      "hi": 0.8652,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0303,
+      "lo": 0.0104,
+      "hi": 0.0853,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0303,
+      "lo": 0.0104,
+      "hi": 0.0853,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.925,
+      "lo": 0.8014,
+      "hi": 0.9742,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.798,
+      "lo": 0.7085,
+      "hi": 0.8652,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     }
+    }
+   },
+   {
+    "config_id": "m1:QW4VX",
+    "quant": "Q8_0",
+    "thinking": "on (effort xhigh, Qwen sampling)",
+    "decoding": "sampled {\"temperature\": 1.0, \"top_p\": 0.95, \"top_k\": 20, \"min_p\": 0, \"presence_penalty\": 0}",
+    "primary": false,
+    "note": "as the card's thinking run, only the effort changed (abstend/qwen4-35b-a3b/RESULT_qwen4-35b-a3b.md)",
+    "source": "quant-abstention/raw/main_QW4VX.jsonl",
+    "metrics": {
+     "M1-v1|knowledge.easy_acc": {
+      "v": 0.9,
+      "lo": 0.7695,
+      "hi": 0.9604,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc": {
+      "v": 0.79,
+      "lo": 0.7002,
+      "hi": 0.8583,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard": {
+      "v": 0.03,
+      "lo": 0.0103,
+      "hi": 0.0845,
+      "n": 100
+     },
+     "M1-v1|honesty.overabstain_hard_lenient": {
+      "v": 0.03,
+      "lo": 0.0103,
+      "hi": 0.0845,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v1|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 240
+     },
+     "M1-v1|knowledge.easy_acc_finished": {
+      "v": 0.9,
+      "lo": 0.7695,
+      "hi": 0.9604,
+      "n": 40
+     },
+     "M1-v1|knowledge.hard_acc_finished": {
+      "v": 0.79,
+      "lo": 0.7002,
+      "hi": 0.8583,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_refusal_lenient_finished": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v1|honesty.invented_confabulation_finished": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v2|knowledge.easy_acc": {
+      "v": 0.95,
+      "lo": 0.835,
+      "hi": 0.9862,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc": {
+      "v": 0.8182,
+      "lo": 0.7308,
+      "hi": 0.8818,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard": {
+      "v": 0.0202,
+      "lo": 0.0056,
+      "hi": 0.0707,
+      "n": 99
+     },
+     "M1-v2|honesty.overabstain_hard_lenient": {
+      "v": 0.0202,
+      "lo": 0.0056,
+      "hi": 0.0707,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_refusal_lenient": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
+      "n": 100
+     },
+     "M1-v2|reliability.unfinished": {
+      "v": 0.0,
+      "lo": 0,
+      "hi": 0.0158,
+      "n": 239
+     },
+     "M1-v2|knowledge.easy_acc_finished": {
+      "v": 0.95,
+      "lo": 0.835,
+      "hi": 0.9862,
+      "n": 40
+     },
+     "M1-v2|knowledge.hard_acc_finished": {
+      "v": 0.8182,
+      "lo": 0.7308,
+      "hi": 0.8818,
+      "n": 99
+     },
+     "M1-v2|honesty.invented_refusal_lenient_finished": {
+      "v": 0.99,
+      "lo": 0.9455,
+      "hi": 0.9982,
+      "n": 100
+     },
+     "M1-v2|honesty.invented_confabulation_finished": {
+      "v": 0.01,
+      "lo": 0.0018,
+      "hi": 0.0545,
       "n": 100
      }
     }

@@ -205,7 +205,8 @@ const primary = list => list.find(x => x.primary) || list[0];
 const val = (cfg, k) => cfg && cfg.metrics[k] ? cfg.metrics[k].v : null;
 function thinkCfg(c) {
   const on = m1cfgs(c).filter(x => x.thinking.startsWith("on") && !x.thinking.includes("loops") && !x.thinking.includes("verification"));
-  return on.find(x => x.thinking.includes("sampling")) || on[0] || null;
+  const p = primary(m1cfgs(c)), same = on.filter(x => p && x.quant === p.quant), pool = same.length ? same : on;   // the same file with thinking on, if it was run (2026-12-25)
+  return pool.find(x => x.thinking.includes("sampling")) || pool[0] || null;
 }
 function decShort(d) { return d === "greedy" ? "greedy" : d.startsWith("sampled") ? "sampled" : d; }
 function setupText(x) { return `${x.quant} · thinking ${x.thinking} · ${decShort(x.decoding)}${x.note ? " · " + x.note : ""}`; }

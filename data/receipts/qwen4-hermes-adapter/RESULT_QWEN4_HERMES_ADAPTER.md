@@ -27,7 +27,7 @@ Rows: `quant-abstention/raw/main_{HAG,HAV,HAL,HAX,QW4GR3}.jsonl`.
 
 ## Reading
 
-- **Training against length did not cost it caution here.** It is the third RL-trained variant measured (pi adapter, DaisyRose) and the third that keeps declining; the edits and supervised fine-tunes measured mostly lose some (uncensored Qwen 4: 97 -> 84).
+- **Training against length did not cost it caution here.** It is the fifth variant trained only with RL measured here (pi adapter, DaisyRose, DR-Tulu2-4B, Olmo 3's reasoning branch) and the fifth that keeps or raises declining (corrected 2026-12-25: first written as the third). The supervised fine-tunes and edits measured lost honesty or facts (uncensored Qwen 4: 97 -> 84).
 - **The saving is in the tail.** The usual reply is about as long as before; the rare very long thoughts are cut short. At high, everything under 1,000 tokens shrinks by 11 %, the longest reply by two thirds. With few long replies this is a small sample.
 - xhigh has the lowest facts figure (-5 [-12, +1], v1; -3 on the v2 key): not a measured loss, and one of four settings.
 
