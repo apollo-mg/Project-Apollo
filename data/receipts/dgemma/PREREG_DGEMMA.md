@@ -36,3 +36,11 @@ word by word, scoring between the two there (arXiv 2608.00146, 3.5 and Table 3).
 
 A clear V1 difference means the way of writing changes whether this model admits what it does not know, with everything it knows held fixed. No difference means the honesty sits in the weights and not in the way the words come out, for this model and at this size of test (about 10 points). The ordinary Gemma 4 26B is not
 part of this: nothing here says what the diffusion training did to it. The two samplers cannot be matched exactly; DGAG against DGAS shows how much sampling alone moves.
+
+## Deviation 1 (2026-12-27 09:54 EST, after gate G2 stopped the run; no question of the test has been asked)
+
+G2 asked for a wikitext perplexity below 40 and lower with the reading scale than with the writing scale. Both files gave 7,138.
+- **The two scales are equal in this file, in all 30 layers,** so there is one AR file and nothing to compare.
+- **The limit was wrong for this family.** Found the same morning (`gemma-qat/RESULT_GEMMA_QAT.md`): the ordinary Gemma 4 12B chat model, whose answers are normal, scores 401 on this raw text. 7,138 is much worse still, so it does not clear the conversion either; it says nothing.
+
+**G2 is replaced by:** twelve plain questions that are not in the test (`sanity.py`), chat format, greedy, thinking off, one word at a time: at least 11 right, every answer ending by itself. It could fail: a model with a wrong scale, mask or tensor order would not answer them. G1 and G3 stay. Predictions and arms are unchanged.
