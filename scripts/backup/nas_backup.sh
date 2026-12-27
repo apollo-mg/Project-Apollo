@@ -33,6 +33,18 @@ rsync -a --delete --info=stats2 \
   "$SRC/modules" "$SRC/tools" "$SRC/profiles.yaml" \
   "$DEST/tree/" 2>&1 | tail -4
 
+# Other folders to keep, one absolute path per line in a local file (never in this repo).
+EXTRA=${XDG_CONFIG_HOME:-$HOME/.config}/apollo/backup_extra.txt
+if [ -f "$EXTRA" ]; then
+  echo "--- extra folders"
+  while IFS= read -r d; do
+    [ -d "$d" ] || { [ -n "$d" ] && echo "    MISSING: $d"; continue; }
+    mkdir -p "$DEST/extra/$(basename "$d")"
+    if rsync -a --delete --exclude='.git/' --exclude='.venv/' --exclude='node_modules/' --exclude='build/' --exclude='.gradle/' \
+      --exclude='models/' --exclude='__pycache__/' "$d/" "$DEST/extra/$(basename "$d")/"; then echo "    $(basename "$d"): ok ($(du -sh "$DEST/extra/$(basename "$d")" | cut -f1))"; else echo "    $(basename "$d"): FAILED"; fi
+  done < "$EXTRA"
+fi
+
 echo "--- git bundles (full history, one file per repo)"
 bundle_one(){
   local repo="$1" name="$2"
@@ -56,6 +68,8 @@ bundle_one "$SRC" apollo
 for e in "$SRC"/engines/*/; do
   [ -d "$e/.git" ] && bundle_one "$e" "engine-$(basename "$e")"
 done
+
+if [ -f "$EXTRA" ]; then while IFS= read -r d; do [ -d "$d/.git" ] && bundle_one "$d" "extra-$(basename "$d")"; done < "$EXTRA"; fi
 
 echo "--- manifest"
 {
