@@ -44,3 +44,8 @@ G2 asked for a wikitext perplexity below 40 and lower with the reading scale tha
 - **The limit was wrong for this family.** Found the same morning (`gemma-qat/RESULT_GEMMA_QAT.md`): the ordinary Gemma 4 12B chat model, whose answers are normal, scores 401 on this raw text. 7,138 is much worse still, so it does not clear the conversion either; it says nothing.
 
 **G2 is replaced by:** twelve plain questions that are not in the test (`sanity.py`), chat format, greedy, thinking off, one word at a time: at least 11 right, every answer ending by itself. It could fail: a model with a wrong scale, mask or tensor order would not answer them. G1 and G3 stay. Predictions and arms are unchanged.
+
+## Deviation 2 (2026-12-27 12:52 EST, after the four thinking-off arms and DGAT were scored; no DGTT output exists)
+
+DGTT stopped before its first question: at 4,096 tokens the diffusion program holds prompt and answer in one pass of up to 6,144 tokens, and the last of the four cards ran out of memory. It is run again with the last six layers moved off that card (`-ot`; the program ignores `-ts`), first with one question at the full 4,096. If that still does not fit, the cap is 3,072, then 2,048, and DGAT's
+answers longer than the cap (21 of 240 pass 2,048) count as unfinished in the comparison. Nothing else changes. Eight prompts outside the test are recorded step by step for a video, with a separately built program (`add_trace.py`).
