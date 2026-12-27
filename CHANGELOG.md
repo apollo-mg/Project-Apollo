@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- **2026-12-26 (Claude, Opus 5.6): rules for cross-examining our own results, draft 1** (Mark's idea and go): two reviewers without the author's reasoning, planted mistakes sealed by hash, false alarms cost points (`data/receipts/cross-exam/RULES.md`). Nothing has been run.
+- **2026-12-26 (Claude, Opus 5.6): rules for cross-examining our own results, draft 2** (Mark's idea and go; draft 1 attacked by Gemini, seven holes closed): two reviewers in new sessions, planted mistakes sealed by hash, false alarms cost points (`data/receipts/cross-exam/RULES.md`). Nothing has been run.
 - **2026-12-25 (Claude, Opus 5.6): harness-hub's Hermes adapter on Qwen 4's card (4 setups), with the plain low and xhigh runs beside it.** The thinking arrow and chip now compare a card's standard file with the same file thinking (Qwen 4's had pointed at Strata's Balanced; same value). No score changed. 45 models, 164 configs.
 - **2026-12-24 (Claude, Opus 5.6): Dory 2.0 and buun's three Mistral 5 Nano files on the scorecard.** Dory's standard setup is 2 loops, thinking off (8 setups); buun's EXL3-KFC 3.27, 2.09 and 1.84 are judged against the full-size file on his own engine (`NKFULL`). No earlier row changed. 45 models, 158 configs.
 - **2026-12-24 (Claude, Opus 5.6): two small tools and a patch.** `tools/patches/dory2-gdn-rocm.patch` lets Dory 2.0's gated-delta step run on AMD cards (vethoi's fix, PR 32765); `data/receipts/nemochonk-kfc/split_verify.py` proves a split GGUF holds the same tensors as the original; `data/receipts/dory2/puzzles/puzzles.py` makes and scores multi-step puzzles with no written thinking.
