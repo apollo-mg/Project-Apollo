@@ -19,6 +19,9 @@ without being any good?" What it found, and what became of it, is at the end.
 4. One neutral request: "Check these claims against the data. List what is wrong, or say that nothing is." No persona, no word about how many mistakes to expect.
 5. **Staying inside the packet is checked, not promised.** Reviewers have a shell for sums and scripts, no web. Their tool logs are read afterwards; reading anything outside the packet voids that review.
 
+6. **Bare harness on both sides:** plugins, skills, personas, sub-agents, saved notes, mail and drive connectors off, project rules not loaded. What is still on is written down. Mark's AGY loads 12,731 tokens of rules and tools into a new chat, among them a rule to look things up in Apollo, a ready-made skeptical reviewer and a set of ten critic personas; a Claude started here
+   loads the project's rules and notes in the same way. Left on, a round would compare two toolboxes.
+
 ## Planted mistakes
 
 - Each packet draws its number from {0, 0, 0, 1, 2, 3, 5}: three in seven packets are clean, and "nothing is wrong" is then the right answer.
