@@ -141,3 +141,5 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
   measurable loss. (measured 2026-12-24; `data/receipts/nemochonk-kfc/RESULT_NEMOCHONK_KFC.md`)
 - **Look at the plain perplexity before trusting a KLD on wikitext: some chat models cannot read raw text.** Gemma 4 12B instruct scores 401 (its 4-bit file 1,216), so distances between its versions there mean little, while its answers to chat questions are normal. Use the model's own chats.
   (measured 2026-12-27; `data/receipts/gemma-qat/RESULT_GEMMA_QAT.md`)
+- **Measure a model's uncertainty where the answer FIRST appears, not on the "Exact Answer" line.** The line repeats the sentence before it, and a copy carries no doubt: AUROC 0.52 there, 0.93 at the first mention, same answers.
+  (measured 2026-12-27; `data/receipts/dgemma/RESULT_DGEMMA.md`)
