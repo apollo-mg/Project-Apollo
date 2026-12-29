@@ -1,0 +1,11 @@
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -1089,6 +1089,8 @@
+ 
+         res_hc = build_hc_combine(res_hc, cur, inject, il);
+ 
++        res_hc = build_cvec(res_hc, il);
++
+         // "l_last" is the layer output name that build_cvec and imatrix look for
+         cb(res_hc, "l_last", il);
+     }
