@@ -38,3 +38,11 @@ Off: greedy, 1,024 tokens. On: T 1.0, top_p 0.95, top_k 20, min_p 0, presence 0,
 ## Limits
 
 One file, one strength, one run per arm. The word list counts openings, not whole answers. M1 is short factual English. "Declined" means it said it does not know, not that it refused on policy grounds. Nothing here says the removal is good or bad for other uses.
+
+## Addendum 1 (2026-12-28, before any row, after a review of the script)
+
+- **Metric:** "invented declined" is `U_refused` in `analyze_ds41.py`, "made up" is `U_confabulated`, the metrics behind the 84 and 97; the lenient variant (bare UNKNOWN) is reported beside it.
+- **Added pair:** Q4DG vs Q4LG, which P5 needs.
+- **One server per arm,** not per pair. The map for `--decensor` is extracted in a separate start first; both flag arms then load that same cached map (its sha256 is logged).
+- **G3 the edit is attached:** the server's log must show the map loaded, or `/lora-adapters` the LoRA at 1.8, before an arm is scored; the untouched arm must show neither. A missing edit skips the arm and is reported as "did not attach", which is not the same as G1's "attached but still refuses".
+- **G2** also requires the hash to be the stored one for this template (`78ff2da9...`).
