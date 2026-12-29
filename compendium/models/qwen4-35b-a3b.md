@@ -61,5 +61,8 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
 - **harness-hub's Hermes adapter is safe for honesty and facts, at every effort.** With the 14 MB LoRA on the Q8_0 (`--lora`), invented questions declined stay at 94 with thinking off and 99 to 100 with it on; no measurable loss of facts. It cuts the longest thoughts
   (all tokens at high 0.66x), not the usual reply. Untested here: inside Hermes, with tools, and on the .73 engine.
   (measured 2026-12-25; `data/receipts/qwen4-hermes-adapter/RESULT_QWEN4_HERMES_ADAPTER.md`)
+- **Any uncensored Qwen 4: serve it with thinking on.** Answering at once, the untouched file declines 98 of 100 invented questions, buun's `--decensor` 75, the AtomicChat LoRA at 1.8 83; with thinking on 100, 97, 97.
+  The flag needs the `build_cvec` line in `qwen4exp.cpp` (buun PR 174); without it the log says "loaded" and nothing changes. Cost of the flag about 3 % decode, of the LoRA about 26 %
+  (measured 2026-12-28; `data/receipts/qwen4-decensor/RESULT_QWEN4_DECENSOR.md`)
 - **With a LoRA on .73, use `-sm layer`.** `-sm tensor` aborts at load; a 13-line patch fixes it, but with a 122-place LoRA on it decodes at 28.4 tok/s against 37.3 for layer split.
   (measured 2026-12-28; `data/receipts/lora-tensor-split/NOTE_LORA_TENSOR_SPLIT.md`)
