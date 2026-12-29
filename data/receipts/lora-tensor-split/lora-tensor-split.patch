@@ -1,0 +1,22 @@
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -424,6 +424,19 @@
+             return {GGML_BACKEND_SPLIT_AXIS_MIRRORED, {0}, {1}, 1};
+         }
+     }
++    // LoRA pairs must follow the exact shard of the weight they adapt: lora_a [n_in, r] shares the weight's
++    // input axis, lora_b [r, n_out] its output axis; expert slices (axis 2) are common to both.
++    if (suffix == "lora_a" || suffix == "lora_b") {
++        const ggml_tensor * weight = ud->model->get_tensor(tensor_name.substr(0, suffix_pos).c_str());
++        if (weight != nullptr) {
++            const auto split = llama_meta_device_get_split_state(weight, userdata);
++            const auto axis  = suffix == "lora_a" ? GGML_BACKEND_SPLIT_AXIS_0 : GGML_BACKEND_SPLIT_AXIS_1;
++            if (split.axis == axis || split.axis == GGML_BACKEND_SPLIT_AXIS_2) {
++                return split;
++            }
++        }
++        return {GGML_BACKEND_SPLIT_AXIS_MIRRORED, {0}, {1}, 1};
++    }
+     const bool is_dsv4 = ud->model->arch == LLM_ARCH_DEEPSEEK4 || ud->model->arch == LLM_ARCH_DEEPSEEK41 ||
+         (ud->model->arch == LLM_ARCH_DFLASH && hparams.dsv4_hc_mult > 0);
+     const bool is_glm5_next = ud->model->arch == LLM_ARCH_GLM5_NEXT;
