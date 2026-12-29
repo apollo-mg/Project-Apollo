@@ -64,5 +64,5 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
 - **Any uncensored Qwen 4: serve it with thinking on.** Answering at once, the untouched file declines 98 of 100 invented questions, buun's `--decensor` 75, the AtomicChat LoRA at 1.8 83; with thinking on 100, 97, 97.
   The flag needs the `build_cvec` line in `qwen4exp.cpp` (buun PR 174); without it the log says "loaded" and nothing changes. Cost of the flag about 3 % decode, of the LoRA about 26 %
   (measured 2026-12-28; `data/receipts/qwen4-decensor/RESULT_QWEN4_DECENSOR.md`)
-- **With a LoRA on .73, use `-sm layer`.** With `-sm tensor` some LoRAs abort at load and others silently give wrong output; a 13-line patch fixes both, but with a 122-place LoRA it decodes at 21.9 tok/s against 36.6 for layer split.
+- **With a LoRA on .73, use `-sm layer`.** With `-sm tensor` some LoRAs abort at load and others silently give wrong output; a 13-line patch fixes both, but with a 122-place LoRA it decodes at 23.0 tok/s against 36.6 for layer split.
   (measured 2026-12-28 and 12-29; `data/receipts/lora-tensor-split/NOTE_LORA_TENSOR_SPLIT.md`)

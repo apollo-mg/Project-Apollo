@@ -36,6 +36,6 @@ Run on `e851c8a1f` (two P100s, each check with the cards to itself). `lora-tenso
   tensor against layer split: `attn_v` off by 2.6e-2 (the LoRA itself moves the output by 2.8e-2), `output` off by 4.9e-1 (4.8e-1). With the patch 9e-8.
 - **Every adaptable weight** of the tiny Llama, Llama MoE, Qwen 3.5 and Qwen 3.5 MoE, normal and expert-parallel: tensor and layer split agree to 2e-7. This includes the `lora_b` side listed as untested above.
 - **Qwen4-35B-A3B, a random LoRA on the output-side weights** (strength 1.0, 22 prompts, mean KL against layer split): unpatched 0.233, patched 0.022, the LoRA's own effect 0.106. With the 122-place LoRA: 0.057 patched (0.037 at another `-ub`), effect 1.46.
-- **Speed, median of 3:** tensor 50.8 off / 21.9 on, layer 50.4 off / 36.6 on. Layer split is still the faster choice with this LoRA.
+- **Speed, median of 3:** tensor 52.3 off / 23.0 on, layer 50.4 off / 36.6 on (only this LoRA loaded; measured with the first patch, which places these weights the same way; the new one with a second LoRA loaded at strength 0: 50.8 / 21.9). Layer split is still the faster choice with this LoRA.
 - Still aborts, with and without the patch: a LoRA on `ffn_down_shexp` of the *tiny* Qwen 4, where the whole weight lands on one card. The real one is fine.
 - Also seen on the way: `../tensor-split-race/NOTE_TENSOR_SPLIT_RACE.md`.
