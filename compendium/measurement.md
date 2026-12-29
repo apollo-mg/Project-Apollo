@@ -5,6 +5,8 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
 
 ## The server and the engine
 
+- **Nothing else on the cards while a `-sm tensor` run is scored, test suites included.** Two programs at once: about 5 % of a tiny model's answers were wrong, and 3 of 88 changed on a 35B; alone 0 of 1,500. Layer split was never affected.
+  (measured 2026-12-29, buun `e851c8a1f`, two P100s; `data/receipts/tensor-split-race/NOTE_TENSOR_SPLIT_RACE.md`)
 - **Restart the server before every benchmark leg and record its uptime.** A llama-server that had been up about 14
   hours took 48.3 s for a 24-token reply; after a kill and an identical relaunch, 0.3 to 0.7 s. (measured 2026-08-28;
   `data/receipts/FAILURE_MODES.md` AFM-26)

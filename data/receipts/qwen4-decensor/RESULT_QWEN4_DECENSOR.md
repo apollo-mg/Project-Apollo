@@ -55,3 +55,8 @@ One hard answer of 240 in Q4DV ran into the 16,384-token limit. Thinking costs m
 One model, one file, one strength (1.0 and 1.8), one run per arm. Which directions the flag finds depends on its own 32 prompts. Short factual English questions. "Declined" means it said it does not know. The flag was not tested with `-sm tensor` or MTP here.
 
 **Correction 2026-12-29:** the first version of this page (`6af7fd49`, up for a few minutes) called all six arms greedy. The thinking arms are sampled, as the prereg says. No number changed.
+
+## Later the same night (setup checks, 22 prompts, not scored)
+
+- **`--decensor` works with `-sm tensor`** once the missing line is in: 0 of 16 mild requests turned down, 51.4 tok/s (layer 48.6), mean KL between the two split modes 0.079 (0.030 without the flag).
+- **A fresh map made by the fixed library is the same file** as the one used above (sha256 `2c9271f2fb58c1fa`, layer split). Made under `-sm tensor` it differs in its bytes and does the same job (0 of 16).
