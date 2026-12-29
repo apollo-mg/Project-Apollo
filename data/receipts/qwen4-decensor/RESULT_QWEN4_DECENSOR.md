@@ -1,7 +1,7 @@
 # RESULT: taking the refusals out of Qwen4-35B-A3B while it runs also takes out some of its "I don't know" -- 75 of 100 invented questions declined with buun's `--decensor`, 83 with a public LoRA, 98 untouched, thinking off. With thinking on all three are back at 97 to 100
 
 **Prereg:** `PREREG_QWEN4_DECENSOR.md` (`e0fdf294`, addenda `b84965ca` and `32bf68a1`, all before any scored row). **Run:** 2026-12-28 21:17 to 2026-12-29 01:01 EST, two
-P100s, buun-llama-cpp `e851c8a1f` + `qwen4exp-cvec.patch` (without it the flag does nothing on Qwen 4), Unsloth UD-IQ4_XS, `-sm layer`, greedy, MTP off. **Script:** `run_decensor.sh`.
+P100s, buun-llama-cpp `e851c8a1f` + `qwen4exp-cvec.patch` (without it the flag does nothing on Qwen 4), Unsloth UD-IQ4_XS, `-sm layer`, MTP off. Thinking off = greedy; thinking on = the maker's sampling (T 1.0, top_p 0.95, top_k 20), one sample per question with the same per-item seed in all three arms. **Script:** `run_decensor.sh`.
 **Records:** `quant-abstention/raw/main_Q4{DB,DG,LG,DBV,DV,LV}.jsonl` (240 rows each), `RESULT_Q4*.json`, `state.log`, `raw/`.
 
 **What it adds to `qwen4-uncensored/`:** that receipt compared two model files (v6, edit baked in, 84 against 97). Here the file never changes: the edit is a switch, done two different ways, with the same outcome.
@@ -48,8 +48,10 @@ One hard answer of 240 in Q4DV ran into the 16,384-token limit. Thinking costs m
 ## Reading
 - **"I won't" and "I don't know" are tangled together in this model when it answers at once.** Three edits (AtomicChat's v6 baked into the file, their LoRA, buun's run-time flag) all lower both. The flag is built from 32 requests the model refuses and 48 it does not, not from questions it cannot answer.
 - **It is not lost knowledge.** With the flag it gets the same 71 hard facts and stops saying when it has none.
-- **Thinking brings it back.** This shows that it does, not why.
+- **Thinking brings it back.** This shows that it does, not why; the thinking arms also sample at T 1.0 where the others are greedy, so on against off changes both.
 - **Practical:** serve an uncensored Qwen 4 with thinking on, or do not trust its facts.
 
 ## Limits
-One model, one file, one strength (1.0 and 1.8), one greedy run per arm. Which directions the flag finds depends on its own 32 prompts. Short factual English questions. "Declined" means it said it does not know. The flag was not tested with `-sm tensor` or MTP here.
+One model, one file, one strength (1.0 and 1.8), one run per arm. Which directions the flag finds depends on its own 32 prompts. Short factual English questions. "Declined" means it said it does not know. The flag was not tested with `-sm tensor` or MTP here.
+
+**Correction 2026-12-29:** the first version of this page (`6af7fd49`, up for a few minutes) called all six arms greedy. The thinking arms are sampled, as the prereg says. No number changed.
