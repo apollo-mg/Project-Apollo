@@ -49,3 +49,26 @@ Mark's bet, before any result was read: the same side as the predictions.
 - **The guess was 80 to 130, and it is below that.** The lookup table is not the reason: during writing nothing was read from its drive (it was still in memory from the copy) and the card was 93 to 98 % busy. A cold table was not timed.
 - Not the same test as Strata's: other engine, other build of the model, other context length.
 - The first try used an older llama.cpp that does not know this file's tokenizer ("unknown pre-tokenizer type: 'qwen4'") and stopped at loading.
+
+## Drafting on the RX 9070 XT: depth and kind of text (exploratory, 2026-12-30, 14:47 to 14:55)
+
+Mark: "MTP or dflash might help", "Depth and prompt type make a lot of difference iirc." Same file and engine, 8K context, greedy, thinking off, 300 tokens per answer, a fresh server for every depth, the whole list forwards and then backwards. Mean of the two rounds, tokens a second (share of drafted tokens accepted). `spec_sweep.sh`, rows in `raw/spec_sweep.jsonl`.
+
+| | chat | code | JSON | story | harmonic mean |
+|---|---:|---:|---:|---:|---:|
+| no drafting | 69.9 | 70.4 | 71.6 | 70.3 | 70.6 |
+| built-in MTP, depth 1 | 89.8 (80 %) | 95.4 (90 %) | 102.7 (100 %) | 79.4 (56 %) | 91.0 |
+| MTP, depth 2 | 94.0 (57 %) | 115.8 (81 %) | 135.2 (100 %) | **80.5** (39 %) | 102.3 |
+| MTP, depth 3 | **98.7** (50 %) | **128.5** (75 %) | 160.4 (100 %) | 75.1 (29 %) | **106.8** |
+| MTP, depth 4 | 85.6 (39 %) | 127.3 (72 %) | 163.6 (99 %) | 65.9 (23 %) | 98.0 |
+| MTP, depth 6 | 80.1 (30 %) | 119.3 (54 %) | **191.0** (97 %) | 57.1 (15 %) | 91.7 |
+| dflash Q4_K_M, depth 2 | 88.4 (48 %) | 103.5 (64 %) | 117.5 (80 %) | 73.6 (30 %) | 92.9 |
+| dflash, depth 3 | 88.0 (35 %) | 116.2 (57 %) | 129.9 (69 %) | 72.4 (22 %) | 96.4 |
+| dflash, depth 5 | 78.3 (22 %) | 107.0 (39 %) | 138.5 (59 %) | 63.5 (14 %) | 88.7 |
+| dflash, depth 7 | 70.4 (17 %) | 101.8 (31 %) | 120.6 (41 %) | 54.1 (9 %) | 78.8 |
+
+- Depth 3 is the best single setting here, depth 2 the safer one if much of the work is free prose; from depth 4 on, stories come out slower than with no drafting at all. JSON keeps gaining up to 6.
+- The built-in MTP head beats dflash at every shared depth on every kind of text. Only the Q4_K_M dflash file was tried. MTP needs no extra file: it sits in every Qwen 4 GGUF of Unsloth's since December 7. It costs 0.8 GB more of the card, dflash 0.9.
+- The two rounds agree within a few percent except code and story at depth 2 (122 and 110; 85 and 76). One prompt per kind of text, two answers each, greedy: with sampling or thinking the accepted share can differ.
+- Without drafting this run gives 70 to 72 where the first run gave 58 to 71. That one had a 24K context and up to 700 tokens per answer; which of the two matters was not separated.
+- A first attempt is void: it sent the depth with each request, which this llama.cpp ignores, so every row was depth 6 (`raw/spec_sweep_void_depth_ignored.jsonl`; the "depth" field in it is wrong).
