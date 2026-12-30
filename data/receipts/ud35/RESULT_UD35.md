@@ -50,7 +50,7 @@ Mark's bet, before any result was read: the same side as the predictions.
 - Not the same test as Strata's: other engine, other build of the model, other context length.
 - The first try used an older llama.cpp that does not know this file's tokenizer ("unknown pre-tokenizer type: 'qwen4'") and stopped at loading.
 
-## Drafting on the RX 9070 XT: depth and kind of text (exploratory, 2026-12-30, 14:47 to 14:55)
+## Drafting on the RX 9070 XT: depth and kind of text (exploratory, 2026-12-30, 14:36 to 14:43)
 
 Mark: "MTP or dflash might help", "Depth and prompt type make a lot of difference iirc." Same file and engine, 8K context, greedy, thinking off, 300 tokens per answer, a fresh server for every depth, the whole list forwards and then backwards. Mean of the two rounds, tokens a second (share of drafted tokens accepted). `spec_sweep.sh`, rows in `raw/spec_sweep.jsonl`.
 
