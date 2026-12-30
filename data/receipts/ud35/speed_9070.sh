@@ -2,7 +2,7 @@
 # Exploratory speed run of UD-IQ2_XS on the desktop RX 9070 XT (PREREG_UD35.md, "Speed"): same prompts and script as strata-qwen4/speed_mtp_desktop.py.
 # Usage: speed_9070.sh PART1.gguf LABEL [extra llama-server flags]. Part 2 (the lookup table) must sit or be linked next to part 1.
 set -u
-R=$(cd "$(dirname "$0")/../../.." && pwd); D=$R/data/receipts/ud35; PY=$R/venv_cachyos/bin/python3; B=$R/engines/llama_cpp_c7a20095/build_rocm/bin/llama-server
+R=$(cd "$(dirname "$0")/../../.." && pwd); D=$R/data/receipts/ud35; PY=$R/venv_cachyos/bin/python3; B=${LLAMA_SERVER:?path of a llama-server that knows the qwen4 tokenizer (ours: ggml-org 59b71652, ROCm, gfx1201)}
 M=${1:?part 1}; L=${2:?label}; shift 2; P=8195; U=http://127.0.0.1:$P; LOG=$D/raw/server_$L.log; O=$D/raw/speed_9070.jsonl
 F="-ngl 99 -c 24576 -ctk f16 -ctv f16 -np 1 -fit off --cache-ram 0 --jinja"
 avail() { awk '/MemAvailable/{printf "%.1f",$2/1e6}' /proc/meminfo; }; vram() { cat /sys/class/drm/card*/device/mem_info_vram_used | sort -n | tail -1 | awk '{printf "%.2f",$1/1e9}'; }

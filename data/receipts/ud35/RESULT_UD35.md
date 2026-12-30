@@ -35,3 +35,17 @@ Mark's bet, before any result was read: the same side as the predictions.
 - One run per arm. M1 asks short factual questions; Unsloth's page measures agent and coding work, which this does not test. Its page gives 1.17x the full model's tokens per call for this file; our 1.60x is a total on other questions and against the 4-bit, so the two are not the same measure.
 - Beside it, other engine and card, not paired: buun's EXL3-KFC 3.00 bpw, thinking off, 98 declined and 73 hard facts, but it wants about 21 GB of host RAM for its table; Strata's Compact 88 to 91 declined.
 - First start aborted before any question: the download script compared the table's checksum with two lines instead of one (its pattern also matched part 1's name). Compared again, equal; `state.log`.
+
+## Speed on the desktop's RX 9070 XT (exploratory, 2026-12-30, 14:31)
+
+`speed_9070.sh`: the prompts and script of `strata-qwen4/NOTE_SPEED_MTP_DESKTOP.md`, llama.cpp `59b71652` built for ROCm (gfx1201), 24K context, f16 KV, one request at a time, thinking off, no drafting, browser closed. Medians of three; rows in `raw/speed_9070.jsonl`.
+
+| tokens a second | conversation | structured (JSON) | prose | reading ~16K |
+|---|---:|---:|---:|---:|
+| this file, llama.cpp | 65.0 | 70.6 | 58.4 | 2,612 |
+| Strata Compact (11.5 GB), no drafting, 12-06 | 88.2 | 73.4 | 87.9 | 2,430 |
+
+- It fits whole: 14.7 to 14.9 GB of the card's 17.1 in use, of which the desktop itself had 1.3; nothing spilled into system memory. With a browser open (2.5 to 3.2 GB) it would be tight.
+- **The guess was 80 to 130, and it is below that.** The lookup table is not the reason: during writing nothing was read from its drive (it was still in memory from the copy) and the card was 93 to 98 % busy. A cold table was not timed.
+- Not the same test as Strata's: other engine, other build of the model, other context length.
+- The first try used an older llama.cpp that does not know this file's tokenizer ("unknown pre-tokenizer type: 'qwen4'") and stopped at loading.
