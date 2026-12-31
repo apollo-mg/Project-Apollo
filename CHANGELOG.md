@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **2026-12-31 (Claude, Opus 5.6): the morning brief can carry a housekeeping section** (Mark's yes). `tools/daydream_nightly.sh` runs an optional local report (`$HOUSEKEEPING`, default `~/projects/housekeeping/nightly.py`, not in the repo): free space, new big files, doubles on the same drive, old models nothing here names, leftovers. It only reports; a missing or failing one never stops the brief.
 - **2026-12-26 (Claude, Opus 5.6): the nightly NAS backup also takes folders outside this repo** (Mark's OK): one absolute path per line in `~/.config/apollo/backup_extra.txt` (local, not in the repo); models, venvs and build output are left out, and repos among them get a git bundle.
 - **2026-12-26 (Claude, Opus 5.6): rules for cross-examining our own results, draft 2** (Mark's idea and go; draft 1 attacked by Gemini, seven holes closed): two reviewers in new sessions, planted mistakes sealed by hash, false alarms cost points (`data/receipts/cross-exam/RULES.md`). Nothing has been run.
 - **2026-12-25 (Claude, Opus 5.6): harness-hub's Hermes adapter on Qwen 4's card (4 setups), with the plain low and xhigh runs beside it.** The thinking arrow and chip now compare a card's standard file with the same file thinking (Qwen 4's had pointed at Strata's Balanced; same value). No score changed. 45 models, 164 configs.
