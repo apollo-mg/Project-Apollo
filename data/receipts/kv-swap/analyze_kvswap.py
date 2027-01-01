@@ -5,7 +5,9 @@ from pathlib import Path
 import numpy as np
 H = Path(__file__).resolve().parent; RAW = H / 'raw'; OLD = H.parent / 'kv-depth' / 'raw'; LOGS = Path('/mnt/TG_2TB/AI/kld/kvswap/logs')
 B, N = 32768, 294912
-LENS = {'Q9': [256, 1024, 8192, 32768], 'L3': [256, 1024, 8192, 16384], 'F4': [256, 1024, 8192, 16384]}
+SMALL = {'S27'}                                                     # addendum 1: nine blocks of 16,384
+LENS = {'Q9': [256, 1024, 8192, 32768], 'L3': [256, 1024, 8192, 16384], 'F4': [256, 1024, 8192, 16384],
+        'Q25': [256, 1024, 8192, 16384], 'S27': [256, 8192]}
 SIGNS = np.array(list(itertools.product([1, -1], repeat=9)))
 
 def path(m, L, a): return OLD / f'{a}.kld.bin' if (m, L) == ('Q9', 32768) else RAW / f'{m}_{L}_{a}.kld.bin'
@@ -15,7 +17,7 @@ def load(m, L, a):
     if not f.exists(): return None
     b = f.read_bytes(); n_pos, n_chunk = np.frombuffer(b[:8], dtype=np.int32)
     v = np.frombuffer(b[8:], dtype=np.float32).astype(float)
-    assert n_pos == L - 1 - L // 2 and n_chunk == N // L and v.size == n_pos * n_chunk, (f.name, n_pos, n_chunk)
+    assert n_pos == L - 1 - L // 2 and n_chunk == (N // 2 if m in SMALL else N) // L and v.size == n_pos * n_chunk, (f.name, n_pos, n_chunk)
     t = (np.arange(n_chunk)[:, None] * L + L // 2 + np.arange(n_pos)[None, :]).ravel()
     return v, t
 def shared(t, lens):
@@ -23,7 +25,9 @@ def shared(t, lens):
     for L in lens: r = t % L; ok &= (r >= L // 2) & (r != L - 1)
     return ok
 def perm(d): return float((np.abs(SIGNS @ d) >= abs(d.sum()) - 1e-12).mean())
-def blocks(v, t, f=np.mean): return np.array([f(v[t // B == k]) for k in range(9)])
+def blocks(v, t, f=np.mean):
+    b = (int(t.max()) // 9 + 1 + 1023) // 1024 * 1024                # block length follows the text length: 32,768 or 16,384
+    return np.array([f(v[t // b == k]) for k in range(9)])
 def same_top(m, L, a):
     p = LOGS / f'{m}_{L}_{a}.log'
     g = re.findall(r'Same top p:\s*([0-9.]+)', p.read_text(errors='ignore')) if p.exists() else []

@@ -44,3 +44,18 @@ keys with length in all three models 0.55; C5 the three models do not share one 
 - The same side at every length of the 9B: length does not explain the disagreement between August and September there. That does **not** show the model
   does: card, build and tool differed as well. The missing piece is the 27B, short and long, in this same tool (stage 2, other machine, needs Mark's go).
 - One kind of text (short encyclopedia articles in a row), no task scores, and for VBR only a hint: its squeeze order is a list per layer and side.
+
+## Addendum 1 (2027-01-01 16:15, no score opened): two more models, and a reason to test
+**Q25: Qwen2.5-7B-Instruct Q4_K_M** (bartowski, sha256 `65b8fcd9...`), all arms, lengths 256, 1024, 8192, 16384, same card, binary and text, after the
+main run (`run_kvswap2.sh`, a copy with one model). It is the model behind the strongest case for keys in the asymmetric K/V paper.
+**S27: Qwen3.8-27B Q6_K**, the August model, on .73 (two P100), `llama-perplexity` of a buun build there, lengths 256 and 8192, arms C0 Q8 Q4 KR VR,
+on the first 147,456 tokens (nine blocks of 16,384; that machine has less memory and disk). Card and build differ from the other models, as in August.
+The comparison that counts is inside S27, short against long.
+
+**Gemini's explanation (via Mark), written down as a prediction.** Models that normalise queries and keys (QK norm) have tamer keys, so keys should matter
+early only in models without it. Checked in the files: Q9 and F4 have it in every KV layer, L3 and Q25 have none (Q25 also has key biases).
+- G1: at 256 tokens S is higher (more towards keys) in both L3 and Q25 than in both Q9 and F4. Claude 0.45.
+- G2: Q25 is "keys" already at 256. Claude 0.70.
+Two models against two that also differ in much else: agreement would support the explanation, not prove it.
+**Claude on S27:** values at 256 0.65; keys at 8192 0.45. **Mark** placed no separate bet on this addendum ("my best life choice is to bet on you when it's
+a coinflip to me"); his M1 to M3 stand for the three models above.
