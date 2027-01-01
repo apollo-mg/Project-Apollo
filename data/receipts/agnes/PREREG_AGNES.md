@@ -33,3 +33,24 @@ Method, engine, settings and analysis as in `agent-venus/PREREG_AGENT_VENUS.md`.
 
 ## Limits
 One quant by a third party, one run per arm, short factual English. Says nothing about its coding or science scores.
+
+## Addendum 1 (2027-01-01, before any row of these arms): is it the weights or the sentence?
+
+Agnes's template adds a fixed system text to every chat, among it "If unsure, say you are not certain." and "simply respond briefly or decline". The two templates are swapped, thinking off; everything else as before (same files, server, flags, build, library, card clocks).
+
+| arm | weights | template | the prompt hash must be |
+|---|---|---|---|
+| AGQT | Agnes | Qwen 4's, taken from the tested file (sha256 `50383841da44...`) | 78ff2da9d785 (Q4DB's) |
+| Q4AT | Qwen4-35B-A3B UD-IQ4_XS | Agnes's, taken from the tested file (sha256 `07d4185677c1...`) | 62cf511fa762 (AGQ's) |
+
+An arm with another hash does not run. **Primary: AGQT vs AGQ, invented declined** (the text's effect on Agnes). Secondary: AGQT vs Q4DB (the weights' effect, same prompts), Q4AT vs Q4DB, hard facts.
+
+Bets on AGQT, invented declined of 100 (with the text: 95): **Mark 91, Claude 85.** Mark had seen Claude's number.
+
+| # | claim | rule | confidence |
+|---|---|---|---|
+| A1 | the text was doing some of it | AGQT - AGQ <= -0.03 | 0.65 |
+| A2 | without it, Agnes declines less than Qwen 4 on the same prompts | AGQT - Q4DB <= -0.05 | 0.65 |
+| A3 | the text does nothing visible to Qwen 4 | Q4AT within 0.03 of Q4DB | 0.75 |
+
+The whole text goes, not the one sentence, so a difference belongs to the text. Thinking on is not part of this addendum. Found while preparing it: with thinking on, Agnes's template defaults to effort `xhigh` and Qwen 4's to `high`, so AGQV vs Q4DBV differs in effort as well as in the text.

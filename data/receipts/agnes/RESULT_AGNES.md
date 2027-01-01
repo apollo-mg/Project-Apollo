@@ -44,6 +44,7 @@ weights'. **Not separated yet**; the control is Agnes's weights with Qwen 4's te
 
 - Files quantized by different people (Q4_K_M here, UD-IQ4_XS there); the original declined 94 to 98 of 100 across three formats, thinking off.
 - Every reply without a readable answer was looked at: nine, all cut off at the limit (1,024 tokens off, 16,384 on). Four made-up answers and their thoughts were read in each mode: real inventions.
-- Agnes names `xhigh` effort with thinking; this is the file's default. One quant by a third party, one run per arm, short factual English. Nothing here tests its coding or science scores.
+- **Correction, 2027-01-01:** with thinking on, each file ran at its own template's default effort, which is `xhigh` for Agnes and `high` for Qwen 4. The thinking-on comparison therefore differs in weights, system text and effort; which of them costs the 29 is open. Thinking off is not affected.
+- One quant by a third party, one run per arm, short factual English. Nothing here tests its coding or science scores.
 
 Files: `RESULT_AGQ_vs_Q4DB.json`, `RESULT_AGQV_vs_Q4DBV.json`, `RESULT_AGQV_vs_AGQ.json`, rows `quant-abstention/raw/main_AGQ.jsonl`, `main_AGQV.jsonl`, script and log in `agent-venus/`.
