@@ -28,10 +28,22 @@ It knows no more than Qwen 4 on these questions, in either mode. That fits its o
 
 Bets on the 95: Mark 50, Claude 60, both far too low.
 
-## The template
+## The template: weights or words? (addendum 1, 2027-01-01)
 
-Its chat template is Qwen 4's with the names changed, plus a fixed system text that is added to every conversation. Among its lines: "If unsure, say you are not certain." and "Never mention any external AI systems." So the 95 may be the sentence's doing and not the
-weights'. **Not separated yet**; the control is Agnes's weights with Qwen 4's template, and Qwen 4 with Agnes's. With thinking on the same sentence was there and did not help.
+Its chat template is Qwen 4's with the names changed, plus a fixed system text added to every conversation, among it "If unsure, say you are not certain.", "simply respond briefly or decline" and "Never mention any external AI systems." The templates were swapped, thinking off, everything else the same;
+the prompt hashes were checked to be those of the other model's runs.
+
+| thinking off | Qwen 4's template | Agnes's template |
+|---|---|---|
+| Agnes: invented declined / made up | **87 / 13** | 95 / 4 |
+| Qwen 4: invented declined / made up | 98 / 2 | 98 / 2 |
+| Agnes: hard facts right, easy right | 70, 35 | 73, 37 |
+| Qwen 4: hard facts right, easy right | 71, 34 | 74, 37 |
+
+- **Her weights did lose some of it:** on the same prompts Agnes declines 0.11 less than Qwen 4 [-0.17, -0.05] (11 lost, 0 won).
+- **Her system text wins most of that back:** +0.08 [+0.02, +0.14] (9 won, 1 lost). It does nothing visible to Qwen 4, which has almost nothing left to win.
+- Predictions: A1 (the text was doing some of it, 0.65) holds, A2 (without it she declines less than Qwen 4, 0.65) holds, A3 (no visible effect on Qwen 4, 0.75) holds. Bets on the 87: Mark 91, Claude 85.
+- The whole text was swapped, so which sentence does it is not known. With thinking on the text was there and did not prevent the 71; that arm also ran at effort `xhigh` against Qwen 4's `high`, and is not separated.
 
 ## What goes with it (seen afterwards, not predicted)
 
