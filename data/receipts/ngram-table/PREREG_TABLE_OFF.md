@@ -37,3 +37,9 @@ Hard facts right, of 100 (Q4DB: 71), if it is not broken: **Mark 55, Claude 50**
 ## Addendum 1 (2027-01-01, while T1 was running, no answer opened)
 Mark, on Plato's Key: "you're not transplanting facts, you're fixing the map". The same applies here. If hard facts fall with the table off, the table may have held the facts **or only the way to them** (which name is this?), with the facts still in the layers above.
 The registered reading "facts live (mostly) in the table" is therefore narrowed to **"recall depends on the table"**. To tell the two apart, a follow-up would ask every lost fact again in other ways (reworded, with examples, multiple choice): what comes back was still there.
+
+## Addendum 2 (2027-01-01, before any answer of T1 or T0 was opened)
+Mark's prediction and reason: the table is "more map than fact", and he now thinks it will not break the model, because Qwen3.6-35B-A3B, which has no table, "wasn't much less knowledgeable than 4". (His bet of 55 and 50 % stands as first made.)
+Our rows agree with him: hard facts 67 (Qwen3.6, Q6_K, arm Q36B) against 71 (Qwen 4, Q4DB), thinking off. What changed is declining invented items: 67 against 98.
+This does not say where Qwen 4 keeps its facts: a model trained with a table may have put there what its predecessor kept in its layers.
+Also different from DeepSeek's case: Qwen adds one table at layer 2 (up to 3 tokens); DeepSeek-V4.1-Flash adds two, at layers 1 and 14 (up to 4 tokens).
