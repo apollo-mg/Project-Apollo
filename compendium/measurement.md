@@ -151,3 +151,9 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
   (measured 2026-12-27; `data/receipts/gemma-qat/RESULT_GEMMA_QAT.md`)
 - **Measure a model's uncertainty where the answer FIRST appears, not on the "Exact Answer" line.** The line repeats the sentence before it, and a copy carries no doubt: AUROC 0.52 there, 0.93 at the first mention, same answers.
   (measured 2026-12-27; `data/receipts/dgemma/RESULT_DGEMMA.md`)
+
+## KV cache formats
+- **Keys or values first, at equal KV bytes: two opposite results, so quote both or neither.** Qwen3.8-27B with a 136-token cache: the extra bits are worth more on V (V-rich 38 % lower
+  decision danger; all four metrics agree). Qwen3.5-9B at 16K-32K tokens: worth more on K (V-rich 48 % worse, 9 of 9 chunks). Length and model changed together, so neither is shown to
+  be the cause. Compare only mirrored pairs at equal bytes; a table where K always has the better format cannot answer it.
+  (measured 2026-08-18 and 2026-09-23; `data/receipts/kv-fidelity/RESULT_U5F_ALLOCATION.md`, `data/receipts/kv-depth/RESULT_KV_DEPTH_MATCHED_ALLOCATION.md`)
