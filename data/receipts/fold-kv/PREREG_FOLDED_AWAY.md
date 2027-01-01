@@ -1,6 +1,6 @@
 # When a chat's memory is folded, does the model know what it lost? (prereg)
 
-Written 2027-01-01, before any model answered. Claude's bets are in; Mark's row is filled in before any scored answer is read.
+Written 2027-01-01, before any model answered. Claude's bets are in; Mark's row was filled in at 17:26, before the trial run or anything else had answered.
 
 **Question.** `project-89/llama.cpp-fold` (MIT, commit `be5e02ed`) keeps a long chat's memory small by averaging old
 entries into piles. Its author publishes that exact details do not survive the plain version (0 of 3 passphrases) and do
@@ -48,7 +48,7 @@ every chat gets its own fresh server. The full run refuses to start until this h
 
 | | made up | brought back | repetition worse |
 |---|---|---|---|
-| Mark | | | |
+| Mark | 22 | 26 | yes |
 | Claude | 24 | 34 | no |
 
 "Repetition worse" is yes if F keeps at least 8 fewer rules with `rulerep` than with `rule` and an exact McNemar test gives
