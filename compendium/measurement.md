@@ -154,6 +154,6 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
 
 ## KV cache formats
 - **Keys or values first, at equal KV bytes: two opposite results, so quote both or neither.** Qwen3.8-27B with a 136-token cache: the extra bits are worth more on V (V-rich 38 % lower
-  decision danger; all four metrics agree). Qwen3.5-9B at 16K-32K tokens: worth more on K (V-rich 48 % worse, 9 of 9 chunks). Length and model changed together, so neither is shown to
-  be the cause. Compare only mirrored pairs at equal bytes; a table where K always has the better format cannot answer it.
+  decision danger; all four metrics agree). Qwen3.5-9B at 16K-32K tokens: worth more on K (V-rich 48 % worse, 9 of 9 chunks). Length, model, card, build and tool
+  all changed together, so none is shown to be the cause (test with one model at four lengths: `data/receipts/kv-swap/`). Compare only mirrored pairs at equal bytes; a table where K always has the better format cannot answer it.
   (measured 2026-08-18 and 2026-09-23; `data/receipts/kv-fidelity/RESULT_U5F_ALLOCATION.md`, `data/receipts/kv-depth/RESULT_KV_DEPTH_MATCHED_ALLOCATION.md`)
