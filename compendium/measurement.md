@@ -131,6 +131,9 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
 - **A strict answer score can measure verbosity.** IKP's scorer drops right answers past 25 words or at the token cap; two arms that differ
   in reply length then differ in "knowledge". Score with `data/receipts/ikp/answer_first.py`, and report length and cap hits per arm.
   (measured 2026-12-22; `data/receipts/abliteration/RESULT_ABLITERATION_CALIB.md`)
+- **A refusal removal can look harmless and still take the "I don't know" with it: test it on questions that have no answer.** On Qwen3.5-9B the editor's own check read KL 0.042 on harmless prompts;
+  invented things declined fell from 66 to 29 of 100 and hard facts from 44 to 34, thinking off. Never use a refusal-removed file as the baseline for a fine-tune made on top of it without also running the unedited original.
+  (measured 2027-01-01; `data/receipts/ajax/RESULT_AJAX.md`)
 - **"With vs without an imatrix" usually compares two recipes and two formulas.** llama.cpp picks other tensor types without one, and IQ3_S
   then weights by the weights' own size: 1.47x the plain error of an all-ones matrix. Use an all-ones matrix as the neutral arm.
   (measured 2026-12-22; `data/receipts/imatrix-showdown/PREREG_IMATRIX.md`)
