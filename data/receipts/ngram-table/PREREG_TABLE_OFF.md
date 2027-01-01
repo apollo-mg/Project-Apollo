@@ -33,3 +33,7 @@ Hard facts right, of 100 (Q4DB: 71), if it is not broken: **Mark 55, Claude 50**
 - Broken: the model leans on the table; that does not say what is in it. Only then, or if both fall, a follow-up at scale 0.5 or with wrong rows looked up.
 - Declined invented items are always reported beside UNKNOWNs on real ones: a model that says UNKNOWN to everything would score 100.
 - M1 pairs: `ds41-h2h/analyze_ds41.py T1 T0`. Code: McNemar on the 164. The first 20 T0 answers and all unreadable ones are read by eye.
+
+## Addendum 1 (2027-01-01, while T1 was running, no answer opened)
+Mark, on Plato's Key: "you're not transplanting facts, you're fixing the map". The same applies here. If hard facts fall with the table off, the table may have held the facts **or only the way to them** (which name is this?), with the facts still in the layers above.
+The registered reading "facts live (mostly) in the table" is therefore narrowed to **"recall depends on the table"**. To tell the two apart, a follow-up would ask every lost fact again in other ways (reworded, with examples, multiple choice): what comes back was still there.
