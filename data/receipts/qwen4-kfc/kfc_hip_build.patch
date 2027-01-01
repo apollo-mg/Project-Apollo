@@ -1,0 +1,36 @@
+diff --git a/ggml/src/ggml-cuda/exl3.cu b/ggml/src/ggml-cuda/exl3.cu
+index 6f83126..b20428a 100644
+--- a/ggml/src/ggml-cuda/exl3.cu
++++ b/ggml/src/ggml-cuda/exl3.cu
+@@ -683,7 +683,6 @@ void exl3_int8_geometry_hb(int k2, int nacc, int m, int k, int colblocks, int pa
+     smem   = size_t(nrows) * 16 * (size_t(nacc) * 4 + size_t(m) * 2) + exl3_int8::stage_bytes_hb(k2);
+ }
+ 
+-#if !defined(GGML_USE_HIP)
+ static int exl3_narrow128_target_mult(int nsm, int k2) {
+     static const int env_mult = [] {
+         const char * e = getenv("GGML_EXL3_128_TARGET");
+@@ -696,6 +695,7 @@ static int exl3_narrow128_target_mult(int nsm, int k2) {
+     return (nsm >= 128 && k2 >= 10) ? 4 : 6;
+ }
+ 
++#if !defined(GGML_USE_HIP)
+ template <int K2>
+ static bool exl3_narrow128_m1_launch(
+         ggml_backend_cuda_context & ctx, const uint8_t * B, const float * x,
+@@ -4056,6 +4056,7 @@ bool ggml_cuda_exl3_moe_fused_relu_sqr(ggml_backend_cuda_context & ctx, const gg
+     a.rms_sq          = rms_sq_ptr;
+     a.rms_cnt         = rms_cnt_ptr;
+ 
++#if !defined(GGML_USE_HIP)
+     static bool carveout_set[GGML_CUDA_MAX_DEVICES] = {};
+     if (!carveout_set[ctx.device]) {
+         carveout_set[ctx.device] = true;
+@@ -4064,6 +4065,7 @@ bool ggml_cuda_exl3_moe_fused_relu_sqr(ggml_backend_cuda_context & ctx, const gg
+         cudaFuncSetAttribute(exl3_moe_fused::moe_mix_down_r_kernel<4, 4, true>,
+             cudaFuncAttributePreferredSharedMemoryCarveout, 100);
+     }
++#endif
+ 
+     cudaStream_t stream = ctx.stream();
+     exl3_moe_fused::moe_mix_up_relu_sqr_kernel<4, 8><<<dim3(pairs, nb1, 1), 128, 0, stream>>>(a);
