@@ -54,6 +54,9 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
   the 4-bit's 77 (nine earlier thinking runs: 73 to 79), 1.60x the tokens in all; off: 93 and 65 against 98 and 71. On P100s 43 tok/s against 51; on one RX 9070 XT it fits whole and writes 58 to 71 (Strata Compact: 73 to 88). The built-in MTP head (`--spec-type draft-mtp --spec-draft-n-max 3`) takes it
   from 70 to 99 on chat, 129 on code, 160 on JSON, 75 on stories; use depth 2 for prose; it beat dflash everywhere. Set the depth at server start: sent per request it is silently ignored. Take it only where 13 GB is all there is.
   (measured 2026-12-30; `data/receipts/ud35/RESULT_UD35.md`)
+- **Agnes 3.1 Flash is this model underneath and knows no more; keep its thinking off.** Q4_K_M: invented declined 95 of 100 with thinking off, 71 with it on (original 98 and 100), hard facts 73 and 78 (71 and 77).
+  Its template adds a system text with "If unsure, say you are not certain" to every chat, so the 95 may be the sentence's doing. Needs about 14 GB on each of two P100s in Q4_K_M, 41 tok/s.
+  (measured 2027-01-01; `data/receipts/agnes/RESULT_AGNES.md`)
 - **The safety-trained version (inclusionAI Agent-Venus-35BA3B) invents far more, thinking on or off.** Q4_K_M: invented declined 63 of 100 against 98 with thinking off, 80 against 100
   with thinking on; hard facts 69 in both modes (original 71 and 77). It mostly answers without a run-up sentence. Do not take it where a made-up answer hurts, whatever its safety score says.
   (measured 2026-12-31; `data/receipts/agent-venus/RESULT_AGENT_VENUS.md`)
