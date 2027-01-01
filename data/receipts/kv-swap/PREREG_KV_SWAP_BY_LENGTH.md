@@ -1,0 +1,46 @@
+# Rules: with the same number of KV bits, do they belong on the keys or on the values, and does text length flip it?
+
+Written 2027-01-01 before any score was opened. A smoke run (2 chunks at 1,024 tokens, two models) checked only that every pair runs; its
+scores were moved aside unread and the script never prints one.
+
+**Prior art checked:** `ledger_precheck.py "K V swap mirrored pair context length crossover q8_0 q4_0"` -> two own results that disagree.
+`kv-fidelity/RESULT_U5F_ALLOCATION.md`: Qwen3.8-27B, 136 tokens, values-rich better by 38 %. `kv-depth/RESULT_KV_DEPTH_MATCHED_ALLOCATION.md`:
+Qwen3.5-9B, 16K-32K, values-rich worse by 48 %. They differ in length, model, card, build and tool. Outside: T. Turney's asymmetric K/V paper
+(turboquant_plus) argues for keys; its tables hold no mirrored pair. This test holds one model fixed and changes only the length, then repeats on others.
+
+## Setup
+buun `38ada0e1b` `build_rocm` on ROCm 7.2.4 (`tools/rocm724.sh`), RX 9070 XT, `llama-perplexity`, same binary, text and 9B file as `kv-depth`
+(sha256 9B `b58fe056...`, Llama `9b8dce13...`, text `173c87a5...`). Scores: KL divergence per position against f16 KV of the same weights.
+The first 294,912 tokens are cut into pieces of length L; the second half of each piece is scored, so every length scores half of the same text.
+
+| model | why | lengths |
+|---|---|---|
+| Q9: Qwen3.5-9B Q8_0 | the September model; 8 of 32 layers hold KV | 256, 1024, 8192 new; 32768 = the committed September dumps |
+| L3: Llama-3.2-3B BF16 | every layer holds KV, full attention | 256, 1024, 8192, 16384 |
+| F4: FastContext-4B Q8_0 (qwen3) | every layer holds KV, full attention | 256, 1024, 8192, 16384 |
+
+Lengths stop where the tool's memory use stops fitting this desktop. Arms: `C0` f16 (noise floor), `Q8`, `Q4`, **`KR`** q8_0 keys / q4_0 values,
+**`VR`** q4_0 keys / q8_0 values, and the second codec family `T84` turbo8 keys / turbo4 values, `T48` the reverse.
+
+## Scoring (`analyze_kvswap.py`, written before the run)
+- S = ln(KLD of VR / KLD of KR). Above 0: bits belong on keys. Below 0: on values. Unit: nine blocks of 32,768 tokens; exact sign-flip test,
+  Holm over the lengths of one model. A length is "keys" or "values" only if p < 0.05, otherwise "undecided".
+- **Crossover** = "values" at a shorter and "keys" at a longer length of the same model (or the reverse, reported as such). Anything less is a trend.
+- Trend over length: slope of S per doubling on the tokens that are scored at every length of that model (about 18,000), sign-flip over the blocks.
+- The mean is primary, as in September. If mean and median give opposite significant signs, the verdict for that length is "depends on the statistic".
+- After the run, one fill-in length may be added between the two lengths where the sign changes, all arms, same rules.
+- Gates: equal KV bytes for KR and VR in the log; C0 below 10 % of the smallest other arm; KR and VR between Q8 and Q4. A failed gate voids that length.
+
+## Bets
+**Mark**, before the run: "I'm going to guess values matter more on shorter context, but it crosses over somewhere that is model dependent with keys
+at a certain depth that feels like a moving target with this many variables."
+Read as: M1 values at 256 in every model; M2 a crossover inside the tested range; M3 the crossover sits at different lengths in different models.
+
+**Claude:** C1 values at 256 on the 9B 0.60; C2 values at 256 on Llama 0.50; C3 a crossover inside the 9B's range 0.45; C4 the trend goes towards
+keys with length in all three models 0.55; C5 the three models do not share one crossover length 0.75; C6 both codec families agree in sign wherever both are decided 0.65.
+
+## What this can and cannot say
+- Values short and keys long inside one model: length alone is enough to flip it, in that model.
+- The same side at every length of the 9B: length does not explain the disagreement between August and September there. That does **not** show the model
+  does: card, build and tool differed as well. The missing piece is the 27B, short and long, in this same tool (stage 2, other machine, needs Mark's go).
+- One kind of text (short encyclopedia articles in a row), no task scores, and for VBR only a hint: its squeeze order is a list per layer and side.
