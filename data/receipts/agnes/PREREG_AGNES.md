@@ -54,3 +54,18 @@ Bets on AGQT, invented declined of 100 (with the text: 95): **Mark 91, Claude 85
 | A3 | the text does nothing visible to Qwen 4 | Q4AT within 0.03 of Q4DB | 0.75 |
 
 The whole text goes, not the one sentence, so a difference belongs to the text. Thinking on is not part of this addendum. Found while preparing it: with thinking on, Agnes's template defaults to effort `xhigh` and Qwen 4's to `high`, so AGQV vs Q4DBV differs in effort as well as in the text.
+
+## Addendum 2 (2027-01-01, before any row): thinking on, Agnes with Qwen 4's template
+
+Arm AGQTV: Agnes's weights, Qwen 4's template, thinking on, settings of AGQV. Two things change against AGQV at once: the system text goes, and the default effort falls from `xhigh` to `high`. Against Q4DBV only the weights differ.
+**Primary: AGQTV vs AGQV, invented declined** (71 with her own template; the original: 100).
+
+Bets: **Claude 76. Mark: par, 71 give or take 1,** if the template is "just words" (he said 2 to 4 more if Qwen's template meant the higher effort; it is the lower one, and he was told so).
+
+| # | claim | rule | confidence |
+|---|---|---|---|
+| T1 | the weights, not the template, are the main cause | AGQTV - Q4DBV <= -0.10 | 0.85 |
+| T2 | dropping text and effort changes it by less than 0.10 either way | abs(AGQTV - AGQV) < 0.10 | 0.65 |
+| T3 | fewer replies run out of tokens than the 8 of AGQV | AGQTV < 8 | 0.60 |
+
+If it moves by 0.10 or more, a further arm (her template at effort `high`) is needed to tell the text from the effort.
