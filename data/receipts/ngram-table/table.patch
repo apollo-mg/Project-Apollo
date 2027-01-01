@@ -1,0 +1,17 @@
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -2713,5 +2713,14 @@
+     conv_out = ggml_reshape_3d(ctx0, conv_out, n_embd, hc, n_tokens);
+     cb(conv_out, "ple_conv_out", il);
+ 
++    // EXPERIMENT ONLY: QWEN4_TABLE_SCALE multiplies what the n-gram table adds (0 = table off). Unset = unchanged graph.
++    static const char * table_scale = [] {
++        const char * e = std::getenv("QWEN4_TABLE_SCALE");
++        if (e) { fprintf(stderr, "EXPERIMENT: n-gram table output scaled by %f\n", std::atof(e)); }
++        return e;
++    }();
++    if (table_scale) {
++        return ggml_add(ctx0, hidden, ggml_scale(ctx0, ggml_add(ctx0, gated, conv_out), (float) std::atof(table_scale)));
++    }
+     return ggml_add(ctx0, hidden, ggml_add(ctx0, gated, conv_out));
+ }
