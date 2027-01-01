@@ -15,6 +15,10 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
   (measured 2026-12-05/06; `data/receipts/strata-qwen4/RESULT_STRATA_QWEN4.md`,
   `data/receipts/strata-qwen4/RESULT_STRATA_QWEN4_BALANCED.md`)
 
+- **Recall hangs on the n-gram table's right entries; simple speech does not.** Wrong rows: 14 of 100 hard facts (71 with the table), easy 21 of 40
+  (34). One average push: 6 and 9, UNKNOWN to 80 hard ones, often claiming real things don't exist. No push at all: broken. Keep the table's file
+  intact and never switch it off to save memory. (measured 2027-01-01; `data/receipts/ngram-table/RESULT_TABLE_OFF.md`)
+
 ## Serving
 
 - **On .73's two P100s, buun `1c4829360` with `-sm tensor` is the fastest correct setup measured:** 48.5 tok/s median decode on

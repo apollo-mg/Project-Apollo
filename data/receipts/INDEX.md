@@ -451,6 +451,7 @@ someone find it, and the claim in a form that is checkable.
 
 | finding | receipt | date |
 |---|---|---|
+| **Qwen 4's n-gram lookup table: feed it the wrong rows, or one average push, and it still speaks fluently but loses most of its facts.** Wrong rows: hard 71 -> 14 of 100, easy 34 -> 21 of 40; average push: 6 and 9. It declines most of what it lost (average push: 58 of 65 lost hard facts), but about 37 of its 100 declines on real questions claim the thing does not exist, and when it answers it is usually wrong (15 of 43; 105 of 139 with the real table). No push at all breaks it (194 of 240 unfinished, code 150 -> 24 of 164), so **never ablate by zero here**. Does not separate "facts are in the table" from "the table is the way to them". Average of random table rows: 13-15 % of a row; average push on real text: 74 %. | `ngram-table/RESULT_TABLE_OFF.md` | 01-01 |
 | REAP-320 Q2 is a **pure byte-copy prune** of the local UD-Q2_K_XL: 576/576 sampled experts identical, 48/48 routers exact row-subsets | `reap-flashnext/NOTE_REAP320_Q2_PARENT_VERIFIED.md` | 09-23 |
 | **.194 RAM upgrade (4 -> 8 channels) doubled host bandwidth (+77 % triad), prefill followed, DECODE barely moved** (Flash-Next full-spill rung 48: 8.36 tok/s) | `qwen4exp/RESULT_DIMM_AFTER.md` | 09-19 |
 | DIMM pre-upgrade baseline (4 channels, 1189 MHz/250 W) -- the frozen anchor for the after-run | `qwen4exp/RESULT_DIMM_BEFORE.md` | 09-15 |
