@@ -1,0 +1,76 @@
+--- /home/mark/q4eng/buun-e851c8a/src/models/qwen4exp.cpp	2026-12-28 20:47:41.237443398 -0500
++++ /home/mark/q4eng/table-gentle/qwen4exp.cpp	2027-01-01 16:14:36.206935246 -0500
+@@ -21,6 +21,20 @@
+ #include <fcntl.h>
+ #include <sys/mman.h>
+ #include <unistd.h>
++
++#include <cmath>
++#include <cstdio>
++#include <cstdlib>
++// EXPERIMENT ONLY: QWEN4_TABLE_SHIFT=n moves every lookup n rows on, so each n-gram always gets the same wrong, real row. Unset = 0.
++static uint64_t tg_shift() {
++    static const uint64_t n = [] {
++        const char * e = std::getenv("QWEN4_TABLE_SHIFT");
++        const uint64_t x = e ? std::strtoull(e, nullptr, 10) : 0;
++        if (e) { fprintf(stderr, "EXPERIMENT: table rows shifted by %llu\n", (unsigned long long) x); }
++        return x;
++    }();
++    return n;
++}
+ #endif
+ 
+ // Malformed model metadata must fail as a recoverable load error, not abort the process.
+@@ -557,7 +571,7 @@
+             for (int64_t g = 0; g < per_gram; ++g) {
+                 const int64_t h_i = base + g;
+                 idx[(size_t) (i * n_heads + h_i)] =
+-                    (int32_t) (mixed % hparams.ple_head_vocab_sizes[h_i] + hparams.ple_head_offsets[h_i]);
++                    (int32_t) ((mixed + tg_shift()) % hparams.ple_head_vocab_sizes[h_i] + hparams.ple_head_offsets[h_i]);
+             }
+         }
+     }
+@@ -2493,7 +2507,7 @@
+             for (int64_t g = 0; g < per_gram; ++g) {
+                 const int64_t h_i = base + g;
+                 idx[i * n_heads + h_i] =
+-                    (int32_t) (mixed % hparams.ple_head_vocab_sizes[h_i] + hparams.ple_head_offsets[h_i]);
++                    (int32_t) ((mixed + tg_shift()) % hparams.ple_head_vocab_sizes[h_i] + hparams.ple_head_offsets[h_i]);
+             }
+         }
+     }
+@@ -2713,5 +2727,33 @@
+     conv_out = ggml_reshape_3d(ctx0, conv_out, n_embd, hc, n_tokens);
+     cb(conv_out, "ple_conv_out", il);
+ 
+-    return ggml_add(ctx0, hidden, ggml_add(ctx0, gated, conv_out));
++    // EXPERIMENT ONLY. QWEN4_TABLE_FIXED=<file of n_embd*hc floats>: every token gets that same push, times QWEN4_TABLE_GAIN. Unset = the real push.
++    ggml_tensor * contrib = ggml_add(ctx0, gated, conv_out);
++    cb(contrib, "ple_contrib", il);
++    static const std::vector<float> tg_fixed = [&] {
++        std::vector<float> v;
++        if (const char * f = std::getenv("QWEN4_TABLE_FIXED")) {
++            v.resize((size_t) hc_dim);
++            FILE * fp = fopen(f, "rb");
++            GGML_ASSERT(fp && fread(v.data(), sizeof(float), v.size(), fp) == v.size());
++            fclose(fp);
++            const float g = std::getenv("QWEN4_TABLE_GAIN") ? (float) std::atof(std::getenv("QWEN4_TABLE_GAIN")) : 1.0f;
++            double n2 = 0; for (float & x : v) { x *= g; n2 += (double) x * x; }
++            fprintf(stderr, "EXPERIMENT: fixed table push, gain %.3f, length %.3f\n", g, std::sqrt(n2));
++        }
++        return v;
++    }();
++    if (!tg_fixed.empty()) {
++        struct tg_input : public llm_graph_input_i {
++            ggml_tensor * t = nullptr; const std::vector<float> * v = nullptr;
++            void set_input(const llama_ubatch *) override { ggml_backend_tensor_set(t, v->data(), 0, v->size()*sizeof(float)); }
++            bool can_reuse(const llm_graph_params &) override { return true; }
++        };
++        auto in = std::make_unique<tg_input>();
++        in->v = &tg_fixed; in->t = ggml_new_tensor_3d(ctx0, GGML_TYPE_F32, n_embd, hc, 1); ggml_set_input(in->t);
++        ggml_tensor * ft = in->t; res->add_input(std::move(in));
++        // keep the real branch in the graph (its state is still written), add nothing of it
++        return ggml_add(ctx0, ggml_add(ctx0, hidden, ggml_scale(ctx0, contrib, 0.0f)), ft);
++    }
++    return ggml_add(ctx0, hidden, contrib);
+ }
