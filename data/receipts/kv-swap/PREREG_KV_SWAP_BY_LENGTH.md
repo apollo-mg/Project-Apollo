@@ -65,3 +65,9 @@ a coinflip to me"); his M1 to M3 stand for the three models above.
 The plan was to open scores once the whole desktop run was in. The 9B's scores were opened at 16:41, after its last
 length had finished and while the Llama, FastContext and Qwen2.5 runs were still to come. All bets were written down
 before that (this file and addendum 1). No arm, length, statistic or rule was changed afterwards.
+
+## Addendum 2 (2027-01-01 17:35, no S27 score opened): S27 at 8,192 runs in smaller batches
+
+At batch 512 the 27B ran out of graphics memory on .73 as soon as a piece reached its scored half, so that block has no data.
+It is repeated after the 256 block with the largest batch of 256, 128 or 64 at which one piece runs (`run_s27_long.sh`). The batch is
+the same for the reference and all arms, so pairs stay comparable; the two lengths of S27 then differ in batch size too, as they already did.
