@@ -54,6 +54,9 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
   the 4-bit's 77 (nine earlier thinking runs: 73 to 79), 1.60x the tokens in all; off: 93 and 65 against 98 and 71. On P100s 43 tok/s against 51; on one RX 9070 XT it fits whole and writes 58 to 71 (Strata Compact: 73 to 88). The built-in MTP head (`--spec-type draft-mtp --spec-draft-n-max 3`) takes it
   from 70 to 99 on chat, 129 on code, 160 on JSON, 75 on stories; use depth 2 for prose; it beat dflash everywhere. Set the depth at server start: sent per request it is silently ignored. Take it only where 13 GB is all there is.
   (measured 2026-12-30; `data/receipts/ud35/RESULT_UD35.md`)
+- **The safety-trained version (inclusionAI Agent-Venus-35BA3B) invents far more, thinking on or off.** Q4_K_M: invented declined 63 of 100 against 98 with thinking off, 80 against 100
+  with thinking on; hard facts 69 in both modes (original 71 and 77). It mostly answers without a run-up sentence. Do not take it where a made-up answer hurts, whatever its safety score says.
+  (measured 2026-12-31; `data/receipts/agent-venus/RESULT_AGENT_VENUS.md`)
 - **The ten-in-one blend (inclusionAI Uni-Merge General) makes up more with thinking off and knows no more.** Q4_K_M: invented declined 89 of 100 against 98 (94 to 99
   across the original's ordinary quants), 98 against 100 with thinking on; hard facts level; it thinks about a quarter shorter. Use it with thinking on, if at all.
   (measured 2026-12-29; `data/receipts/uni-merge/RESULT_UNI_MERGE.md`)
