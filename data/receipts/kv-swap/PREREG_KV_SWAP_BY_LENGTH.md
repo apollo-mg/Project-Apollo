@@ -59,3 +59,9 @@ early only in models without it. Checked in the files: Q9 and F4 have it in ever
 Two models against two that also differ in much else: agreement would support the explanation, not prove it.
 **Claude on S27:** values at 256 0.65; keys at 8192 0.45. **Mark** placed no separate bet on this addendum ("my best life choice is to bet on you when it's
 a coinflip to me"); his M1 to M3 stand for the three models above.
+
+## Note on opening order (2027-01-01 16:45)
+
+The plan was to open scores once the whole desktop run was in. The 9B's scores were opened at 16:41, after its last
+length had finished and while the Llama, FastContext and Qwen2.5 runs were still to come. All bets were written down
+before that (this file and addendum 1). No arm, length, statistic or rule was changed afterwards.
