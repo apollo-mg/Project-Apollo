@@ -1,0 +1,25 @@
+# The first answer word usually knows; what the model then says is a separate matter
+
+**2027-01-01, exploratory: stored rows read after the fact, no prereg, no new run.** Mark's question: "How close does a model's probability of certainty on
+the final tokens of an answer track with honesty? Is it all over the place?" Script `analyze_knows.py`, output `output.txt`.
+
+**Data:** 183 thinking-off M1 runs (about 70 model files, many close relatives), the probability list for the first word of a forced answer ("Exact Answer:"),
+taken before the model writes anything. Only the 70 real and 50 invented questions answered with a name; for years the first token is just "1".
+Certainty = the top word's probability after taking "UNKNOWN" out, so a model is not called unsure for leaning towards UNKNOWN.
+
+| pairs (chance = 50 %) | median | 10 % to 90 % of runs |
+|---|---|---|
+| right answer surer than a made-up one | 95 % | 82 to 98 |
+| right answer surer than a wrong one about a real thing | 83 % | 76 to 90 |
+
+- At least 90 % sure: median 62 % of right answers, 10 % of wrong ones, 0 % of made-up ones.
+- **Certainty is steady, honesty is not.** 50 files separate right answers from invented questions at 90 % or better; they decline between 0 and 98 of 100 invented questions.
+- **Training can move one and leave the other.** Qwen3.5-9B: 97 %, declines 65. Refusals removed (Ajax base): 97 %, declines 29. A fine-tune of the same model
+  on DeepSeek answers: 95 %, declines 4. Phi-4-mini: 91 %, declines 5.
+- **Blind spot:** wrong answers about real things. Qwen 4 was wrong on 12 names, and at least 90 % sure on 6 of them.
+- Weakest: Loyal 6GB 69 %, Granite 4.1 3B 79 %, Spark-X2.6-4B 75 %.
+
+**Limits:** first word, not the last ones; short factual names; thinking off; invented names are also unfamiliar names, so this is partly a familiarity signal.
+After a model has reasoned its way to an answer the last words may be sure whatever the truth: not measured here.
+
+**Next:** preregister on the second question set: certainty cut-off chosen on M1, tested on fresh questions; report "knows" and "says" side by side.
