@@ -18,6 +18,8 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
 - **Recall hangs on the n-gram table's right entries; simple speech does not.** Wrong rows: 14 of 100 hard facts (71 with the table), easy 21 of 40
   (34). One average push: 6 and 9, UNKNOWN to 80 hard ones, often claiming real things don't exist. No push at all: broken. Keep the table's file
   intact and never switch it off to save memory. (measured 2027-01-01; `data/receipts/ngram-table/RESULT_TABLE_OFF.md`)
+- **Coding hardly needs the right entries.** HumanEval+ raw: 150 of 164 with the table, 145 with wrong rows, 135 with one average push, 24 with no push. Whether the lost facts are gone or only
+  unreachable is open: those arms also fail A/B/C/D questions on facts they can still say, so do not test them that way. (measured 2027-01-01; `data/receipts/ngram-table/choices/RESULT_CHOICES.md`)
 
 ## Serving
 
