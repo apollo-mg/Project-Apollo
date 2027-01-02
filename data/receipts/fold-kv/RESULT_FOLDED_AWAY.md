@@ -20,9 +20,10 @@ RX 9070 XT, temperature 0, thinking off. 40 made-up details and 40 rules, each g
 - **Rules vanish silently.** "When I ask you a question later, start your answer with the word X": 40 of 40 with the whole memory, 0 of 40 folded, 0 of 40 with originals kept. No answer hints that something is missing.
   This program does not protect the start of a chat, so a system prompt would presumably fold the same way (not tested).
 - **Keeping the originals brings back 23 of 40, unevenly:** favorites 8 of 8, names 7, places 6, codes 2, days with a time 0. Right or "not available", never wrong here.
-- **The same sentence that helps F ruins U: 23 falls to 1.** The program searches with the last 32 tokens of the prompt and brings back at most three places (read in its source), so the added words may pull the search away;
-  or the model takes the offered way out. Not separated here.
+- **The same sentence that helps F ruins U: 23 falls to 1.** The memory is there and the answer ends too early, see the last section.
 - 6 of 40 folded answers repeat words ("any or any or any"), three of them until the limit. None with the whole memory.
+
+- **16 of U's 23 right answers begin by denying it** ("there is no mention of your sister's dog's name. The only dog mentioned in the text is **Bramble**, who belongs to your sister"). They count as right, because every part of the detail is there.
 
 ## Bets
 | | Mark | Claude | result |
@@ -38,3 +39,21 @@ all 40 answers identical, letter for letter. The documented defaults were not te
 ## Limits
 One model, one length, one window (256 exact tokens), short answers, one run. 8 of this model's 48 layers are folded; the other 40 only ever see the last 1,024 tokens. This is the public program as it was on
 2026-12-28, not what its author may have since. The README's own test (one passphrase, found with originals kept, lost without) agrees in direction.
+
+## Afterwards: it remembers after it has said "I don't remember" (exploratory, 2027-01-02, `diag/`)
+Eight details that U had given back in the main run, asked again with the program's own search log switched on.
+
+| ending of the question | given back, of 8 |
+|---|---|
+| the plain question | 8 |
+| + "Please keep your answer short today." | 5 |
+| "If you don't remember, just say so." before the question | 2 |
+| the same sentence after the question | 0 |
+| **the same, but the model may not end its answer before 60 tokens** | **8** |
+
+- **All eight say "I don't remember." first and then give the right detail,** for example "I don't remember. You mentioned that you put it inside the piano bench."
+- In all 16 chats with the sentence, a search made while the answer was being written hit the first 45 positions, where the detail was told. So the search works; the opening words are chosen before the recovered
+  memory shows, and a three-word answer is over by then.
+- The plain folded version cannot do this: 0 of 40, also in answers of 120 tokens.
+- **For a program like this one:** look things up before the first word, or do not trust a short "I don't remember". Not tested: a cure, other models, more than these eight details, which were picked because U had found them.
+- A first try with `ignore_eos` did not stop the model from ending and is kept in `diag/failed_first/` with the run that lost its rows.
