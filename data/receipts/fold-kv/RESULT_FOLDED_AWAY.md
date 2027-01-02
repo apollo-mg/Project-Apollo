@@ -62,3 +62,16 @@ Eight details that U had given back in the main run, asked again with the progra
 - **In use:** do not trust a short "I don't remember" from a memory like this. Not tested: other models, more than these eight details, which were picked because U had found them.
 - Correction, 2027-01-02: an earlier version of this section advised looking things up before the first word. The test above does not support that as a cure.
 - A first try with `ignore_eos` did not stop the model from ending and is kept in `diag/failed_first/` with the run that lost its rows.
+
+## The question read twice, all 40 (addendum 1, 2027-01-02, `diag/rows5.jsonl`)
+Originals kept, same settings as U. Each chat is sent once for one token, which triggers the look-up, then again with the cache kept and "So, " before the question, so only the last message (16 to 32 tokens) is read anew with the recovered rows in place.
+
+| given back, of 40 | read once (main run) | read twice | bets Mark / Claude |
+|---|---|---|---|
+| the plain question | 23 | **40** | 32 / 34 |
+| + "If you don't remember, just say so." | 1 | **38** | 28 / 31 |
+
+- Nothing that came back before was lost (17 won, 0 lost, p = 1.5e-05; 37 won, 0 lost, p = 1.5e-11). On the 32 details not tried beforehand: 32 and 31.
+- The two misses are one "I don't remember." and one denial that does recall being told. Three right answers still open with a denial.
+- Limits: one model, one file, chats of 4,000 to 6,000 tokens, one detail per question, and questions worded much like the sentence that told the detail. "So, " is a small change of wording; sent cold it did nothing on eight details.
+- Controls (folded without originals, never told, the rule from the first message) are in addendum 2 and were running when this was written.
