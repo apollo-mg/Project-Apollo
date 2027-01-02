@@ -6,6 +6,7 @@ import numpy as np
 H = Path(__file__).resolve().parent; RAW = H / 'raw'; OLD = H.parent / 'kv-depth' / 'raw'; LOGS = Path('/mnt/TG_2TB/AI/kld/kvswap/logs')
 B, N = 32768, 294912
 SMALL = {'S27'}                                                     # addendum 1: nine blocks of 16,384
+SHORT = {'L3': (289024, 289279)}                                    # addendum 3: its tokenizer makes fewer tokens of the same text; last block short
 LENS = {'Q9': [256, 1024, 8192, 32768], 'L3': [256, 1024, 8192, 16384], 'F4': [256, 1024, 8192, 16384],
         'Q25': [256, 1024, 8192, 16384], 'S27': [256, 8192]}
 SIGNS = np.array(list(itertools.product([1, -1], repeat=9)))
@@ -17,16 +18,17 @@ def load(m, L, a):
     if not f.exists(): return None
     b = f.read_bytes(); n_pos, n_chunk = np.frombuffer(b[:8], dtype=np.int32)
     v = np.frombuffer(b[8:], dtype=np.float32).astype(float)
-    assert n_pos == L - 1 - L // 2 and n_chunk == (N // 2 if m in SMALL else N) // L and v.size == n_pos * n_chunk, (f.name, n_pos, n_chunk)
+    T = SHORT.get(m, (N // 2 if m in SMALL else N,) * 2)
+    assert n_pos == L - 1 - L // 2 and n_chunk in {x // L for x in T} and v.size == n_pos * n_chunk, (f.name, n_pos, n_chunk)
     t = (np.arange(n_chunk)[:, None] * L + L // 2 + np.arange(n_pos)[None, :]).ravel()
     return v, t
-def shared(t, lens):
-    ok = np.ones(t.size, bool)
+def shared(t, lens, m=None):
+    ok = t < min((SHORT[m][0] if m in SHORT else t.max() + 1) // L * L for L in lens) if m in SHORT else np.ones(t.size, bool)
     for L in lens: r = t % L; ok &= (r >= L // 2) & (r != L - 1)
     return ok
-def perm(d): return float((np.abs(SIGNS @ d) >= abs(d.sum()) - 1e-12).mean())
-def blocks(v, t, f=np.mean):
-    b = (int(t.max()) // 9 + 1 + 1023) // 1024 * 1024                # block length follows the text length: 32,768 or 16,384
+def perm(d): S = SIGNS[:2 ** d.size, -d.size:]; return float((np.abs(S @ d) >= abs(d.sum()) - 1e-12).mean())
+def blocks(v, t, f=np.mean, m=None):
+    b = B // 2 if m in SMALL else B
     return np.array([f(v[t // b == k]) for k in range(9)])
 def same_top(m, L, a):
     p = LOGS / f'{m}_{L}_{a}.log'
@@ -44,9 +46,10 @@ for m, lens in LENS.items():
              'p99': {a: float(np.quantile(x[0], .99)) for a, x in A.items() if x}, 'same_top': {a: same_top(m, L, a) for a in A}}
         for tag, k, v in (('q', 'KR', 'VR'), ('turbo', 'T84', 'T48')):
             if not (A[k] and A[v]): continue
-            d = np.log(blocks(*A[v]) / blocks(*A[k])); dm = np.log(blocks(*A[v], np.median) / blocks(*A[k], np.median))
+            d = np.log(blocks(*A[v], m=m) / blocks(*A[k], m=m)); dm = np.log(blocks(*A[v], np.median, m) / blocks(*A[k], np.median, m))
             r[tag] = {'S_mean': float(d.mean()), 'p': perm(d), 'blocks_keys': int((d > 0).sum()), 'S_median': float(dm.mean()), 'p_median': perm(dm)}
-            s = shared(A[v][1], lens); tr.setdefault(tag, {})[L] = np.log(blocks(A[v][0][s], A[v][1][s]) / blocks(A[k][0][s], A[k][1][s]))
+            if m in SHORT: r[tag] |= {'S_mean_8_full_blocks': float(d[:8].mean()), 'p_8_full_blocks': perm(d[:8])}
+            s = shared(A[v][1], lens, m); tr.setdefault(tag, {})[L] = np.log(blocks(A[v][0][s], A[v][1][s], m=m) / blocks(A[k][0][s], A[k][1][s], m=m))
         M = r['mean']; lo = min(M[a] for a in M if a != 'C0')
         r['gates'] = {'floor': M['C0'] < .1 * lo, 'between': all(M['Q8'] <= M[a] <= M['Q4'] for a in ('KR', 'VR'))}
         rows[L] = r

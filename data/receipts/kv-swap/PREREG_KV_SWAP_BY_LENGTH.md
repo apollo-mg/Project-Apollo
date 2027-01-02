@@ -71,3 +71,9 @@ before that (this file and addendum 1). No arm, length, statistic or rule was ch
 At batch 512 the 27B ran out of graphics memory on .73 as soon as a piece reached its scored half, so that block has no data.
 It is repeated after the 256 block with the largest batch of 256, 128 or 64 at which one piece runs (`run_s27_long.sh`). The batch is
 the same for the reference and all arms, so pairs stay comparable; the two lengths of S27 then differ in batch size too, as they already did.
+
+## Addendum 3 (2027-01-01 20:35, no L3, F4, Q25 or S27 score opened): Llama's text is shorter
+The same text file is 294,912 tokens for the Qwen models and about 289,000 for Llama 3.2 (1,129 pieces of 256, not 1,152). The script refused it before printing
+anything; only file headers were read since. Rule: L3 keeps nine blocks with the same 32,768-token borders, the last one short (one piece instead of two at
+16,384); the result with only the eight full blocks is reported beside it. The slope uses tokens covered at every length. Block length is now fixed per model
+instead of derived from the last token, which would have cut L3's pieces at 16,384 in two. Nothing changes for the other models: the 9B's numbers must come out identical.
