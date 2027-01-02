@@ -77,3 +77,14 @@ The same text file is 294,912 tokens for the Qwen models and about 289,000 for L
 anything; only file headers were read since. Rule: L3 keeps nine blocks with the same 32,768-token borders, the last one short (one piece instead of two at
 16,384); the result with only the eight full blocks is reported beside it. The slope uses tokens covered at every length. Block length is now fixed per model
 instead of derived from the last token, which would have cut L3's pieces at 16,384 in two. Nothing changes for the other models: the 9B's numbers must come out identical.
+
+## Note and one more prediction (2027-01-01 20:27, L3 and F4 opened; no Q25 score exists yet)
+- **S27 at 256 was seen early, by mistake:** the filter meant to hide S27 in the output hid its heading and not its rows. Its 8,192 block was already running with a
+  fixed script; no arm, length, statistic or rule changes because of it.
+- L3 and F4 are "keys" at every length, with S between +1.6 and +2.8. The 9B is at +0.2 to +0.5, S27 at 256 tokens near 0.
+- **Two explanations formed after seeing that.** *Design:* L3 and F4 keep a KV cache in every layer (28 of 28, 36 of 36), the 9B and S27 in one layer of four (8 of 32,
+  16 of 64), the rest being recurrent. *Size:* the two strong cases are also the two smallest models (3.2 B and 4.0 B against 9.2 B and 27.3 B).
+- **Q25 separates them:** 7.6 B, nearly the 9B's size, with a KV cache in every layer (28 of 28).
+  H1: S (mean, q8_0/q4_0) is at least +1.0 at every length. Design says yes, size says no. Claude: yes, 0.70. Mark: asked, recorded before opening.
+  One model each way would support an explanation, not prove it.
+- Gemini's G1 (no QK norm means more towards keys at 256) already fails whatever Q25 shows: F4 has QK norm and sits above L3, which has none.
