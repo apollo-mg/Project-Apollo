@@ -52,8 +52,10 @@ Eight details that U had given back in the main run, asked again with the progra
 | **the same, but the model may not end its answer before 60 tokens** | **8** |
 
 - **All eight say "I don't remember." first and then give the right detail,** for example "I don't remember. You mentioned that you put it inside the piano bench."
-- In all 16 chats with the sentence, a search made while the answer was being written hit the first 45 positions, where the detail was told. So the search works; the opening words are chosen before the recovered
-  memory shows, and a three-word answer is over by then.
+- In all 16 chats with the sentence, a search made while the answer was being written hit the first 45 positions, where the detail was told. So the search works. In the source the first word is computed before the recovered
+  rows are put back (`llama-context.cpp`: the logits are read inside the batch loop, `fold_unfold_prompt_tail` runs after it).
+- **That alone is not the cause.** With the recovered rows in place and the last token of the prompt read again, all eight still answer "I don't remember." (0 of 8, `look3.py`).
 - The plain folded version cannot do this: 0 of 40, also in answers of 120 tokens.
-- **For a program like this one:** look things up before the first word, or do not trust a short "I don't remember". Not tested: a cure, other models, more than these eight details, which were picked because U had found them.
+- **In use:** do not trust a short "I don't remember" from a memory like this. Not tested: other models, more than these eight details, which were picked because U had found them.
+- Correction, 2027-01-02: an earlier version of this section advised looking things up before the first word. The test above does not support that as a cure.
 - A first try with `ignore_eos` did not stop the model from ending and is kept in `diag/failed_first/` with the run that lost its rows.

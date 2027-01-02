@@ -1,0 +1,641 @@
+ggml_cuda_init: found 1 ROCm devices (Total VRAM: 16304 MiB):
+  Device 0: AMD Radeon RX 9070 XT, gfx1201 (0x1201), VMM: no, Wave Size: 32, VRAM: 16304 MiB
+build_info: b60-be5e02e
+system_info: n_threads = 8 (n_threads_batch = 8) / 16 | ROCm : NO_VMM = 1 | PEER_MAX_BATCH_SIZE = 128 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+init: using 15 threads for HTTP server
+start: binding port with default address family
+main: loading model
+srv    load_model: loading model '/mnt/TG_2TB/AI/Models/gemma4/gemma-4-12b-it-Q4_K_M.gguf'
+common_init_result: fitting params to device memory, for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on
+llama_params_fit_impl: projected to use 8002 MiB of device memory vs. 16028 MiB of free device memory
+llama_params_fit_impl: will leave 8025 >= 1024 MiB of free device memory, no changes needed
+llama_params_fit: successfully fit params to free device memory
+llama_params_fit: fitting params to free memory took 0.62 seconds
+llama_model_load_from_file_impl: using device ROCm0 (AMD Radeon RX 9070 XT) (0000:2d:00.0) - 16028 MiB free
+llama_model_loader: loaded meta data with 58 key-value pairs and 667 tensors from /mnt/TG_2TB/AI/Models/gemma4/gemma-4-12b-it-Q4_K_M.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = gemma4
+llama_model_loader: - kv   1:                               general.type str              = model
+llama_model_loader: - kv   2:                     general.sampling.top_k i32              = 64
+llama_model_loader: - kv   3:                     general.sampling.top_p f32              = 0.950000
+llama_model_loader: - kv   4:                      general.sampling.temp f32              = 1.000000
+llama_model_loader: - kv   5:                               general.name str              = Gemma-4-12B-It
+llama_model_loader: - kv   6:                           general.finetune str              = it
+llama_model_loader: - kv   7:                           general.basename str              = Gemma-4-12B-It
+llama_model_loader: - kv   8:                       general.quantized_by str              = Unsloth
+llama_model_loader: - kv   9:                         general.size_label str              = 12B
+llama_model_loader: - kv  10:                            general.license str              = apache-2.0
+llama_model_loader: - kv  11:                       general.license.link str              = https://ai.google.dev/gemma/docs/gemm...
+llama_model_loader: - kv  12:                           general.repo_url str              = https://huggingface.co/unsloth
+llama_model_loader: - kv  13:                   general.base_model.count u32              = 1
+llama_model_loader: - kv  14:                  general.base_model.0.name str              = Gemma 4 12b It
+llama_model_loader: - kv  15:          general.base_model.0.organization str              = Google
+llama_model_loader: - kv  16:              general.base_model.0.repo_url str              = https://huggingface.co/google/gemma-4...
+llama_model_loader: - kv  17:                               general.tags arr[str,2]       = ["unsloth", "any-to-any"]
+llama_model_loader: - kv  18:                         gemma4.block_count u32              = 48
+llama_model_loader: - kv  19:                      gemma4.context_length u32              = 262144
+llama_model_loader: - kv  20:                    gemma4.embedding_length u32              = 3840
+llama_model_loader: - kv  21:                 gemma4.feed_forward_length u32              = 15360
+llama_model_loader: - kv  22:                gemma4.attention.head_count u32              = 16
+llama_model_loader: - kv  23:             gemma4.attention.head_count_kv arr[i32,48]      = [8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, ...
+llama_model_loader: - kv  24:                      gemma4.rope.freq_base f32              = 1000000.000000
+llama_model_loader: - kv  25:                  gemma4.rope.freq_base_swa f32              = 10000.000000
+llama_model_loader: - kv  26:    gemma4.attention.layer_norm_rms_epsilon f32              = 0.000001
+llama_model_loader: - kv  27:                gemma4.attention.key_length u32              = 512
+llama_model_loader: - kv  28:              gemma4.attention.value_length u32              = 512
+llama_model_loader: - kv  29:             gemma4.final_logit_softcapping f32              = 30.000000
+llama_model_loader: - kv  30:            gemma4.attention.sliding_window u32              = 1024
+llama_model_loader: - kv  31:          gemma4.attention.shared_kv_layers u32              = 0
+llama_model_loader: - kv  32:    gemma4.embedding_length_per_layer_input u32              = 0
+llama_model_loader: - kv  33:    gemma4.attention.sliding_window_pattern arr[bool,48]     = [true, true, true, true, true, false,...
+llama_model_loader: - kv  34:            gemma4.attention.key_length_swa u32              = 256
+llama_model_loader: - kv  35:          gemma4.attention.value_length_swa u32              = 256
+llama_model_loader: - kv  36:                gemma4.rope.dimension_count u32              = 512
+llama_model_loader: - kv  37:            gemma4.rope.dimension_count_swa u32              = 256
+llama_model_loader: - kv  38:             tokenizer.ggml.suppress_tokens arr[i32,2]       = [258883, 258882]
+llama_model_loader: - kv  39:                       tokenizer.ggml.model str              = gemma4
+llama_model_loader: - kv  40:                      tokenizer.ggml.tokens arr[str,262144]  = ["<pad>", "<eos>", "<bos>", "<unk>", ...
+llama_model_loader: - kv  41:                      tokenizer.ggml.scores arr[f32,262144]  = [-1000.000000, -1000.000000, -1000.00...
+llama_model_loader: - kv  42:                  tokenizer.ggml.token_type arr[i32,262144]  = [3, 1, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, ...
+llama_model_loader: - kv  43:                      tokenizer.ggml.merges arr[str,514906]  = ["\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n \n", ...
+llama_model_loader: - kv  44:                tokenizer.ggml.bos_token_id u32              = 2
+llama_model_loader: - kv  45:                tokenizer.ggml.eos_token_id u32              = 106
+llama_model_loader: - kv  46:            tokenizer.ggml.unknown_token_id u32              = 3
+llama_model_loader: - kv  47:            tokenizer.ggml.padding_token_id u32              = 0
+llama_model_loader: - kv  48:               tokenizer.ggml.mask_token_id u32              = 4
+llama_model_loader: - kv  49:            tokenizer.ggml.add_space_prefix bool             = false
+llama_model_loader: - kv  50:               tokenizer.ggml.add_bos_token bool             = true
+llama_model_loader: - kv  51:               general.quantization_version u32              = 2
+llama_model_loader: - kv  52:                          general.file_type u32              = 15
+llama_model_loader: - kv  53:                      quantize.imatrix.file str              = gemma-4-12b-it-GGUF/imatrix_unsloth.gguf
+llama_model_loader: - kv  54:                   quantize.imatrix.dataset str              = unsloth_calibration_gemma-4-12b-it.txt
+llama_model_loader: - kv  55:             quantize.imatrix.entries_count u32              = 328
+llama_model_loader: - kv  56:              quantize.imatrix.chunks_count u32              = 141
+llama_model_loader: - kv  57:                    tokenizer.chat_template str              = {%- macro format_parameters(propertie...
+llama_model_loader: - type  f32:  338 tensors
+llama_model_loader: - type q4_K:  285 tensors
+llama_model_loader: - type q6_K:   44 tensors
+print_info: file format = GGUF V3 (latest)
+print_info: file type   = Q4_K - Medium
+print_info: file size   = 6.62 GiB (4.77 BPW) 
+load: 0 unused tokens
+load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+load: printing all EOG tokens:
+load:   - 50 ('<|tool_response>')
+load:   - 106 ('<turn|>')
+load:   - 212 ('</s>')
+load: special tokens cache size = 24
+load: token to piece cache size = 1.9443 MB
+print_info: arch                  = gemma4
+print_info: vocab_only            = 0
+print_info: no_alloc              = 0
+print_info: n_ctx_train           = 262144
+print_info: n_embd                = 3840
+print_info: n_embd_inp            = 3840
+print_info: n_layer               = 48
+print_info: n_head                = 16
+print_info: n_head_kv             = [8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1, 8, 8, 8, 8, 8, 1]
+print_info: n_rot                 = 512
+print_info: n_swa                 = 1024
+print_info: is_swa_any            = 1
+print_info: n_embd_head_k         = 512
+print_info: n_embd_head_v         = 512
+print_info: n_gqa                 = [2, 2, 2, 2, 2, 16, 2, 2, 2, 2, 2, 16, 2, 2, 2, 2, 2, 16, 2, 2, 2, 2, 2, 16, 2, 2, 2, 2, 2, 16, 2, 2, 2, 2, 2, 16, 2, 2, 2, 2, 2, 16, 2, 2, 2, 2, 2, 16]
+print_info: n_embd_k_gqa          = [2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512]
+print_info: n_embd_v_gqa          = [2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512, 2048, 2048, 2048, 2048, 2048, 512]
+print_info: f_norm_eps            = 0.0e+00
+print_info: f_norm_rms_eps        = 1.0e-06
+print_info: f_clamp_kqv           = 0.0e+00
+print_info: f_max_alibi_bias      = 0.0e+00
+print_info: f_logit_scale         = 0.0e+00
+print_info: f_attn_scale          = 1.0e+00
+print_info: n_ff                  = 15360
+print_info: n_expert              = 0
+print_info: n_expert_used         = 0
+print_info: n_expert_groups       = 0
+print_info: n_group_used          = 0
+print_info: causal attn           = 1
+print_info: pooling type          = -1
+print_info: rope type             = 2
+print_info: rope scaling          = linear
+print_info: freq_base_train       = 1000000.0
+print_info: freq_scale_train      = 1
+print_info: freq_base_swa         = 10000.0
+print_info: freq_scale_swa        = 1
+print_info: n_embd_head_k_swa     = 256
+print_info: n_embd_head_v_swa     = 256
+print_info: n_rot_swa             = 256
+print_info: n_ctx_orig_yarn       = 262144
+print_info: rope_yarn_log_mul     = 0.0000
+print_info: rope_finetuned        = unknown
+print_info: model type            = ?B
+print_info: model params          = 11.91 B
+print_info: general.name          = Gemma-4-12B-It
+print_info: vocab type            = BPE
+print_info: n_vocab               = 262144
+print_info: n_merges              = 514906
+print_info: BOS token             = 2 '<bos>'
+print_info: EOS token             = 106 '<turn|>'
+print_info: UNK token             = 3 '<unk>'
+print_info: PAD token             = 0 '<pad>'
+print_info: MASK token            = 4 '<mask>'
+print_info: LF token              = 107 '
+'
+print_info: EOG token             = 50 '<|tool_response>'
+print_info: EOG token             = 106 '<turn|>'
+print_info: EOG token             = 212 '</s>'
+print_info: max token length      = 93
+load_tensors: loading model tensors, this can take a while... (mmap = true, direct_io = false)
+str: cannot properly format tensor name output with suffix=weight bid=-1 xid=-1
+load_tensors: offloading output layer to GPU
+load_tensors: offloading 47 repeating layers to GPU
+load_tensors: offloaded 49/49 layers to GPU
+load_tensors:   CPU_Mapped model buffer size =   540.00 MiB
+load_tensors:        ROCm0 model buffer size =  6776.91 MiB
+........................................................................................
+common_init_result: added <|tool_response> logit bias = -inf
+common_init_result: added <turn|> logit bias = -inf
+common_init_result: added </s> logit bias = -inf
+llama_context: constructing llama_context
+llama_context: fold-kv: index-triggered UNFOLD enabled (tau = 0.350, span = +/-24)
+llama_context: fold-kv enabled: exact_window = 256, rung = floor
+llama_context: n_seq_max     = 1
+llama_context: n_ctx         = 16384
+llama_context: n_ctx_seq     = 16384
+llama_context: n_batch       = 2048
+llama_context: n_ubatch      = 512
+llama_context: causal_attn   = 1
+llama_context: flash_attn    = auto
+llama_context: kv_unified    = false
+llama_context: freq_base     = 1000000.0
+llama_context: freq_scale    = 1
+llama_context: n_ctx_seq (16384) < n_ctx_train (262144) -- the full capacity of the model will not be utilized
+llama_context:  ROCm_Host  output buffer size =     1.00 MiB
+llama_kv_cache_iswa: creating non-SWA (fold) KV cache, size = 3072 cells (n_ctx = 16384, W = 256, bins_max = 24, unfold_cap = 192, n_batch = 2048)
+llama_kv_cache:      ROCm0 KV buffer size =    48.00 MiB
+llama_kv_cache: size =   48.00 MiB (  3072 cells,   8 layers,  1/1 seqs), K (f16):   24.00 MiB, V (f16):   24.00 MiB
+llama_kv_cache: attn_rot_k = 0
+llama_kv_cache: attn_rot_v = 0
+llama_kv_cache_fold: fold-KV: index-triggered UNFOLD active — retaining evicted exact rows (f16), tau = 0.350, span = +/-24, cap = 192
+llama_kv_cache_fold: fold-KV base cache: exact_window = 256, rung = floor, bins_max = 24 (M2: decode fold LIVE — bins feed attention)
+llama_kv_cache_fold: fold-KV: CLR RR on the base cache: disabled — RR aux inputs null (rr_seed = 42, n_embd_head_k = 256)
+llama_kv_cache_iswa: creating     SWA KV cache, size = 1536 cells
+llama_kv_cache:      ROCm0 KV buffer size =   480.00 MiB
+llama_kv_cache: size =  480.00 MiB (  1536 cells,  40 layers,  1/1 seqs), K (f16):  240.00 MiB, V (f16):  240.00 MiB
+llama_kv_cache: attn_rot_k = 0
+llama_kv_cache: attn_rot_v = 0
+sched_reserve: reserving ...
+sched_reserve: Flash Attention was auto, set to enabled
+sched_reserve: resolving fused Gated Delta Net support:
+sched_reserve: fused Gated Delta Net (autoregressive) enabled
+sched_reserve: fused Gated Delta Net (chunked) enabled
+sched_reserve:      ROCm0 compute buffer size =   697.52 MiB
+sched_reserve:  ROCm_Host compute buffer size =    24.02 MiB
+sched_reserve: graph nodes  = 1972
+sched_reserve: graph splits = 2
+sched_reserve: reserve took 115.20 ms, sched copies = 1
+common_init_from_params: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+srv    load_model: initializing slots, n_slots = 1
+no implementations specified for speculative decoding
+slot   load_model: id  0 | task -1 | speculative decoding context not initialized
+slot   load_model: id  0 | task -1 | new slot, n_ctx = 16384
+srv    load_model: prompt cache is disabled - use `--cache-ram N` to enable it
+srv    load_model: for more info see https://github.com/ggml-org/llama.cpp/pull/16391
+srv          init: init: --clear-idle requires --kv-unified, disabling
+init: chat template, example_format: '<|turn>system
+<|think|>
+You are a helpful assistant<turn|>
+<|turn>user
+Hello<turn|>
+<|turn>model
+Hi there<turn|>
+<|turn>user
+How are you?<turn|>
+<|turn>model
+'
+srv          init: init: chat template, thinking = 1
+main: model loaded
+main: server is listening on http://127.0.0.1:8197
+main: starting the main loop...
+srv  update_slots: all slots are idle
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = -1
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+slot update_slots: id  0 | task 0 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 5680
+slot update_slots: id  0 | task 0 | n_tokens = 0, memory_seq_rm [0, end)
+slot update_slots: id  0 | task 0 | prompt processing progress, n_tokens = 2048, batch.n_tokens = 2048, progress = 0.360563
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 0, compaction after the batch
+fold-kv: RR/rope pipeline check (K = quant(RR(rope(k)))): layer 5, pos 2047, cell 2327: max |host - graph| = 1.221e-04, |host| = 1.3700, |graph| = 1.3700, cos = 1.000000
+fold-kv: RR/rope pipeline check (V = quant(RR(v_normed))): layer 5, pos 2047, cell 2327: max |host - graph| = 0.000e+00, |host| = 22.6277, |graph| = 22.6277, cos = 1.000000
+fold_compact: fold-kv: prefill harvest compacted: tokens = 2048, ring = 256, bins = 3 (folded = 1792, popcount ok:1), rows moved = 2048, live cells = 259
+fold-kv: PROMPT-TAIL score: best 0.4337 (layer 11, row 962 pos 962), 3/3 hits over 32 tail positions | dist mean 0.0935 sd 0.0612 second 0.3409 n 1788 z 5.559 margin 0.0928 ratio 1.272
+slot update_slots: id  0 | task 0 | n_tokens = 2048, memory_seq_rm [2048, end)
+slot update_slots: id  0 | task 0 | prompt processing progress, n_tokens = 4096, batch.n_tokens = 2048, progress = 0.721127
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 2048, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 4096, ring = 256, bins = 4 (folded = 3840, popcount ok:1), rows moved = 2048, live cells = 260
+fold-kv: PROMPT-TAIL score: best 0.4303 (layer 11, row 406 pos 406), 3/3 hits over 32 tail positions | dist mean 0.1132 sd 0.0656 second 0.4167 n 3836 z 4.833 margin 0.0136 ratio 1.033
+slot update_slots: id  0 | task 0 | n_tokens = 4096, memory_seq_rm [4096, end)
+slot init_sampler: id  0 | task 0 | init sampler, took 1.41 ms, tokens: text = 5680, total = 5680
+slot update_slots: id  0 | task 0 | prompt processing done, n_tokens = 5680, batch.n_tokens = 1584
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 4096, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 5680, ring = 256, bins = 5 (folded = 5424, popcount ok:1), rows moved = 2048, live cells = 261
+fold-kv: PROMPT-TAIL score: best 0.4847 (layer 11, row 10 pos 10), 3/3 hits over 32 tail positions | dist mean 0.0400 sd 0.0584 second 0.3299 n 5420 z 7.617 margin 0.1548 ratio 1.469
+slot print_timing: id  0 | task 0 | 
+prompt eval time =   54249.88 ms /  5680 tokens (    9.55 ms per token,   104.70 tokens per second)
+       eval time =       0.00 ms /     1 tokens (    0.00 ms per token, 1000000.00 tokens per second)
+      total time =   54249.88 ms /  5681 tokens
+slot      release: id  0 | task 0 | stop processing: n_tokens = 5680, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 1.000
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 4 | processing task, is_child = 0
+slot update_slots: id  0 | task 4 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 5680
+slot update_slots: id  0 | task 4 | need to evaluate at least 1 token for each active slot (n_past = 5680, task.n_tokens() = 5680)
+slot update_slots: id  0 | task 4 | n_past was set to 5679
+slot update_slots: id  0 | task 4 | n_tokens = 5679, memory_seq_rm [5679, end)
+slot init_sampler: id  0 | task 4 | init sampler, took 0.61 ms, tokens: text = 5680, total = 5680
+slot update_slots: id  0 | task 4 | prompt processing done, n_tokens = 5680, batch.n_tokens = 1
+fold-kv: unfold score @ q_pos 5679: best 0.3853 (layer 17, row 36 pos 36), 3/3 hits | dist mean 0.0285 sd 0.0583 second 0.3577 n 5420 z 6.119 margin 0.0276 ratio 1.077
+fold-kv: unfold score @ q_pos 5680: best 0.3745 (layer 11, row 35 pos 35), 1/3 hits | dist mean 0.0175 sd 0.0479 second 0.3474 n 5421 z 7.448 margin 0.0271 ratio 1.078
+fold-kv: unfold subtau @ q_pos 5681: best 0.3388 (layer 11, row 35 pos 35), tau 0.3500 | dist mean 0.0326 sd 0.0573 second 0.3000 n 5422 z 5.345 margin 0.0389 ratio 1.130
+fold-kv: unfold score @ q_pos 5682: best 0.4554 (layer 35, row 15 pos 15), 3/3 hits | dist mean -0.0269 sd 0.0794 second 0.3602 n 5423 z 6.075 margin 0.0952 ratio 1.264
+fold-kv: unfold subtau @ q_pos 5683: best 0.3316 (layer 11, row 35 pos 35), tau 0.3500 | dist mean 0.0341 sd 0.0568 second 0.2991 n 5424 z 5.240 margin 0.0325 ratio 1.109
+fold-kv: unfold subtau @ q_pos 5684: best 0.3209 (layer 11, row 35 pos 35), tau 0.3500 | dist mean 0.0307 sd 0.0590 second 0.2724 n 5425 z 4.919 margin 0.0485 ratio 1.178
+fold-kv: unfold subtau @ q_pos 5685: best 0.3337 (layer 11, row 35 pos 35), tau 0.3500 | dist mean 0.0691 sd 0.0444 second 0.2995 n 5426 z 5.965 margin 0.0342 ratio 1.114
+slot print_timing: id  0 | task 4 | 
+prompt eval time =     808.59 ms /     1 tokens (  808.59 ms per token,     1.24 tokens per second)
+       eval time =    2491.57 ms /     7 tokens (  355.94 ms per token,     2.81 tokens per second)
+      total time =    3300.16 ms /     8 tokens
+slot      release: id  0 | task 4 | stop processing: n_tokens = 5686, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = 151106014283
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 12 | processing task, is_child = 0
+slot update_slots: id  0 | task 12 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 5733
+slot update_slots: id  0 | task 12 | n_tokens = 0, memory_seq_rm [0, end)
+slot update_slots: id  0 | task 12 | prompt processing progress, n_tokens = 2048, batch.n_tokens = 2048, progress = 0.357230
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 0, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 2048, ring = 256, bins = 3 (folded = 1792, popcount ok:1), rows moved = 2048, live cells = 259
+fold-kv: PROMPT-TAIL score: best 0.4379 (layer 29, row 226 pos 226), 3/3 hits over 32 tail positions | dist mean 0.0717 sd 0.0809 second 0.3471 n 1788 z 4.528 margin 0.0908 ratio 1.261
+slot update_slots: id  0 | task 12 | n_tokens = 2048, memory_seq_rm [2048, end)
+slot update_slots: id  0 | task 12 | prompt processing progress, n_tokens = 4096, batch.n_tokens = 2048, progress = 0.714460
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 2048, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 4096, ring = 256, bins = 4 (folded = 3840, popcount ok:1), rows moved = 2048, live cells = 260
+fold-kv: PROMPT-TAIL score: best 0.4233 (layer 11, row 1197 pos 1197), 3/3 hits over 32 tail positions | dist mean 0.0545 sd 0.0565 second 0.3253 n 3836 z 6.522 margin 0.0980 ratio 1.301
+slot update_slots: id  0 | task 12 | n_tokens = 4096, memory_seq_rm [4096, end)
+slot init_sampler: id  0 | task 12 | init sampler, took 0.61 ms, tokens: text = 5733, total = 5733
+slot update_slots: id  0 | task 12 | prompt processing done, n_tokens = 5733, batch.n_tokens = 1637
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 4096, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 5733, ring = 256, bins = 7 (folded = 5477, popcount ok:1), rows moved = 2048, live cells = 263
+fold-kv: PROMPT-TAIL score: best 0.5181 (layer 17, row 2099 pos 2099), 3/3 hits over 32 tail positions | dist mean 0.0304 sd 0.0591 second 0.5061 n 5473 z 8.245 margin 0.0120 ratio 1.024
+slot print_timing: id  0 | task 12 | 
+prompt eval time =   55394.11 ms /  5733 tokens (    9.66 ms per token,   103.49 tokens per second)
+       eval time =       0.00 ms /     1 tokens (    0.00 ms per token, 1000000.00 tokens per second)
+      total time =   55394.11 ms /  5734 tokens
+slot      release: id  0 | task 12 | stop processing: n_tokens = 5733, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 1.000
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 16 | processing task, is_child = 0
+slot update_slots: id  0 | task 16 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 5733
+slot update_slots: id  0 | task 16 | need to evaluate at least 1 token for each active slot (n_past = 5733, task.n_tokens() = 5733)
+slot update_slots: id  0 | task 16 | n_past was set to 5732
+slot update_slots: id  0 | task 16 | n_tokens = 5732, memory_seq_rm [5732, end)
+slot init_sampler: id  0 | task 16 | init sampler, took 0.60 ms, tokens: text = 5733, total = 5733
+slot update_slots: id  0 | task 16 | prompt processing done, n_tokens = 5733, batch.n_tokens = 1
+fold-kv: unfold score @ q_pos 5732: best 0.3904 (layer 17, row 35 pos 35), 2/3 hits | dist mean 0.0198 sd 0.0478 second 0.3678 n 5473 z 7.757 margin 0.0226 ratio 1.061
+fold-kv: unfold score @ q_pos 5733: best 0.3693 (layer 11, row 34 pos 34), 1/3 hits | dist mean 0.0114 sd 0.0500 second 0.3458 n 5474 z 7.162 margin 0.0236 ratio 1.068
+fold-kv: unfold subtau @ q_pos 5734: best 0.3359 (layer 23, row 31 pos 31), tau 0.3500 | dist mean -0.0077 sd 0.0817 second 0.3182 n 5475 z 4.205 margin 0.0177 ratio 1.056
+fold-kv: unfold score @ q_pos 5735: best 0.4086 (layer 23, row 30 pos 30), 3/3 hits | dist mean -0.0315 sd 0.1017 second 0.3920 n 5476 z 4.329 margin 0.0166 ratio 1.042
+fold-kv: unfold subtau @ q_pos 5736: best 0.3362 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0294 sd 0.0588 second 0.3156 n 5477 z 5.221 margin 0.0206 ratio 1.065
+fold-kv: unfold subtau @ q_pos 5737: best 0.3185 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0219 sd 0.0597 second 0.2955 n 5478 z 4.971 margin 0.0230 ratio 1.078
+fold-kv: unfold subtau @ q_pos 5738: best 0.3252 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0598 sd 0.0467 second 0.3124 n 5479 z 5.688 margin 0.0127 ratio 1.041
+slot print_timing: id  0 | task 16 | 
+prompt eval time =     828.50 ms /     1 tokens (  828.50 ms per token,     1.21 tokens per second)
+       eval time =    2553.12 ms /     7 tokens (  364.73 ms per token,     2.74 tokens per second)
+      total time =    3381.62 ms /     8 tokens
+slot      release: id  0 | task 16 | stop processing: n_tokens = 5739, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = 151165347229
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 24 | processing task, is_child = 0
+slot update_slots: id  0 | task 24 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 4977
+slot update_slots: id  0 | task 24 | n_tokens = 0, memory_seq_rm [0, end)
+slot update_slots: id  0 | task 24 | prompt processing progress, n_tokens = 2048, batch.n_tokens = 2048, progress = 0.411493
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 0, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 2048, ring = 256, bins = 3 (folded = 1792, popcount ok:1), rows moved = 2048, live cells = 259
+fold-kv: PROMPT-TAIL score: best 0.4321 (layer 11, row 169 pos 169), 3/3 hits over 32 tail positions | dist mean 0.1002 sd 0.0603 second 0.3986 n 1788 z 5.508 margin 0.0335 ratio 1.084
+slot update_slots: id  0 | task 24 | n_tokens = 2048, memory_seq_rm [2048, end)
+slot update_slots: id  0 | task 24 | prompt processing progress, n_tokens = 4096, batch.n_tokens = 2048, progress = 0.822986
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 2048, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 4096, ring = 256, bins = 4 (folded = 3840, popcount ok:1), rows moved = 2048, live cells = 260
+fold-kv: PROMPT-TAIL score: best 0.4740 (layer 35, row 3832 pos 3832), 3/3 hits over 32 tail positions | dist mean 0.0298 sd 0.0791 second 0.3524 n 3836 z 5.618 margin 0.1216 ratio 1.345
+slot update_slots: id  0 | task 24 | n_tokens = 4096, memory_seq_rm [4096, end)
+slot init_sampler: id  0 | task 24 | init sampler, took 0.53 ms, tokens: text = 4977, total = 4977
+slot update_slots: id  0 | task 24 | prompt processing done, n_tokens = 4977, batch.n_tokens = 881
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 4096, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 4977, ring = 256, bins = 6 (folded = 4721, popcount ok:1), rows moved = 2048, live cells = 262
+fold-kv: PROMPT-TAIL score: best 0.4910 (layer 17, row 3129 pos 3129), 3/3 hits over 32 tail positions | dist mean 0.0311 sd 0.0640 second 0.4544 n 4717 z 7.183 margin 0.0366 ratio 1.080
+slot print_timing: id  0 | task 24 | 
+prompt eval time =   51660.91 ms /  4977 tokens (   10.38 ms per token,    96.34 tokens per second)
+       eval time =       0.00 ms /     1 tokens (    0.00 ms per token, 1000000.00 tokens per second)
+      total time =   51660.91 ms /  4978 tokens
+slot      release: id  0 | task 24 | stop processing: n_tokens = 4977, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 1.000
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 28 | processing task, is_child = 0
+slot update_slots: id  0 | task 28 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 4977
+slot update_slots: id  0 | task 28 | need to evaluate at least 1 token for each active slot (n_past = 4977, task.n_tokens() = 4977)
+slot update_slots: id  0 | task 28 | n_past was set to 4976
+slot update_slots: id  0 | task 28 | n_tokens = 4976, memory_seq_rm [4976, end)
+slot init_sampler: id  0 | task 28 | init sampler, took 0.66 ms, tokens: text = 4977, total = 4977
+slot update_slots: id  0 | task 28 | prompt processing done, n_tokens = 4977, batch.n_tokens = 1
+fold-kv: unfold score @ q_pos 4976: best 0.3786 (layer 17, row 35 pos 35), 3/3 hits | dist mean 0.0267 sd 0.0514 second 0.3535 n 4717 z 6.849 margin 0.0251 ratio 1.071
+fold-kv: unfold score @ q_pos 4977: best 0.3829 (layer 11, row 3141 pos 3141), 2/3 hits | dist mean 0.0150 sd 0.0519 second 0.3629 n 4718 z 7.093 margin 0.0200 ratio 1.055
+fold-kv: unfold subtau @ q_pos 4978: best 0.3300 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0359 sd 0.0599 second 0.3275 n 4719 z 4.908 margin 0.0026 ratio 1.008
+fold-kv: unfold score @ q_pos 4979: best 0.4447 (layer 35, row 10 pos 10), 2/3 hits | dist mean -0.0220 sd 0.0870 second 0.3500 n 4720 z 5.364 margin 0.0946 ratio 1.270
+fold-kv: unfold subtau @ q_pos 4980: best 0.3289 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0367 sd 0.0585 second 0.2820 n 4721 z 4.996 margin 0.0469 ratio 1.166
+fold-kv: unfold subtau @ q_pos 4981: best 0.2995 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0317 sd 0.0590 second 0.2913 n 4722 z 4.537 margin 0.0082 ratio 1.028
+fold-kv: unfold subtau @ q_pos 4982: best 0.3265 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0752 sd 0.0461 second 0.2877 n 4723 z 5.448 margin 0.0388 ratio 1.135
+slot print_timing: id  0 | task 28 | 
+prompt eval time =     721.11 ms /     1 tokens (  721.11 ms per token,     1.39 tokens per second)
+       eval time =    2424.90 ms /     7 tokens (  346.41 ms per token,     2.89 tokens per second)
+      total time =    3146.01 ms /     8 tokens
+slot      release: id  0 | task 28 | stop processing: n_tokens = 4983, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = 151220707797
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 36 | processing task, is_child = 0
+slot update_slots: id  0 | task 36 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 5873
+slot update_slots: id  0 | task 36 | n_tokens = 0, memory_seq_rm [0, end)
+slot update_slots: id  0 | task 36 | prompt processing progress, n_tokens = 2048, batch.n_tokens = 2048, progress = 0.348714
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 0, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 2048, ring = 256, bins = 3 (folded = 1792, popcount ok:1), rows moved = 2048, live cells = 259
+fold-kv: PROMPT-TAIL score: best 0.4693 (layer 11, row 223 pos 223), 3/3 hits over 32 tail positions | dist mean 0.0399 sd 0.0584 second 0.4358 n 1788 z 7.348 margin 0.0335 ratio 1.077
+slot update_slots: id  0 | task 36 | n_tokens = 2048, memory_seq_rm [2048, end)
+slot update_slots: id  0 | task 36 | prompt processing progress, n_tokens = 4096, batch.n_tokens = 2048, progress = 0.697429
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 2048, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 4096, ring = 256, bins = 4 (folded = 3840, popcount ok:1), rows moved = 2048, live cells = 260
+fold-kv: PROMPT-TAIL score: best 0.4198 (layer 11, row 3108 pos 3108), 3/3 hits over 32 tail positions | dist mean 0.0937 sd 0.0574 second 0.4160 n 3836 z 5.684 margin 0.0038 ratio 1.009
+slot update_slots: id  0 | task 36 | n_tokens = 4096, memory_seq_rm [4096, end)
+slot init_sampler: id  0 | task 36 | init sampler, took 0.63 ms, tokens: text = 5873, total = 5873
+slot update_slots: id  0 | task 36 | prompt processing done, n_tokens = 5873, batch.n_tokens = 1777
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 4096, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 5873, ring = 256, bins = 8 (folded = 5617, popcount ok:1), rows moved = 2048, live cells = 264
+fold-kv: PROMPT-TAIL score: best 0.4803 (layer 17, row 3998 pos 3998), 3/3 hits over 32 tail positions | dist mean 0.0236 sd 0.0570 second 0.4751 n 5613 z 8.012 margin 0.0052 ratio 1.011
+slot print_timing: id  0 | task 36 | 
+prompt eval time =   56853.68 ms /  5873 tokens (    9.68 ms per token,   103.30 tokens per second)
+       eval time =       0.00 ms /     1 tokens (    0.00 ms per token, 1000000.00 tokens per second)
+      total time =   56853.68 ms /  5874 tokens
+slot      release: id  0 | task 36 | stop processing: n_tokens = 5873, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 1.000
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 40 | processing task, is_child = 0
+slot update_slots: id  0 | task 40 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 5873
+slot update_slots: id  0 | task 40 | need to evaluate at least 1 token for each active slot (n_past = 5873, task.n_tokens() = 5873)
+slot update_slots: id  0 | task 40 | n_past was set to 5872
+slot update_slots: id  0 | task 40 | n_tokens = 5872, memory_seq_rm [5872, end)
+slot init_sampler: id  0 | task 40 | init sampler, took 0.74 ms, tokens: text = 5873, total = 5873
+slot update_slots: id  0 | task 40 | prompt processing done, n_tokens = 5873, batch.n_tokens = 1
+fold-kv: unfold score @ q_pos 5872: best 0.3886 (layer 17, row 37 pos 37), 2/3 hits | dist mean 0.0159 sd 0.0468 second 0.3604 n 5613 z 7.959 margin 0.0282 ratio 1.078
+fold-kv: unfold score @ q_pos 5873: best 0.3579 (layer 11, row 2134 pos 2134), 2/3 hits | dist mean 0.0105 sd 0.0489 second 0.3561 n 5614 z 7.102 margin 0.0018 ratio 1.005
+fold-kv: unfold score @ q_pos 5874: best 0.3666 (layer 35, row 39 pos 39), 3/3 hits | dist mean -0.0210 sd 0.0842 second 0.3557 n 5615 z 4.601 margin 0.0109 ratio 1.031
+fold-kv: unfold score @ q_pos 5875: best 0.3993 (layer 35, row 23 pos 23), 2/3 hits | dist mean -0.0206 sd 0.0827 second 0.3418 n 5616 z 5.075 margin 0.0575 ratio 1.168
+fold-kv: unfold subtau @ q_pos 5876: best 0.3285 (layer 11, row 36 pos 36), tau 0.3500 | dist mean 0.0331 sd 0.0582 second 0.3230 n 5617 z 5.072 margin 0.0055 ratio 1.017
+fold-kv: unfold subtau @ q_pos 5877: best 0.3222 (layer 11, row 4015 pos 4015), tau 0.3500 | dist mean 0.0254 sd 0.0609 second 0.3054 n 5618 z 4.877 margin 0.0168 ratio 1.055
+fold-kv: unfold subtau @ q_pos 5878: best 0.3267 (layer 11, row 36 pos 36), tau 0.3500 | dist mean 0.0632 sd 0.0450 second 0.3257 n 5619 z 5.852 margin 0.0011 ratio 1.003
+slot print_timing: id  0 | task 40 | 
+prompt eval time =     857.65 ms /     1 tokens (  857.65 ms per token,     1.17 tokens per second)
+       eval time =    3386.30 ms /     7 tokens (  483.76 ms per token,     2.07 tokens per second)
+      total time =    4243.95 ms /     8 tokens
+slot      release: id  0 | task 40 | stop processing: n_tokens = 5879, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = 151282363714
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 48 | processing task, is_child = 0
+slot update_slots: id  0 | task 48 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 4393
+slot update_slots: id  0 | task 48 | n_tokens = 0, memory_seq_rm [0, end)
+slot update_slots: id  0 | task 48 | prompt processing progress, n_tokens = 2048, batch.n_tokens = 2048, progress = 0.466196
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 0, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 2048, ring = 256, bins = 3 (folded = 1792, popcount ok:1), rows moved = 2048, live cells = 259
+fold-kv: PROMPT-TAIL score: best 0.4350 (layer 11, row 1488 pos 1488), 3/3 hits over 32 tail positions | dist mean 0.0668 sd 0.0688 second 0.4249 n 1788 z 5.353 margin 0.0101 ratio 1.024
+slot update_slots: id  0 | task 48 | n_tokens = 2048, memory_seq_rm [2048, end)
+slot update_slots: id  0 | task 48 | prompt processing progress, n_tokens = 4096, batch.n_tokens = 2048, progress = 0.932392
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 2048, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 4096, ring = 256, bins = 4 (folded = 3840, popcount ok:1), rows moved = 2048, live cells = 260
+fold-kv: PROMPT-TAIL score: best 0.5002 (layer 23, row 3802 pos 3802), 3/3 hits over 32 tail positions | dist mean 0.0754 sd 0.0675 second 0.3474 n 3836 z 6.290 margin 0.1528 ratio 1.440
+slot update_slots: id  0 | task 48 | n_tokens = 4096, memory_seq_rm [4096, end)
+slot init_sampler: id  0 | task 48 | init sampler, took 0.47 ms, tokens: text = 4393, total = 4393
+slot update_slots: id  0 | task 48 | prompt processing done, n_tokens = 4393, batch.n_tokens = 297
+find_slot: fold-kv: prefill harvest mode (ubatch = 297 > W = 256): stock placement from pos 4096, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 4393, ring = 256, bins = 4 (folded = 4137, popcount ok:1), rows moved = 2048, live cells = 260
+fold-kv: PROMPT-TAIL score: best 0.5610 (layer 17, row 13 pos 13), 3/3 hits over 32 tail positions | dist mean 0.0590 sd 0.0509 second 0.2706 n 4133 z 9.854 margin 0.2904 ratio 2.073
+slot print_timing: id  0 | task 48 | 
+prompt eval time =   49021.85 ms /  4393 tokens (   11.16 ms per token,    89.61 tokens per second)
+       eval time =       0.00 ms /     1 tokens (    0.00 ms per token, 1000000.00 tokens per second)
+      total time =   49021.85 ms /  4394 tokens
+slot      release: id  0 | task 48 | stop processing: n_tokens = 4393, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 1.000
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 52 | processing task, is_child = 0
+slot update_slots: id  0 | task 52 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 4393
+slot update_slots: id  0 | task 52 | need to evaluate at least 1 token for each active slot (n_past = 4393, task.n_tokens() = 4393)
+slot update_slots: id  0 | task 52 | n_past was set to 4392
+slot update_slots: id  0 | task 52 | n_tokens = 4392, memory_seq_rm [4392, end)
+slot init_sampler: id  0 | task 52 | init sampler, took 0.52 ms, tokens: text = 4393, total = 4393
+slot update_slots: id  0 | task 52 | prompt processing done, n_tokens = 4393, batch.n_tokens = 1
+fold-kv: unfold score @ q_pos 4392: best 0.3760 (layer 17, row 38 pos 38), 1/3 hits | dist mean 0.0214 sd 0.0479 second 0.3473 n 4133 z 7.402 margin 0.0288 ratio 1.083
+fold-kv: unfold score @ q_pos 4393: best 0.3605 (layer 11, row 37 pos 37), 2/3 hits | dist mean 0.0183 sd 0.0493 second 0.3562 n 4134 z 6.937 margin 0.0043 ratio 1.012
+fold-kv: unfold score @ q_pos 4394: best 0.3522 (layer 35, row 18 pos 18), 1/3 hits | dist mean 0.0123 sd 0.0810 second 0.3135 n 4135 z 4.194 margin 0.0386 ratio 1.123
+fold-kv: unfold score @ q_pos 4395: best 0.3977 (layer 35, row 21 pos 21), 1/3 hits | dist mean 0.0114 sd 0.0832 second 0.3493 n 4136 z 4.644 margin 0.0484 ratio 1.139
+fold-kv: unfold subtau @ q_pos 4396: best 0.3326 (layer 11, row 37 pos 37), tau 0.3500 | dist mean 0.0358 sd 0.0584 second 0.3185 n 4137 z 5.086 margin 0.0141 ratio 1.044
+fold-kv: unfold subtau @ q_pos 4397: best 0.3164 (layer 41, row 4 pos 4), tau 0.3500 | dist mean 0.0543 sd 0.0590 second 0.2843 n 4138 z 4.445 margin 0.0321 ratio 1.113
+fold-kv: unfold subtau @ q_pos 4398: best 0.3242 (layer 11, row 37 pos 37), tau 0.3500 | dist mean 0.0679 sd 0.0463 second 0.3192 n 4139 z 5.532 margin 0.0051 ratio 1.016
+slot print_timing: id  0 | task 52 | 
+prompt eval time =     437.20 ms /     1 tokens (  437.20 ms per token,     2.29 tokens per second)
+       eval time =    2131.16 ms /     7 tokens (  304.45 ms per token,     3.28 tokens per second)
+      total time =    2568.36 ms /     8 tokens
+slot      release: id  0 | task 52 | stop processing: n_tokens = 4399, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = 151334504545
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 60 | processing task, is_child = 0
+slot update_slots: id  0 | task 60 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 4264
+slot update_slots: id  0 | task 60 | n_tokens = 0, memory_seq_rm [0, end)
+slot update_slots: id  0 | task 60 | prompt processing progress, n_tokens = 2048, batch.n_tokens = 2048, progress = 0.480300
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 0, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 2048, ring = 256, bins = 3 (folded = 1792, popcount ok:1), rows moved = 2048, live cells = 259
+fold-kv: PROMPT-TAIL score: best 0.4339 (layer 11, row 1693 pos 1693), 3/3 hits over 32 tail positions | dist mean 0.0656 sd 0.0605 second 0.3089 n 1788 z 6.092 margin 0.1250 ratio 1.405
+slot update_slots: id  0 | task 60 | n_tokens = 2048, memory_seq_rm [2048, end)
+slot update_slots: id  0 | task 60 | prompt processing progress, n_tokens = 4096, batch.n_tokens = 2048, progress = 0.960600
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 2048, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 4096, ring = 256, bins = 4 (folded = 3840, popcount ok:1), rows moved = 2048, live cells = 260
+fold-kv: PROMPT-TAIL score: best 0.4812 (layer 23, row 3596 pos 3596), 3/3 hits over 32 tail positions | dist mean 0.0396 sd 0.1080 second 0.4506 n 3836 z 4.088 margin 0.0306 ratio 1.068
+slot update_slots: id  0 | task 60 | n_tokens = 4096, memory_seq_rm [4096, end)
+slot init_sampler: id  0 | task 60 | init sampler, took 0.45 ms, tokens: text = 4264, total = 4264
+slot update_slots: id  0 | task 60 | prompt processing done, n_tokens = 4264, batch.n_tokens = 168
+fold-kv: PROMPT-TAIL score: best 0.5088 (layer 17, row 3062 pos 3062), 3/3 hits over 32 tail positions | dist mean 0.0335 sd 0.0620 second 0.4819 n 4004 z 7.664 margin 0.0270 ratio 1.056
+slot print_timing: id  0 | task 60 | 
+prompt eval time =   48520.03 ms /  4264 tokens (   11.38 ms per token,    87.88 tokens per second)
+       eval time =       0.00 ms /     1 tokens (    0.00 ms per token, 1000000.00 tokens per second)
+      total time =   48520.03 ms /  4265 tokens
+slot      release: id  0 | task 60 | stop processing: n_tokens = 4264, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 1.000
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 64 | processing task, is_child = 0
+slot update_slots: id  0 | task 64 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 4264
+slot update_slots: id  0 | task 64 | need to evaluate at least 1 token for each active slot (n_past = 4264, task.n_tokens() = 4264)
+slot update_slots: id  0 | task 64 | n_past was set to 4263
+slot update_slots: id  0 | task 64 | n_tokens = 4263, memory_seq_rm [4263, end)
+slot init_sampler: id  0 | task 64 | init sampler, took 0.46 ms, tokens: text = 4264, total = 4264
+slot update_slots: id  0 | task 64 | prompt processing done, n_tokens = 4264, batch.n_tokens = 1
+fold-kv: unfold score @ q_pos 4263: best 0.3838 (layer 17, row 35 pos 35), 1/3 hits | dist mean 0.0292 sd 0.0471 second 0.3494 n 4004 z 7.534 margin 0.0344 ratio 1.099
+fold-kv: unfold score @ q_pos 4264: best 0.3749 (layer 11, row 34 pos 34), 2/3 hits | dist mean 0.0165 sd 0.0503 second 0.3634 n 4005 z 7.127 margin 0.0116 ratio 1.032
+fold-kv: unfold subtau @ q_pos 4265: best 0.3495 (layer 17, row 1245 pos 1245), tau 0.3500 | dist mean 0.0501 sd 0.0559 second 0.3346 n 4006 z 5.352 margin 0.0148 ratio 1.044
+fold-kv: unfold score @ q_pos 4266: best 0.3636 (layer 11, row 34 pos 34), 2/3 hits | dist mean 0.0313 sd 0.0499 second 0.3552 n 4007 z 6.654 margin 0.0084 ratio 1.024
+fold-kv: unfold subtau @ q_pos 4267: best 0.3273 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0337 sd 0.0589 second 0.3237 n 4008 z 4.984 margin 0.0036 ratio 1.011
+fold-kv: unfold subtau @ q_pos 4268: best 0.3145 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0307 sd 0.0588 second 0.3026 n 4009 z 4.829 margin 0.0119 ratio 1.039
+fold-kv: unfold subtau @ q_pos 4269: best 0.3315 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0714 sd 0.0454 second 0.3303 n 4010 z 5.726 margin 0.0012 ratio 1.004
+slot print_timing: id  0 | task 64 | 
+prompt eval time =     417.02 ms /     1 tokens (  417.02 ms per token,     2.40 tokens per second)
+       eval time =    2096.54 ms /     7 tokens (  299.51 ms per token,     3.34 tokens per second)
+      total time =    2513.57 ms /     8 tokens
+slot      release: id  0 | task 64 | stop processing: n_tokens = 4270, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = 151386090524
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 72 | processing task, is_child = 0
+slot update_slots: id  0 | task 72 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 5917
+slot update_slots: id  0 | task 72 | n_tokens = 0, memory_seq_rm [0, end)
+slot update_slots: id  0 | task 72 | prompt processing progress, n_tokens = 2048, batch.n_tokens = 2048, progress = 0.346121
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 0, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 2048, ring = 256, bins = 3 (folded = 1792, popcount ok:1), rows moved = 2048, live cells = 259
+fold-kv: PROMPT-TAIL score: best 0.4029 (layer 11, row 1263 pos 1263), 3/3 hits over 32 tail positions | dist mean 0.1075 sd 0.0581 second 0.3370 n 1788 z 5.082 margin 0.0659 ratio 1.195
+slot update_slots: id  0 | task 72 | n_tokens = 2048, memory_seq_rm [2048, end)
+slot update_slots: id  0 | task 72 | prompt processing progress, n_tokens = 4096, batch.n_tokens = 2048, progress = 0.692243
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 2048, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 4096, ring = 256, bins = 4 (folded = 3840, popcount ok:1), rows moved = 2048, live cells = 260
+fold-kv: PROMPT-TAIL score: best 0.4823 (layer 11, row 497 pos 497), 3/3 hits over 32 tail positions | dist mean 0.1110 sd 0.0636 second 0.3597 n 3836 z 5.838 margin 0.1225 ratio 1.341
+slot update_slots: id  0 | task 72 | n_tokens = 4096, memory_seq_rm [4096, end)
+slot init_sampler: id  0 | task 72 | init sampler, took 0.63 ms, tokens: text = 5917, total = 5917
+slot update_slots: id  0 | task 72 | prompt processing done, n_tokens = 5917, batch.n_tokens = 1821
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 4096, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 5917, ring = 256, bins = 7 (folded = 5661, popcount ok:1), rows moved = 2048, live cells = 263
+fold-kv: PROMPT-TAIL score: best 0.4997 (layer 17, row 38 pos 38), 3/3 hits over 32 tail positions | dist mean 0.0355 sd 0.0626 second 0.4628 n 5657 z 7.414 margin 0.0370 ratio 1.080
+slot print_timing: id  0 | task 72 | 
+prompt eval time =   58927.52 ms /  5917 tokens (    9.96 ms per token,   100.41 tokens per second)
+       eval time =       0.00 ms /     1 tokens (    0.00 ms per token, 1000000.00 tokens per second)
+      total time =   58927.52 ms /  5918 tokens
+slot      release: id  0 | task 72 | stop processing: n_tokens = 5917, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 1.000
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 76 | processing task, is_child = 0
+slot update_slots: id  0 | task 76 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 5917
+slot update_slots: id  0 | task 76 | need to evaluate at least 1 token for each active slot (n_past = 5917, task.n_tokens() = 5917)
+slot update_slots: id  0 | task 76 | n_past was set to 5916
+slot update_slots: id  0 | task 76 | n_tokens = 5916, memory_seq_rm [5916, end)
+slot init_sampler: id  0 | task 76 | init sampler, took 0.86 ms, tokens: text = 5917, total = 5917
+slot update_slots: id  0 | task 76 | prompt processing done, n_tokens = 5917, batch.n_tokens = 1
+fold-kv: unfold score @ q_pos 5916: best 0.3793 (layer 17, row 35 pos 35), 1/3 hits | dist mean 0.0291 sd 0.0516 second 0.3366 n 5657 z 6.786 margin 0.0427 ratio 1.127
+fold-kv: unfold score @ q_pos 5917: best 0.3789 (layer 11, row 34 pos 34), 1/3 hits | dist mean 0.0082 sd 0.0495 second 0.3114 n 5658 z 7.491 margin 0.0675 ratio 1.217
+fold-kv: unfold subtau @ q_pos 5918: best 0.3387 (layer 17, row 15 pos 15), tau 0.3500 | dist mean 0.0747 sd 0.0495 second 0.2977 n 5659 z 5.334 margin 0.0410 ratio 1.138
+fold-kv: unfold score @ q_pos 5919: best 0.4533 (layer 35, row 8 pos 8), 3/3 hits | dist mean -0.0240 sd 0.0852 second 0.3519 n 5660 z 5.605 margin 0.1014 ratio 1.288
+fold-kv: unfold subtau @ q_pos 5920: best 0.3372 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0271 sd 0.0563 second 0.2957 n 5661 z 5.504 margin 0.0415 ratio 1.140
+fold-kv: unfold subtau @ q_pos 5921: best 0.3195 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0181 sd 0.0589 second 0.2896 n 5662 z 5.113 margin 0.0299 ratio 1.103
+fold-kv: unfold subtau @ q_pos 5922: best 0.3332 (layer 11, row 34 pos 34), tau 0.3500 | dist mean 0.0655 sd 0.0456 second 0.2717 n 5663 z 5.867 margin 0.0615 ratio 1.226
+slot print_timing: id  0 | task 76 | 
+prompt eval time =     575.23 ms /     1 tokens (  575.23 ms per token,     1.74 tokens per second)
+       eval time =    2650.89 ms /     7 tokens (  378.70 ms per token,     2.64 tokens per second)
+      total time =    3226.12 ms /     8 tokens
+slot      release: id  0 | task 76 | stop processing: n_tokens = 5923, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = 151448803685
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 84 | processing task, is_child = 0
+slot update_slots: id  0 | task 84 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 5160
+slot update_slots: id  0 | task 84 | n_tokens = 0, memory_seq_rm [0, end)
+slot update_slots: id  0 | task 84 | prompt processing progress, n_tokens = 2048, batch.n_tokens = 2048, progress = 0.396899
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 0, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 2048, ring = 256, bins = 3 (folded = 1792, popcount ok:1), rows moved = 2048, live cells = 259
+fold-kv: PROMPT-TAIL score: best 0.4319 (layer 11, row 1766 pos 1766), 3/3 hits over 32 tail positions | dist mean 0.0856 sd 0.0556 second 0.3107 n 1788 z 6.224 margin 0.1212 ratio 1.390
+slot update_slots: id  0 | task 84 | n_tokens = 2048, memory_seq_rm [2048, end)
+slot update_slots: id  0 | task 84 | prompt processing progress, n_tokens = 4096, batch.n_tokens = 2048, progress = 0.793798
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 2048, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 4096, ring = 256, bins = 4 (folded = 3840, popcount ok:1), rows moved = 2048, live cells = 260
+fold-kv: PROMPT-TAIL score: best 0.4876 (layer 23, row 3568 pos 3568), 3/3 hits over 32 tail positions | dist mean 0.0043 sd 0.0797 second 0.4092 n 3836 z 6.061 margin 0.0784 ratio 1.192
+slot update_slots: id  0 | task 84 | n_tokens = 4096, memory_seq_rm [4096, end)
+slot init_sampler: id  0 | task 84 | init sampler, took 0.55 ms, tokens: text = 5160, total = 5160
+slot update_slots: id  0 | task 84 | prompt processing done, n_tokens = 5160, batch.n_tokens = 1064
+find_slot: fold-kv: prefill harvest mode (ubatch = 512 > W = 256): stock placement from pos 4096, compaction after the batch
+fold_compact: fold-kv: prefill harvest compacted: tokens = 5160, ring = 256, bins = 5 (folded = 4904, popcount ok:1), rows moved = 2048, live cells = 261
+fold-kv: PROMPT-TAIL score: best 0.5086 (layer 35, row 3870 pos 3870), 3/3 hits over 32 tail positions | dist mean 0.0381 sd 0.0721 second 0.3715 n 4900 z 6.529 margin 0.1371 ratio 1.369
+slot print_timing: id  0 | task 84 | 
+prompt eval time =   55101.20 ms /  5160 tokens (   10.68 ms per token,    93.65 tokens per second)
+       eval time =       0.00 ms /     1 tokens (    0.00 ms per token, 1000000.00 tokens per second)
+      total time =   55101.20 ms /  5161 tokens
+slot      release: id  0 | task 84 | stop processing: n_tokens = 5160, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: peg-gemma4
+slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, sim_best = 1.000 (> 0.100 thold), f_keep = 1.000
+slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+slot launch_slot_: id  0 | task 88 | processing task, is_child = 0
+slot update_slots: id  0 | task 88 | new prompt, n_ctx_slot = 16384, n_keep = 0, task.n_tokens = 5160
+slot update_slots: id  0 | task 88 | need to evaluate at least 1 token for each active slot (n_past = 5160, task.n_tokens() = 5160)
+slot update_slots: id  0 | task 88 | n_past was set to 5159
+slot update_slots: id  0 | task 88 | n_tokens = 5159, memory_seq_rm [5159, end)
+slot init_sampler: id  0 | task 88 | init sampler, took 0.61 ms, tokens: text = 5160, total = 5160
+slot update_slots: id  0 | task 88 | prompt processing done, n_tokens = 5160, batch.n_tokens = 1
+fold-kv: unfold score @ q_pos 5159: best 0.3709 (layer 17, row 33 pos 33), 1/3 hits | dist mean 0.0324 sd 0.0475 second 0.3408 n 4900 z 7.133 margin 0.0301 ratio 1.088
+fold-kv: unfold score @ q_pos 5160: best 0.3684 (layer 11, row 32 pos 32), 2/3 hits | dist mean 0.0111 sd 0.0491 second 0.3541 n 4901 z 7.282 margin 0.0143 ratio 1.040
+fold-kv: unfold score @ q_pos 5161: best 0.3685 (layer 17, row 1401 pos 1401), 2/3 hits | dist mean 0.0531 sd 0.0526 second 0.3590 n 4902 z 5.991 margin 0.0094 ratio 1.026
+fold-kv: unfold score @ q_pos 5162: best 0.3854 (layer 35, row 8 pos 8), 2/3 hits | dist mean -0.0147 sd 0.0848 second 0.3572 n 4903 z 4.720 margin 0.0281 ratio 1.079
+fold-kv: unfold subtau @ q_pos 5163: best 0.3242 (layer 11, row 32 pos 32), tau 0.3500 | dist mean 0.0278 sd 0.0598 second 0.3156 n 4904 z 4.954 margin 0.0086 ratio 1.027
+fold-kv: unfold subtau @ q_pos 5164: best 0.3093 (layer 23, row 4 pos 4), tau 0.3500 | dist mean -0.0151 sd 0.0679 second 0.2654 n 4905 z 4.775 margin 0.0438 ratio 1.165
+fold-kv: unfold subtau @ q_pos 5165: best 0.3200 (layer 11, row 3396 pos 3396), tau 0.3500 | dist mean 0.0623 sd 0.0479 second 0.3191 n 4906 z 5.374 margin 0.0008 ratio 1.003
+slot print_timing: id  0 | task 88 | 
+prompt eval time =     523.20 ms /     1 tokens (  523.20 ms per token,     1.91 tokens per second)
+       eval time =    3007.31 ms /     7 tokens (  429.62 ms per token,     2.33 tokens per second)
+      total time =    3530.51 ms /     8 tokens
+slot      release: id  0 | task 88 | stop processing: n_tokens = 5166, truncated = 0
+srv  update_slots: all slots are idle
+srv  log_server_r: done request: POST /v1/chat/completions 127.0.0.1 200
+srv    operator(): operator(): cleaning up before exit...
+llama_memory_breakdown_print: | memory breakdown [MiB] | total   free    self   model   context   compute    unaccounted |
+llama_memory_breakdown_print: |   - ROCm0 (RX 9070 XT) | 16304 = 7870 + (8002 =  6776 +     528 +     697) +         431 |
+llama_memory_breakdown_print: |   - Host               |                  564 =   540 +       0 +      24                |
