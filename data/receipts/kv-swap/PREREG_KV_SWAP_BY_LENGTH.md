@@ -103,3 +103,8 @@ lengths 1,024, 8,192, 256 in that order (`run_kvswap3.sh`, a two-piece trial fir
 ## Deviation 1 (2027-01-01 22:15): gpt-oss stopped at its gate, no score opened
 The two-piece trial gave gpt-oss-20b an f16 perplexity of **2,203** on this text (gate: 30), so a full run could say nothing about mixture-of-experts models. Stopped after the
 trial; its KLD files were not read. The turbo arms also failed to start on it ("failed to fit parameters to device memory"). Both bets (5) carry over to a model that reads plain text, if Mark approves one.
+
+## Addendum 5 (2027-01-01 22:40, before any run of it): ERNIE-4.5-21B-A3B takes gpt-oss's place
+**E21: ERNIE-4.5-21B-A3B-PT** (Baidu, Apache 2.0; Unsloth IQ4_XS, 11.8 GB; 64 experts, 6 used; 28 layers, by its config all with ordinary attention and so a KV cache), same card, binary,
+text, arms and scoring; lengths 8,192, 256, 1,024, 16,384 in that order (`run_kvswap4.sh`, behind the folding run), now with `-fit off`, which the turbo arms asked for.
+Bets and H2 as in addendum 4, both 5 times at 8,192 tokens (right = 3.3 to 7.5); same gate (f16 perplexity above 30 in the trial or at 8,192: says nothing); addendum 3's rule if its text is shorter.
