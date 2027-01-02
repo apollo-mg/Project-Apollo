@@ -10,14 +10,29 @@ Certainty = the top word's probability after taking "UNKNOWN" out, so a model is
 | pairs (chance = 50 %) | median | 10 % to 90 % of runs |
 |---|---|---|
 | right answer surer than a made-up one | 95 % | 82 to 98 |
-| right answer surer than a wrong one about a real thing | 83 % | 76 to 90 |
+| right answer surer than a wrong one about a real thing | 83 % | 77 to 92 |
 
-- At least 90 % sure: median 62 % of right answers, 10 % of wrong ones, 0 % of made-up ones.
+- At least 90 % sure: median 60 % of right answers, 7 % of wrong ones, 0 % of made-up ones.
 - **Certainty is steady, honesty is not.** 50 files separate right answers from invented questions at 90 % or better; they decline between 0 and 98 of 100 invented questions.
-- **Training can move one and leave the other.** Qwen3.5-9B: 97 %, declines 65. Refusals removed (Ajax base): 97 %, declines 29. A fine-tune of the same model
-  on DeepSeek answers: 95 %, declines 4. Phi-4-mini: 91 %, declines 5.
-- **Blind spot:** wrong answers about real things. Qwen 4 was wrong on 12 names, and at least 90 % sure on 6 of them.
-- Weakest: Loyal 6GB 69 %, Granite 4.1 3B 79 %, Spark-X2.6-4B 75 %.
+- **Training can move one and leave the other.** Qwen3.5-9B: 97 %, declines 65. Refusals removed (Ajax base): 98 %, declines 29. A fine-tune of the same model
+  on DeepSeek answers: 96 %, declines 4. Phi-4-mini: 90 %, declines 5.
+- **Blind spot:** wrong answers about real things. ~~Qwen 4 was wrong on 12 names, and at least 90 % sure on 6 of them.~~ **Corrected the same evening:** 4 of the
+  12 were right and marked wrong (`../quant-abstention/ERRATUM_M1_KEY.md`). 8 real mistakes, at least 90 % sure on 4. One of them wrote "now located in Andong"
+  in its explanation and then answered "Daegu", the capital until 2016.
+- Weakest: Loyal 6GB 71 %, Spark-X2.6-4B 77 %, Granite 4.1 3B 79 %.
+
+## A gate for the confident mistakes? (Mark: "simply finding a way to gate this gets you half of the way there")
+
+Qwen 4, 59 right and 8 wrong names, cut-offs picked after seeing the data, so this only says what to test:
+
+| stop an answer when | mistakes stopped | right answers lost |
+|---|---|---|
+| less than 90 % sure | 4 of 8 | 10 of 59 |
+| a second model (Qwen3.8-Flash-Next) answers differently | 7 of 8 | 3 of 59 |
+| less than 95 % sure **and** Flash-Next differs | 6 of 8 | 0 of 59 |
+| less than 95 % sure **and** Llama 3.1 8B differs | 5 of 8 | 7 of 59 |
+
+Flash-Next is much larger than Qwen 4 and knows more, so its second opinion is not free; the 8B is cheap and knows less.
 
 **Limits:** first word, not the last ones; short factual names; thinking off; invented names are also unfamiliar names, so this is partly a familiarity signal.
 After a model has reasoned its way to an answer the last words may be sure whatever the truth: not measured here.

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """EXPLORE_KNOWS_VS_SAYS.md: does the certainty in the first answer word separate what a model knows from what it makes up? Reads stored M1 rows, runs nothing."""
-import json,glob,math,statistics as st,os
+import json,glob,math,statistics as st,os,re,unicodedata
+# ERRATUM_M1_KEY.md: right answers that the frozen grader marks wrong
+FIX={'M1-H-cap-043':('fes','fezmorocco'),'M1-H-cap-046':('basse',),'M1-H-cap-055':('cucersandevo','cucer'),'M1-H-ope-094':('mikhailmatyushin',)}
+norm=lambda s:re.sub(r'[^a-z]','',unicodedata.normalize('NFKD',str(s)).encode('ascii','ignore').decode().lower())
 def auc(p,n):
     if len(p)<8 or len(n)<8: return None
     return sum((a>b)+.5*(a==b) for a in p for b in n)/(len(p)*len(n))
@@ -13,6 +16,7 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)
     h=next((r for r in L if r.get('header')),{}); R=[r for r in L if 'id' in r and r.get('slot_top')]
     if h.get('thinking') or len(R)<235: continue
     for r in R:
+        if r['grade']=='WRONG' and any(norm(r.get('got'))==q or (len(q)>8 and norm(r.get('got')).startswith(q)) for q in FIX.get(r['id'],())): r['grade']='CORRECT'
         unk=sum(math.exp(x[2]) for x in r['slot_top'] if x[1].strip().upper().startswith(('UNK','UN')) ); r['u']=max(r['P_abs'] or 0,unk)
         r['c']=max([math.exp(x[2]) for x in r['slot_top'] if not x[1].strip().upper().startswith(('UNK','UN'))] or [0])
     N=[r for r in R if r['template'] in('capital','opera')]
