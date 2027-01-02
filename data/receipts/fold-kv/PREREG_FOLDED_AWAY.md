@@ -65,4 +65,4 @@ Bets, right of 40 (plain / with the sentence): Claude 34 / 31; **Mark 32 / 28** 
 
 ## Addendum 2 (2027-01-02 12:46, after addendum 1 was opened: 40 and 38 of 40): controls for the question read twice (`diag/look6.py`, `run6.sh`)
 Plain question, read twice, all 40 each. (a) Folded without originals, told: if the second read alone does it, this rises from 0; expected at most 2. (b) Originals kept, never told: made-up answers, 1 of 40 before; expected at most 3.
-(c) Originals kept, the rule from the first message (0 of 40 before): does it come back? The question does not resemble the rule, so the search has little to go by. Bet: Claude 3 of 40. Mark: asked; (c) stays closed until his is in.
+(c) Originals kept, the rule from the first message (0 of 40 before): does it come back? The question does not resemble the rule, so the search has little to go by. Bets: Claude 3 of 40; **Mark 11** (13:05, he had seen Claude's; no answer of (c) opened).
