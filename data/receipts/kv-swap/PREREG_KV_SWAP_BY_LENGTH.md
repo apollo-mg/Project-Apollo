@@ -88,3 +88,5 @@ instead of derived from the last token, which would have cut L3's pieces at 16,3
   H1: S (mean, q8_0/q4_0) is at least +1.0 at every length. Design says yes, size says no. Claude: yes, 0.70. Mark: asked, recorded before opening.
   One model each way would support an explanation, not prove it.
 - Gemini's G1 (no QK norm means more towards keys at 256) already fails whatever Q25 shows: F4 has QK norm and sits above L3, which has none.
+- **Mark's bet on H1** (21:08, asked whether Q25 sides strongly with keys like L3 and F4 or only mildly like the 9B; no Q25 score opened): "Yeah I think it'll stick with keys too."
+  Read as: yes, strongly. He also asks for a mixture-of-experts model as a further case; to be registered separately.
