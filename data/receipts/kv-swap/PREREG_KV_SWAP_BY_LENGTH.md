@@ -99,3 +99,7 @@ lengths 1,024, 8,192, 256 in that order (`run_kvswap3.sh`, a two-piece trial fir
 - **Gate:** gpt-oss was trained on chats, and some chat models cannot read raw text. If the f16 perplexity at 8,192 tokens is above 30, the numbers are reported but say nothing
   about mixture-of-experts models. If the text comes out shorter for its tokenizer, the rule of addendum 3 applies.
 - Qwen 4 (mixture of experts, KV cache in 10 layers) would be the counterpart; not scheduled.
+
+## Deviation 1 (2027-01-01 22:15): gpt-oss stopped at its gate, no score opened
+The two-piece trial gave gpt-oss-20b an f16 perplexity of **2,203** on this text (gate: 30), so a full run could say nothing about mixture-of-experts models. Stopped after the
+trial; its KLD files were not read. The turbo arms also failed to start on it ("failed to fit parameters to device memory"). Both bets (5) carry over to a model that reads plain text, if Mark approves one.

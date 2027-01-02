@@ -147,7 +147,7 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
   gained about 2 points of facts; code and encyclopedia matrices each won KLD on their own text and tied on facts. (measured 2026-12-23; `data/receipts/imatrix-showdown/RESULT_IMATRIX.md`)
 - **A good KLD does not promise the facts are still there.** buun's 2.09 bpw Mistral 5 Nano has a median KLD of 0.0115 on held-out text (his card) and gets 13 of 100 fewer hard facts than the full-size file on the same engine; 3.27 bpw (0.0030) shows no
   measurable loss. (measured 2026-12-24; `data/receipts/nemochonk-kfc/RESULT_NEMOCHONK_KFC.md`)
-- **Look at the plain perplexity before trusting a KLD on wikitext: some chat models cannot read raw text.** Gemma 4 12B instruct scores 401 (its 4-bit file 1,216), so distances between its versions there mean little, while its answers to chat questions are normal. Use the model's own chats.
+- **Look at the plain perplexity before trusting a KLD on wikitext: some chat models cannot read raw text.** gpt-oss-20b scores 2,203 (2027-01-01, `data/receipts/kv-swap/PREREG_KV_SWAP_BY_LENGTH.md`). Gemma 4 12B instruct scores 401 (its 4-bit file 1,216), so distances between its versions there mean little, while its answers to chat questions are normal. Use the model's own chats.
   (measured 2026-12-27; `data/receipts/gemma-qat/RESULT_GEMMA_QAT.md`)
 - **Measure a model's uncertainty where the answer FIRST appears, not on the "Exact Answer" line.** The line repeats the sentence before it, and a copy carries no doubt: AUROC 0.52 there, 0.93 at the first mention, same answers.
   (measured 2026-12-27; `data/receipts/dgemma/RESULT_DGEMMA.md`)
