@@ -153,7 +153,10 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
   (measured 2026-12-27; `data/receipts/dgemma/RESULT_DGEMMA.md`)
 
 ## KV cache formats
-- **Keys or values first, at equal KV bytes: two opposite results, so quote both or neither.** Qwen3.8-27B with a 136-token cache: the extra bits are worth more on V (V-rich 38 % lower
-  decision danger; all four metrics agree). Qwen3.5-9B at 16K-32K tokens: worth more on K (V-rich 48 % worse, 9 of 9 chunks). Length, model, card, build and tool
-  all changed together, so none is shown to be the cause (test with one model at four lengths: `data/receipts/kv-swap/`). Compare only mirrored pairs at equal bytes; a table where K always has the better format cannot answer it.
-  (measured 2026-08-18 and 2026-09-23; `data/receipts/kv-fidelity/RESULT_U5F_ALLOCATION.md`, `data/receipts/kv-depth/RESULT_KV_DEPTH_MATCHED_ALLOCATION.md`)
+- **Keys before values, at equal KV bytes: give keys the better format.** Squeezing keys instead of values did 1.0 to 1.7x the damage in Qwen3.8-27B and Qwen3.5-9B (KV cache in one
+  layer of four), 5 to 8x in Llama-3.2-3B and FastContext-4B (every layer), and broke Qwen2.5-7B outright: never 4-bit keys there. Values never won on the mean between 256 and 32K
+  tokens; length matters less than the model. Short chats on the hybrids are close to a tie (the typical token slightly prefers values: the August result). MoE untested. Compare only mirrored
+  pairs at equal bytes. (measured 2027-01-01; `data/receipts/kv-swap/RESULT_KV_SWAP_BY_LENGTH.md`; replaces "two opposite results" from `data/receipts/kv-fidelity/RESULT_U5F_ALLOCATION.md` and `data/receipts/kv-depth/RESULT_KV_DEPTH_MATCHED_ALLOCATION.md`)
+- **Two cards, `llama-perplexity --kl-divergence`: the last card needs room for one batch of full-float output (batch x vocabulary x 4 bytes; 4.85 GB at 5,120 x 248,320), shown in the memory table only as
+  "unaccounted".** Qwen3.8-27B Q6_K on two P100 failed at 8,192 tokens with 5 GB free on the first card; batch 256 fits. The size matches by arithmetic, not checked in the source.
+  (measured 2027-01-01; `data/receipts/kv-swap/PREREG_KV_SWAP_BY_LENGTH.md`)
