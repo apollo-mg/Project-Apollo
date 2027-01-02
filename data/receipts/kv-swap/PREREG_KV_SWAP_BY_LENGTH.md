@@ -90,3 +90,12 @@ instead of derived from the last token, which would have cut L3's pieces at 16,3
 - Gemini's G1 (no QK norm means more towards keys at 256) already fails whatever Q25 shows: F4 has QK norm and sits above L3, which has none.
 - **Mark's bet on H1** (21:08, asked whether Q25 sides strongly with keys like L3 and F4 or only mildly like the 9B; no Q25 score opened): "Yeah I think it'll stick with keys too."
   Read as: yes, strongly. He also asks for a mixture-of-experts model as a further case; to be registered separately.
+
+## Addendum 4 (2027-01-01 22:04, before any gpt-oss run): a mixture-of-experts model (Mark's idea)
+**G20: gpt-oss-20b** (UD-Q6_K_XL; 24 layers, 32 experts, 4 used; KV cache in every layer, every second layer with a window of 128 tokens), same card, binary, text, arms and scoring,
+lengths 1,024, 8,192, 256 in that order (`run_kvswap3.sh`, a two-piece trial first). No 16,384: the scoring buffer does not fit this machine's memory.
+- **Bets:** how many times more damage at 8,192 tokens from squeezing keys instead of values (mean KLD, q8_0/q4_0)? Claude 5 (placed first). Mark: "I'll side with your bet on the MoE", 5.
+  Right = between 3.3 and 7.5. H2: at least 3, as in the other models that cache every layer: Claude 0.65.
+- **Gate:** gpt-oss was trained on chats, and some chat models cannot read raw text. If the f16 perplexity at 8,192 tokens is above 30, the numbers are reported but say nothing
+  about mixture-of-experts models. If the text comes out shorter for its tokenizer, the rule of addendum 3 applies.
+- Qwen 4 (mixture of experts, KV cache in 10 layers) would be the counterpart; not scheduled.
