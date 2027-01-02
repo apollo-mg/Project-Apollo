@@ -8,7 +8,7 @@ B, N = 32768, 294912
 SMALL = {'S27'}                                                     # addendum 1: nine blocks of 16,384
 SHORT = {'L3': (289024, 289279)}                                    # addendum 3: its tokenizer makes fewer tokens of the same text; last block short
 LENS = {'Q9': [256, 1024, 8192, 32768], 'L3': [256, 1024, 8192, 16384], 'F4': [256, 1024, 8192, 16384],
-        'Q25': [256, 1024, 8192, 16384], 'S27': [256, 8192]}
+        'Q25': [256, 1024, 8192, 16384], 'S27': [256, 8192], 'E21': [256, 1024, 8192, 16384]}
 SIGNS = np.array(list(itertools.product([1, -1], repeat=9)))
 
 def path(m, L, a): return OLD / f'{a}.kld.bin' if (m, L) == ('Q9', 32768) else RAW / f'{m}_{L}_{a}.kld.bin'

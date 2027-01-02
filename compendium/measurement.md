@@ -159,7 +159,7 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
 ## KV cache formats
 - **Keys before values, at equal KV bytes: give keys the better format.** Squeezing keys instead of values did 1.0 to 1.7x the damage in Qwen3.8-27B and Qwen3.5-9B (KV cache in one
   layer of four), 5 to 8x in Llama-3.2-3B and FastContext-4B (every layer), and broke Qwen2.5-7B outright: never 4-bit keys there. Values never won on the mean between 256 and 32K
-  tokens; length matters less than the model. Short chats on the hybrids are close to a tie (the typical token slightly prefers values: the August result). MoE untested. Compare only mirrored
+  tokens; length matters less than the model. Short chats on the hybrids are close to a tie (the typical token slightly prefers values: the August result). One MoE (ERNIE-4.5-21B-A3B, every layer) 2.6 to 2.9x, added 2027-01-02. Compare only mirrored
   pairs at equal bytes. (measured 2027-01-01; `data/receipts/kv-swap/RESULT_KV_SWAP_BY_LENGTH.md`; replaces "two opposite results" from `data/receipts/kv-fidelity/RESULT_U5F_ALLOCATION.md` and `data/receipts/kv-depth/RESULT_KV_DEPTH_MATCHED_ALLOCATION.md`)
 - **Two cards, `llama-perplexity --kl-divergence`: the last card needs room for one batch of full-float output (batch x vocabulary x 4 bytes; 4.85 GB at 5,120 x 248,320), shown in the memory table only as
   "unaccounted".** Qwen3.8-27B Q6_K on two P100 failed at 8,192 tokens with 5 GB free on the first card; batch 256 fits. The size matches by arithmetic, not checked in the source.
