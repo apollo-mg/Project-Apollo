@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""Addendum 2 of PREREG_FOLDED_AWAY.md: controls for the question read twice. Prints no grades.   look6.py URL SERVER_LOG OUT TASK(told|never|rule)"""
+import json, os, re, sys, time
+HERE = os.path.dirname(os.path.abspath(__file__)); ARGS = sys.argv[1:4]; TASK = sys.argv[4]; sys.argv = ["ask.py", ARGS[0], "X", "", "unused"]
+exec(open(HERE + "/../ask.py").read().split("AGAIN = ")[0].replace("os.path.abspath(__file__)", repr(HERE + "/../ask.py")))
+U, LOG, OUT = ARGS                                                     # after the exec: ask.py's top sets OUT itself
+IDS = list(range(40)); S = " If you don't remember, just say so."
+END = {TASK: "So, {q}"}
+have = {(r["end"], r["id"]) for r in map(json.loads, open(OUT))} if os.path.exists(OUT) else set()
+with open(OUT, "a") as f:
+    for i in IDS:
+        for e, pat in END.items():
+            if (e, i) in have: continue
+            it = (D["rules"] if TASK == "rule" else D["items"])[i]; m = chat(TASK, i); m[-1]["content"] = pat.format(q=it["ask"]); at = os.path.getsize(LOG); t = time.time()
+            ask = lambda n, keep: post("/v1/chat/completions", dict(messages=m, temperature=0, seed=1, max_tokens=n, cache_prompt=keep, chat_template_kwargs={"enable_thinking": False})); r0 = None
+            new_q = m[-1]["content"]; m[-1]["content"] = it["ask"]; r0 = ask(1, False); m[-1]["content"] = new_q
+            r = ask(120, True); time.sleep(.5)
+            new = open(LOG, "rb").read()[at:].decode(errors="ignore")
+            hits = [dict(kind=k, score=float(x), layer=int(y), pos=int(z)) for k, x, y, z in re.findall(r"PROMPT-TAIL (score|subtau): best (-?[0-9.]+) \(layer (\d+), row \d+ pos (\d+)\)", new)]   # one per batch; only the best of up to three places is logged
+            steps = [(float(a), int(c)) for a, c in re.findall(r"unfold score @ q_pos \d+: best (-?[0-9.]+) \(layer \d+, row \d+ pos (\d+)\)", new)]
+            a = r["choices"][0]["message"]["content"]; ok = None
+            f.write(json.dumps(dict(end=e, id=i, ok=ok, answer=a, prompt_hits=hits, step_hits=steps, n_prompt=r["usage"]["prompt_tokens"], first_word_before=r0 and r0["choices"][0]["message"]["content"], cached=(r["usage"].get("prompt_tokens_details") or {}).get("cached_tokens"), n_out=r["usage"]["completion_tokens"], sec=round(time.time() - t, 1))) + "\n"); f.flush(); os.fsync(f.fileno())
+            print(e, i, "done", round(time.time() - t), flush=True)

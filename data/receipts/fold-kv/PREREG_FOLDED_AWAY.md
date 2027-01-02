@@ -62,3 +62,7 @@ Arm U's settings. Each chat is sent once for one token, then again with the cach
 Two endings: the plain question, and the question plus "If you don't remember, just say so." Compared with U in the main run: 23 and 1 of 40. Same grading, every answer that is not right is read by eye.
 Limit: "So, " is a small change of wording; on eight details it did nothing when sent cold. The eight tried before are reported apart.
 Bets, right of 40 (plain / with the sentence): Claude 34 / 31; **Mark 32 / 28** (12:28, he had seen Claude's; run under way, no answer opened).
+
+## Addendum 2 (2027-01-02 12:46, after addendum 1 was opened: 40 and 38 of 40): controls for the question read twice (`diag/look6.py`, `run6.sh`)
+Plain question, read twice, all 40 each. (a) Folded without originals, told: if the second read alone does it, this rises from 0; expected at most 2. (b) Originals kept, never told: made-up answers, 1 of 40 before; expected at most 3.
+(c) Originals kept, the rule from the first message (0 of 40 before): does it come back? The question does not resemble the rule, so the search has little to go by. Bet: Claude 3 of 40. Mark: asked; (c) stays closed until his is in.
