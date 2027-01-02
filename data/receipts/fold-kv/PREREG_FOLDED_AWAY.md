@@ -56,3 +56,9 @@ p < 0.05. S `rule` against S `rulerep` shows what repetition does without any fo
 
 **Limits.** One model, one length, one size of folding window, short answers, one run at temperature 0. This tests the public
 program as it is, not what its author may have elsewhere.
+
+## Addendum 1 (2027-01-02 10:24, after the main result and after 8 of these details were tried, 7 right): the question read twice, all 40
+Arm U's settings. Each chat is sent once for one token, then again with the cache kept and "So, " before the question, so only the last message is read anew, with the recovered rows in place (`diag/look5.py`).
+Two endings: the plain question, and the question plus "If you don't remember, just say so." Compared with U in the main run: 23 and 1 of 40. Same grading, every answer that is not right is read by eye.
+Limit: "So, " is a small change of wording; on eight details it did nothing when sent cold. The eight tried before are reported apart.
+Bets, right of 40 (plain / with the sentence): Claude 34 / 31. Mark: asked; the answers stay closed until his are in.

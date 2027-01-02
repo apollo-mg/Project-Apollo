@@ -55,6 +55,9 @@ Eight details that U had given back in the main run, asked again with the progra
 - In all 16 chats with the sentence, a search made while the answer was being written hit the first 45 positions, where the detail was told. So the search works. In the source the first word is computed before the recovered
   rows are put back (`llama-context.cpp`: the logits are read inside the batch loop, `fold_unfold_prompt_tail` runs after it).
 - **That alone is not the cause.** With the recovered rows in place and the last token of the prompt read again, all eight still answer "I don't remember." (0 of 8, `look3.py`).
+- **Reading the whole question again does help: 7 of 8, against 0 of 8 for the same words sent cold** (p = 0.016, `look4.py`). The chat was sent once for a single token, then again with the cache kept and "So, " put before the
+  question, so that only the last message (29 to 33 tokens) was read anew with the recovered rows in place. Six of the seven answer directly ("Your landlord is called Mr. Tolliver."), one still starts with "I don't remember".
+  So the model makes up its mind while it reads the question, and the memory has to be back by then. A program could do this itself: look up, then read the last message again.
 - The plain folded version cannot do this: 0 of 40, also in answers of 120 tokens.
 - **In use:** do not trust a short "I don't remember" from a memory like this. Not tested: other models, more than these eight details, which were picked because U had found them.
 - Correction, 2027-01-02: an earlier version of this section advised looking things up before the first word. The test above does not support that as a cure.
