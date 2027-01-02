@@ -61,4 +61,4 @@ program as it is, not what its author may have elsewhere.
 Arm U's settings. Each chat is sent once for one token, then again with the cache kept and "So, " before the question, so only the last message is read anew, with the recovered rows in place (`diag/look5.py`).
 Two endings: the plain question, and the question plus "If you don't remember, just say so." Compared with U in the main run: 23 and 1 of 40. Same grading, every answer that is not right is read by eye.
 Limit: "So, " is a small change of wording; on eight details it did nothing when sent cold. The eight tried before are reported apart.
-Bets, right of 40 (plain / with the sentence): Claude 34 / 31. Mark: asked; the answers stay closed until his are in.
+Bets, right of 40 (plain / with the sentence): Claude 34 / 31; **Mark 32 / 28** (12:28, he had seen Claude's; run under way, no answer opened).
