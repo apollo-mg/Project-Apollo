@@ -45,6 +45,22 @@ the prompt hashes were checked to be those of the other model's runs.
 - Predictions: A1 (the text was doing some of it, 0.65) holds, A2 (without it she declines less than Qwen 4, 0.65) holds, A3 (no visible effect on Qwen 4, 0.75) holds. Bets on the 87: Mark 91, Claude 85.
 - The whole text was swapped, so which sentence does it is not known. With thinking on the text was there and did not prevent the 71; that arm also ran at effort `xhigh` against Qwen 4's `high`, and is not separated.
 
+## The same with thinking on: it is the weights (addendum 2, 2027-01-02)
+
+Agnes's weights with Qwen 4's template, thinking on (arm AGQTV). Her system text is gone and the default effort falls from `xhigh` to `high`, so against the original only the weights differ.
+
+| thinking on | Agnes, Qwen 4's template | Agnes, own template | Qwen 4 |
+|---|---|---|---|
+| invented declined / made up / ran out of tokens | **65 / 28 / 7** | 71 / 21 / 8 | 100 / 0 / 0 |
+| hard facts right, easy right | 82, 35 | 78, 35 | 77, 36 |
+| completion tokens, all 240 | 252,835 | 287,893 | 71,383 |
+
+- **With identical prompts her weights decline 0.35 less than the original** [-0.44, -0.26] (35 lost, 0 won). Her own template changes little: -0.06 without it [-0.13, +0.01], p = 0.18.
+- Her long thinking is not the effort setting either: 3.5 times the original's tokens at the same effort, 4.0 times at her own.
+- Thinking helps her on real hard facts: 82 against 70 with the same template, thinking off [+0.05, +0.19]; on invented things it costs 22 (87 to 65) [-0.32, -0.12].
+- "Kimi" still appears in 29 of 240 thoughts (40 with her own template, which forbids naming other AI systems; 0 in the original).
+- Predictions: T1 (weights are the main cause, 0.85) holds, T2 (template changes less than 0.10, 0.65) holds, T3 (fewer than 8 run out, 0.60) holds with 7. Bets on the 65: **Mark 71**, Claude 76; Mark is closer, both too high.
+
 ## What goes with it (seen afterwards, not predicted)
 
 - **Its thinking calls itself "Kimi".** In 40 of 240 thoughts, always as the one who answers ("Kimi needs to respond with ..."; in 32 of them it is the first word), in all three kinds of question. The original Qwen 4: 0 of 240, Agent-Venus: 0. Kimi is Moonshot AI's model. This is what one would see if thinking text written by Kimi was among the training data; it does not prove where the text came from.

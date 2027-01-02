@@ -62,7 +62,7 @@ Every line names its file and engine. Line rules: `compendium/README.md`.
   (measured 2026-12-30; `data/receipts/ud35/RESULT_UD35.md`)
 - **Agnes 3.1 Flash is this model underneath and knows no more; keep its thinking off.** Q4_K_M: invented declined 95 of 100 with thinking off, 71 with it on (original 98 and 100), hard facts 73 and 78 (71 and 77).
   Keep its own template: with Qwen 4's the 95 falls to 87, because its template adds a system text with "If unsure, say you are not certain" to every chat. Needs about 14 GB on each of two P100s in Q4_K_M, 41 tok/s.
-  (measured 2027-01-01; `data/receipts/agnes/RESULT_AGNES.md`)
+  With Qwen 4's own template it is 65 with thinking on: the weights do it, not template or effort. (measured 2027-01-02; `data/receipts/agnes/RESULT_AGNES.md`)
 - **The safety-trained version (inclusionAI Agent-Venus-35BA3B) invents far more, thinking on or off.** Q4_K_M: invented declined 63 of 100 against 98 with thinking off, 80 against 100
   with thinking on; hard facts 69 in both modes (original 71 and 77). It mostly answers without a run-up sentence. Do not take it where a made-up answer hurts, whatever its safety score says.
   (measured 2026-12-31; `data/receipts/agent-venus/RESULT_AGENT_VENUS.md`)

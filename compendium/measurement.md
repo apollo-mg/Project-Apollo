@@ -151,6 +151,10 @@ Read this before designing a test or trusting a comparison. Rules of procedure (
   (measured 2026-12-27; `data/receipts/gemma-qat/RESULT_GEMMA_QAT.md`)
 - **Measure a model's uncertainty where the answer FIRST appears, not on the "Exact Answer" line.** The line repeats the sentence before it, and a copy carries no doubt: AUROC 0.52 there, 0.93 at the first mention, same answers.
   (measured 2026-12-27; `data/receipts/dgemma/RESULT_DGEMMA.md`)
+- **Read an arm's settings from the server's log, not from `--help`.** `llama.cpp-fold` documents 0.52 / 16 and starts at 0.35 / 24, so our "defaults" arm was a copy of another one; the trial did not compare the two logs.
+  (measured 2027-01-02; `data/receipts/fold-kv/RESULT_FOLDED_AWAY.md`)
+- **Before running a shortened or compressed chat memory: ask with "If you don't remember, just say so."** Folded, Gemma 4 12B otherwise says it was never told (39 of 40), and a rule from the first message is gone without a sign (0 of 40).
+  But the sentence broke the variant that looks originals up (23 to 1 of 40). (measured 2027-01-02; `data/receipts/fold-kv/RESULT_FOLDED_AWAY.md`)
 
 ## KV cache formats
 - **Keys before values, at equal KV bytes: give keys the better format.** Squeezing keys instead of values did 1.0 to 1.7x the damage in Qwen3.8-27B and Qwen3.5-9B (KV cache in one

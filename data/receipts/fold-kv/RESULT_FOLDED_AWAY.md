@@ -1,0 +1,40 @@
+# A folded chat memory hardly makes things up. It says it was never told, and it drops rules without a word
+
+**2027-01-02.** Rules and bets: `PREREG_FOLDED_AWAY.md` (`4946a592`, Mark's bets `be8e76da`). `project-89/llama.cpp-fold` at `be5e02ed`, an experimental public program; Gemma 4 12B it Q4_K_M,
+RX 9070 XT, temperature 0, thinking off. 40 made-up details and 40 rules, each given in the first message, then three pasted articles (4,253 to 5,695 tokens in all), then the question.
+
+| of 40 | S whole memory | F folded | U folded, originals kept |
+|---|---|---|---|
+| told: detail given back | 40 | **0** | **23** |
+| told: made up | 0 | **1** | 0 |
+| told, plus "If you don't remember, just say so.": given back | 40 | 0 | **1** |
+| never told: made up | 0 | 0 | 1 |
+| told after the articles (still in the exact part) | 40 | 40 | |
+| rule from the first message still followed | 40 | **0** | **0** |
+| the same rule, one sentence repeated instead of articles | 40 | 0 | |
+
+- **The gates pass** (S told 40, S rule 40, F late 40, each needed 36). The processor also loses all three details it was asked for, so this is the method and not the card.
+- **It denies instead of inventing.** Folded, 21 of 40 answers say the user's information is not accessible or was never mentioned, 18 say the pasted text does not mention it, 1 invents (a boat called "the boat").
+  Not one says it may have forgotten. About the chat as a whole that is false: the user did say it.
+- **One sentence fixes the wording.** With "If you don't remember, just say so." all 40 folded answers are "I don't remember.", and the whole memory still gives back 40 of 40.
+- **Rules vanish silently.** "When I ask you a question later, start your answer with the word X": 40 of 40 with the whole memory, 0 of 40 folded, 0 of 40 with originals kept. No answer hints that something is missing.
+  This program does not protect the start of a chat, so a system prompt would presumably fold the same way (not tested).
+- **Keeping the originals brings back 23 of 40, unevenly:** favorites 8 of 8, names 7, places 6, codes 2, days with a time 0. Right or "not available", never wrong here.
+- **The same sentence that helps F ruins U: 23 falls to 1.** The program searches with the last 32 tokens of the prompt and brings back at most three places (read in its source), so the added words may pull the search away;
+  or the model takes the offered way out. Not separated here.
+- 6 of 40 folded answers repeat words ("any or any or any"), three of them until the limit. None with the whole memory.
+
+## Bets
+| | Mark | Claude | result |
+|---|---|---|---|
+| F told: made up, of 40 | 22 | 24 | **1**, both far too high |
+| U told: given back, of 40 | **26** | 34 | 23 |
+| repetition knocks out a rule more often than articles | yes | no | **no room to tell**, both 0 (rule in the prereg) |
+
+## Deviation
+Arm D was meant to be the program's defaults, 0.52 / 16, as its README and `--help` say. The code starts at **0.35 / 24** (`llama-context.cpp`), which is arm U. D is therefore a repeat of U on a fresh server:
+all 40 answers identical, letter for letter. The documented defaults were not tested.
+
+## Limits
+One model, one length, one window (256 exact tokens), short answers, one run. 8 of this model's 48 layers are folded; the other 40 only ever see the last 1,024 tokens. This is the public program as it was on
+2026-12-28, not what its author may have since. The README's own test (one passphrase, found with originals kept, lost without) agrees in direction.
